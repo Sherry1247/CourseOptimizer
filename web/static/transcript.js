@@ -1,25 +1,25 @@
 // Transcript reader that runs in the browser. Grades and names never leave the
 // page: only short course-code guesses are sent to /api/catalog/resolve.
 
-const SEASONS = ["Spring", "Summer", "Fall"];
-const SEASON_ORDER = { Spring: 0, Summer: 1, Fall: 2 };
+const SEASONS = ["Winter", "Spring", "Summer", "Fall"];
+const SEASON_ORDER = { Winter: 0, Spring: 1, Summer: 2, Fall: 3 };
 const PASSING = new Set(["A", "AB", "B", "BC", "C", "D", "S", "CR", "P", "T"]);
 const NO_CREDIT = new Set(["F", "U", "W", "DR", "NR", "I", "IN", "NW", "N", "Q", "X", "AU", "AUD"]);
 const GRADES = new Set([...PASSING, ...NO_CREDIT]);
 const IN_PROGRESS = /\b(IP|IN PROGRESS|ENROLLED|CURRENTLY ENROLLED|NOT YET GRADED|PENDING)\b/;
 const TERM_PATTERNS = [
   // "Fall 2025-2026" (Student Center course history): Fall is the first year, Spring/Summer the second.
-  { re: /\b(FALL|SPRING|SUMMER)\s+(20\d\d)\s*[-–]\s*(20\d\d)\b/, read: m => termOf(m[1], m[1] === "FALL" ? +m[2] : +m[3]) },
-  { re: /\b(FALL|SPRING|SUMMER)\s+(?:TERM\s+|SEMESTER\s+)?(20\d\d)\b/, read: m => termOf(m[1], +m[2]) },
-  { re: /\b(20\d\d)\s+(FALL|SPRING|SPRNG|SUMMER|SUMMR)\b/, read: m => termOf(m[2], +m[1]) },
-  { re: /\b(FA|SP|SU)\s?'?(\d\d)\b/, read: m => termOf({ FA: "FALL", SP: "SPRING", SU: "SUMMER" }[m[1]], 2000 + +m[2]) },
+  { re: /\b(FALL|WINTER(?:IM)?|SPRING|SUMMER)\s+(20\d\d)\s*[-–]\s*(20\d\d)\b/, read: m => termOf(m[1], m[1] === "FALL" ? +m[2] : +m[3]) },
+  { re: /\b(FALL|WINTER(?:IM)?|SPRING|SUMMER)\s+(?:TERM\s+|SEMESTER\s+)?(20\d\d)\b/, read: m => termOf(m[1], +m[2]) },
+  { re: /\b(20\d\d)\s+(FALL|WINTER(?:IM)?|SPRING|SPRNG|SUMMER|SUMMR)\b/, read: m => termOf(m[2], +m[1]) },
+  { re: /\b(FA|WI|SP|SU)\s?'?(\d\d)\b/, read: m => termOf({ FA: "FALL", WI: "WINTER", SP: "SPRING", SU: "SUMMER" }[m[1]], 2000 + +m[2]) },
   // UW term codes, e.g. 1262 = Fall 2025, 1264 = Spring 2026.
   { re: /\bTERM\s*:?\s*(1\d{2}[246])\b/, read: m => fromTermCode(m[1]) },
 ];
 
 function termOf(word, year) {
   const w = word.toUpperCase();
-  const season = w.startsWith("FA") ? "Fall" : w.startsWith("SP") ? "Spring" : "Summer";
+  const season = w.startsWith("FA") ? "Fall" : w.startsWith("WI") ? "Winter" : w.startsWith("SP") ? "Spring" : "Summer";
   return year >= 1990 && year <= 2100 ? { season, year } : null;
 }
 
@@ -29,10 +29,10 @@ export function fromTermCode(code) {
   return season ? { season, year: season === "Fall" ? academicYear - 1 : academicYear } : null;
 }
 
-export function termKey(t) { return t ? t.year * 3 + SEASON_ORDER[t.season] : -1; }
+export function termKey(t) { return t ? t.year * 4 + SEASON_ORDER[t.season] : -1; }
 export function termLabel(t) { return t ? `${t.season} ${t.year}` : ""; }
 export function parseTermLabel(label) {
-  const m = /^(Fall|Spring|Summer) (\d{4})$/.exec(label || "");
+  const m = /^(Fall|Winter|Spring|Summer) (\d{4})$/.exec(label || "");
   return m ? { season: m[1], year: Number(m[2]) } : null;
 }
 
@@ -97,14 +97,15 @@ export function parseTranscriptText(text) {
   for (const raw of String(text).split(/\r?\n/)) {
     const line = normalize(raw).replace(/\s+/g, " ").trim();
     if (!line) continue;
+    let termMatched = false;
     for (const p of TERM_PATTERNS) {
       const m = p.re.exec(line);
-      if (m) { const t = p.read(m); if (t) { term = t; section = "uw"; } break; }
+      if (m) { const t = p.read(m); if (t) { term = t; section = "uw"; termMatched = true; } break; }
     }
     if (/\bTRANSFER(RED)?\b|\bCREDIT FROM\b|\bOTHER INSTITUTION/.test(line)) section = "transfer";
     if (/\b(TEST CREDITS?|ADVANCED PLACEMENT|AP EXAM|AP CREDIT|INTERNATIONAL BACCALAUREATE|IB EXAM|CLEP|RETRO|PLACEMENT CREDIT)\b/.test(line)) section = "test";
     const { tokens, segments } = courseSegments(line);
-    if (!segments.length) { if (/\d{3}/.test(line) && unmatched.length < 30) unmatched.push(raw.trim().slice(0, 200)); continue; }
+    if (!segments.length) { if (!termMatched && /\b\d{3}[A-Z]?\b/.test(line) && unmatched.length < 30) unmatched.push(raw.trim().slice(0, 200)); continue; }
     segments.forEach((seg, n) => {
       const following = segments[n + 1];
       const next = following ? following.start - (following.guesses[0].split(" ").length - 1) : tokens.length;
@@ -144,6 +145,7 @@ export function combineMatches(rows, matches, now) {
     const prev = byCode.get(hit.code);
     const better = !prev
       || (entry.include && !prev.include)
+      || (entry.status === "completed" && prev.status === "in-progress")
       || (entry.include === prev.include && termKey(parseTermLabel(entry.term)) > termKey(parseTermLabel(prev.term)));
     if (better) byCode.set(hit.code, { ...entry, attempts: (prev?.attempts || 1) + (prev ? 1 : 0) });
     else prev.attempts = (prev.attempts || 1) + 1;

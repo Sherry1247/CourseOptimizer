@@ -66,3 +66,17 @@ test("term codes", () => {
   assert.deepEqual(fromTermCode("1262"), { season: "Fall", year: 2025 });
   assert.deepEqual(fromTermCode("1274"), { season: "Spring", year: 2027 });
 });
+
+test("reads Winterim, cross-listed, transfer, duplicate and in-progress formats", () => {
+  const text = `Winterim 2027\nCOMP SCI/MATH 240 Introduction to Discrete Mathematics 3.00 A\nSpring 2027\nCOMP SCI 300 Programming II 3.00 IP\nCOMP SCI 300 Programming II 3.00 A\nTransfer Credit\nECON 101 3.00 T`;
+  const { rows, unmatched } = parseTranscriptText(text);
+  assert.deepEqual(unmatched, []);
+  assert.deepEqual(rows[0].term, { season: "Winter", year: 2027 });
+  assert.ok(rows[0].guesses.includes("MATH 240"));
+  const matches = rows.map((row, i) => ({ code: i === 0 ? "COMP SCI/MATH 240" : i < 3 ? "COMP SCI 300" : "ECON 101", title: "", credits_min: 3 }));
+  const combined = combineMatches(rows, matches, { season: "Spring", year: 2027 });
+  assert.equal(combined.filter(r => r.code === "COMP SCI 300").length, 1);
+  assert.equal(combined.find(r => r.code === "COMP SCI 300").attempts, 2);
+  assert.equal(combined.find(r => r.code === "COMP SCI 300").status, "completed");
+  assert.equal(combined.find(r => r.code === "ECON 101").status, "transfer");
+});

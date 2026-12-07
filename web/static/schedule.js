@@ -19,7 +19,7 @@ function blocks(pkg) {
   const out = [];
   for (const m of pkg.meetings || []) {
     if (m.start == null || m.end == null) continue;
-    for (const d of meetingDays(m.days)) out.push({ d, s: m.start, e: m.end });
+    for (const d of meetingDays(m.days)) out.push({ d, s: m.start, e: m.end, building: m.building || null });
   }
   return out;
 }
@@ -38,23 +38,36 @@ function allowed(pkg, prefs) {
   return true;
 }
 
-function stats(picks) {
+export function scheduleStats(picks) {
   const byDay = {};
   for (const p of picks) for (const b of blocks(p.pkg)) (byDay[b.d] ||= []).push(b);
-  let gaps = 0, earliest = Infinity, latest = 0;
+  let gaps = 0, earliest = Infinity, latest = 0, earlyMeetings = 0, buildingChanges = 0, tightTransfers = 0;
   for (const list of Object.values(byDay)) {
     list.sort((a, b) => a.s - b.s);
-    for (let i = 1; i < list.length; i++) gaps += Math.max(0, list[i].s - list[i - 1].e - 10);
+    for (let i = 0; i < list.length; i++) {
+      if (list[i].s < 540) earlyMeetings++;
+      if (!i) continue;
+      const gap = Math.max(0, list[i].s - list[i - 1].e);
+      gaps += Math.max(0, gap - 10);
+      if (list[i].building && list[i - 1].building && list[i].building !== list[i - 1].building) {
+        buildingChanges++;
+        if (gap <= 20) tightTransfers++;
+      }
+    }
     earliest = Math.min(earliest, list[0].s);
     latest = Math.max(latest, ...list.map(x => x.e));
   }
   const days = Object.keys(byDay);
-  return { days: DAY_LETTERS.filter(d => days.includes(d)), gaps, earliest: earliest === Infinity ? null : earliest, latest: latest || null };
+  const instructors = [...new Set(picks.flatMap(p => (p.pkg.sections || []).flatMap(s => s.instructors || [])))];
+  const seatRisk = picks.filter(p => p.pkg.status === "WAITLISTED" || p.pkg.status === "CLOSED").length;
+  const openSeats = picks.reduce((sum, p) => sum + (p.pkg.status === "OPEN" && Number.isFinite(Number(p.pkg.seats)) ? Number(p.pkg.seats) : 0), 0);
+  return { days: DAY_LETTERS.filter(d => days.includes(d)), gaps, earliest: earliest === Infinity ? null : earliest, latest: latest || null,
+    earlyMeetings, buildingChanges, tightTransfers, instructors, seatRisk, openSeats };
 }
 
 function score(picks, prefs) {
-  const s = stats(picks);
-  let total = s.gaps / 6 + s.days.length * (prefs.compact ? 40 : 12);
+  const s = scheduleStats(picks);
+  let total = s.gaps / 6 + s.days.length * (prefs.compact ? 40 : 12) + s.buildingChanges * 4 + s.tightTransfers * 20;
   for (const p of picks) {
     for (const b of blocks(p.pkg)) {
       if (b.s < 540) total += 18;          // before 9:00
@@ -102,7 +115,7 @@ export function buildSchedules(courses, prefs = {}) {
     const key = f.picks.map(p => p.pkg.classNumber).join("-");
     if (seen.has(key)) continue;
     seen.add(key);
-    options.push({ ...f, stats: stats(f.picks) });
+    options.push({ ...f, stats: scheduleStats(f.picks) });
     if (options.length >= max) break;
   }
   return { options, missing, blocked: [] };

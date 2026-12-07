@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildSchedules, compatiblePackages, scheduleIcs } from "../../web/static/schedule.js";
+import { buildSchedules, compatiblePackages, scheduleIcs, scheduleStats } from "../../web/static/schedule.js";
 
 const DATA = JSON.parse(readFileSync(new URL("../fixtures/enroll/packages_1274_sample.json", import.meta.url)));
 const pick = codes => codes.map(code => DATA.find(d => d.code === code));
@@ -38,4 +38,17 @@ test("calendar export repeats weekly until the last day of classes", () => {
   const ics = scheduleIcs(options[0].picks, { classes_begin: "2027-01-19", classes_end: "2027-04-30" });
   assert.match(ics, /RRULE:FREQ=WEEKLY;BYDAY=[A-Z,]+;UNTIL=20270501T055959Z/);
   assert.match(ics, /SUMMARY:COMP SCI 400 final exam/);
+});
+
+test("comparison stats expose early classes, seats, instructors and building changes", () => {
+  const picks = [{ code: "A 100", pkg: { status: "OPEN", seats: 12, sections: [{ instructors: ["Ada Lovelace"] }], meetings: [
+    { days: "M", start: 510, end: 560, building: "Engineering Hall" },
+    { days: "M", start: 570, end: 620, building: "Van Vleck Hall" },
+  ] } }];
+  const stats = scheduleStats(picks);
+  assert.equal(stats.earlyMeetings, 1);
+  assert.equal(stats.openSeats, 12);
+  assert.equal(stats.buildingChanges, 1);
+  assert.equal(stats.tightTransfers, 1);
+  assert.deepEqual(stats.instructors, ["Ada Lovelace"]);
 });

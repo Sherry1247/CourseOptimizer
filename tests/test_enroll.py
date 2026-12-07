@@ -43,6 +43,7 @@ class TermCodeTests(unittest.TestCase):
     def test_codes_follow_academic_year(self):
         self.assertEqual(enroll.term_code("Fall", 2026), "1272")
         self.assertEqual(enroll.term_code("Spring", 2027), "1274")
+        self.assertEqual(enroll.term_code("Winter", 2027), "1274")
         self.assertEqual(enroll.term_code("Summer", 2027), "1276")
         self.assertEqual(enroll.term_name("1272"), "Fall 2026")
         self.assertEqual(enroll.term_name("1274"), "Spring 2027")
@@ -79,8 +80,11 @@ class StoreTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         folder = Path(self.tmp.name)
         snapshot = {"term": {"code": "1274", "name": "Spring 2027", "classes_begin": "2027-01-19", "classes_end": "2027-04-30"},
-                    "sessions": {"A1": {"code": "A1", "add": "2027-01-29", "drop_no_dr": "2027-01-27", "drop": "2027-04-19", "edit": "2027-02-12"}},
-                    "offered": ["COMP SCI 400", "MATH 240"], "courses": {"COMP SCI 400": {"code": "COMP SCI 400", "packages": []}}}
+                    "sessions": {"A1": {"code": "A1", "begin": "2027-01-19", "end": "2027-04-30", "add": "2027-01-29", "drop_no_dr": "2027-01-27", "drop": "2027-04-19", "edit": "2027-02-12"},
+                                 "W1": {"code": "W1", "name": "Winterim", "begin": "2027-01-04", "end": "2027-01-15"}},
+                    "offered": ["COMP SCI 400", "MATH 240"], "courses": {
+                        "COMP SCI 400": {"code": "COMP SCI 400", "packages": []},
+                        "WINTER 101": {"code": "WINTER 101", "packages": [{"classNumber": 1, "session": "W1"}, {"classNumber": 2, "session": "A1"}]}}}
         with gzip.open(folder / "1274.json.gz", "wt", encoding="utf-8") as handle:
             json.dump(snapshot, handle)
         self.store = enroll.EnrollStore(folder, live=False)
@@ -97,6 +101,12 @@ class StoreTests(unittest.TestCase):
     def test_packages_from_snapshot_and_offline_miss(self):
         self.assertEqual(self.store.packages("1274", "COMP SCI 400")["source"], "snapshot")
         self.assertIsNone(self.store.packages("1274", "COMP SCI 577"))
+
+    def test_winter_is_filtered_from_spring_sessions(self):
+        self.assertEqual(self.store.winter_sessions("1274"), {"W1"})
+        data = self.store.packages_for_season("1274", self.store.packages("1274", "WINTER 101"), "Winter")
+        self.assertEqual([p["classNumber"] for p in data["packages"]], [1])
+        self.assertTrue(self.store.offered("Winter", 2027, "WINTER 101"))
 
     def test_timeline_marks_the_students_window(self):
         dates = {"appointments": {"1274": {"published": True, "windows": [

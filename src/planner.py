@@ -31,10 +31,20 @@ from audit import AuditInput, StudentCourse, active_blocks, run_audit
 from degree_rules import degree_rules, gened_rules
 from requisites import STANDING_CREDITS, cheapest_path, coreqs_in, describe, evaluate
 
-SEASON_ORDER = {"Spring": 0, "Summer": 1, "Fall": 2}
+SEASONS = ["Winter", "Spring", "Summer", "Fall"]
+SEASON_ORDER = {season: index for index, season in enumerate(SEASONS)}
+SHORT_SEASONS = {"Winter", "Summer"}
 CURRENT_YEAR = 2026
 PLACEHOLDER_PREFIX = "ELECTIVE"
 GENED_PREFIX = "GENED"
+
+
+def term_credit_cap(max_credits: int, season: str) -> int:
+    if season == "Winter":
+        return min(max_credits, 4)
+    if season == "Summer":
+        return min(max_credits, 8)
+    return max_credits
 
 
 # ----------------------------------------------------------------------------- terms
@@ -50,22 +60,27 @@ class Term:
         return f"{self.season} {self.year}"
 
 
-def term_sequence(start_season: str, start_year: int, grad_season: str, grad_year: int, include_summer: bool) -> list[Term]:
-    seasons = ["Spring", "Summer", "Fall"]
+def term_sequence(start_season: str, start_year: int, grad_season: str, grad_year: int,
+                  include_summer: bool, include_winter: bool = False) -> list[Term]:
     terms: list[Term] = []
     season, year = start_season, start_year
     guard = 0
     while guard < 40:
         guard += 1
-        if season != "Summer" or include_summer:
+        enabled = (
+            season not in SHORT_SEASONS
+            or season == "Summer" and include_summer
+            or season == "Winter" and include_winter
+        )
+        if enabled:
             terms.append(Term(f"{year}-{season.lower()}", season, year))
         if (year, SEASON_ORDER[season]) >= (grad_year, SEASON_ORDER[grad_season]):
             break
-        index = seasons.index(season)
-        if index == 2:
-            season, year = "Spring", year + 1
+        index = SEASONS.index(season)
+        if index == len(SEASONS) - 1:
+            season, year = "Winter", year + 1
         else:
-            season = seasons[index + 1]
+            season = SEASONS[index + 1]
     return terms
 
 
@@ -82,6 +97,7 @@ class PlanRequest:
     first_college_season: str | None = None
     first_college_year: int | None = None
     include_summer: bool = False
+    include_winter: bool = False
     max_credits: int = 17
     target_credits: int = 15
     prior: list[dict] = field(default_factory=list)      # {code, status, credits?}
@@ -111,6 +127,7 @@ class PlanRequest:
             first_college_season=payload.get("firstCollegeSeason"),
             first_college_year=int(payload["firstCollegeYear"]) if payload.get("firstCollegeYear") else None,
             include_summer=bool(payload.get("includeSummer", False)),
+            include_winter=bool(payload.get("includeWinter", False)),
             max_credits=int(payload.get("maxCredits", 17)),
             target_credits=int(payload.get("targetCredits", 15)),
             prior=list(payload.get("prior") or []),
@@ -124,7 +141,7 @@ class PlanRequest:
             excluded=list(payload.get("excluded") or []),
         )
         if request.start_season not in SEASON_ORDER or request.grad_season not in SEASON_ORDER:
-            raise ValueError("Seasons must be Fall, Spring or Summer")
+            raise ValueError("Seasons must be Fall, Winter, Spring or Summer")
         if (request.grad_year, SEASON_ORDER[request.grad_season]) <= (request.start_year, SEASON_ORDER[request.start_season]):
             raise ValueError("Graduation term must be after the start term")
         if not 6 <= request.max_credits <= 24:
@@ -157,7 +174,7 @@ class PlanContext:
         self.degree_rules = degree_rules(profile)
         self.gened_rules = gened_rules(season, year)
         self.terms = term_sequence(request.start_season, request.start_year, request.grad_season,
-                                   request.grad_year, request.include_summer)
+                                   request.grad_year, request.include_summer, request.include_winter)
         self._cost_memo: dict[str, float] = {}
 
     # --- placement
@@ -643,15 +660,15 @@ def schedule(ctx: PlanContext, entries: dict[str, dict], reasons: dict[str, list
         # so class standing grows with the term count, not just major credits.
         total = credits_before
         for j in range(index):
-            regular = terms[j].season != "Summer"
+            regular = terms[j].season not in SHORT_SEASONS
             total += max(loads[j], ctx.request.target_credits if regular else 0)
         return total
 
     for index, term in enumerate(terms):
         done_before = prior | {code for code, i in placed.items() if i < index}
         earned = projected_earned(index)
-        cap = ctx.request.max_credits if term.season != "Summer" else min(ctx.request.max_credits, 8)
-        target = ctx.request.target_credits if term.season != "Summer" else 6
+        cap = term_credit_cap(ctx.request.max_credits, term.season)
+        target = ctx.request.target_credits if term.season not in SHORT_SEASONS else (3 if term.season == "Winter" else 6)
         def offered_now(code: str) -> bool:
             confirmed = ctx.offerings(term.season, term.year, code)
             if confirmed is not None:
@@ -659,7 +676,7 @@ def schedule(ctx: PlanContext, entries: dict[str, dict], reasons: dict[str, list
             seasons = (ctx.catalog.get(code) or {}).get("seasons") or []
             if seasons and term.season not in seasons:
                 return False
-            return bool(seasons) or term.season != "Summer"
+            return bool(seasons) or term.season not in SHORT_SEASONS
 
         this_term = {c for c, i in placed.items() if i == index}
         pending_now = {c for c in to_place if c not in placed and offered_now(c)}
@@ -689,7 +706,7 @@ def schedule(ctx: PlanContext, entries: dict[str, dict], reasons: dict[str, list
         hard_in_term = sum(1 for c in in_term if ((ctx.catalog.get(c) or {}).get("avg_gpa") or 3.5) < 3.0)
         upper_in_term = sum(1 for c in in_term if ctx.number(c) >= 400)
         unplaced_major = [c for c in to_place if c not in placed and major_rank(c) < 2]
-        regular_left = sum(1 for t in terms[index:] if t.season != "Summer") or 1
+        regular_left = sum(1 for t in terms[index:] if t.season not in SHORT_SEASONS) or 1
         major_quota = max(3, math.ceil(len(unplaced_major) / regular_left) + 1)
         majors_in_term = sum(1 for c in in_term if major_rank(c) < 2)
         tight = remaining_terms <= 2
@@ -697,7 +714,7 @@ def schedule(ctx: PlanContext, entries: dict[str, dict], reasons: dict[str, list
             credits = ctx.credits(code)
             if loads[index] + credits > cap:
                 continue
-            if loads[index] >= target and term.season != "Summer":
+            if loads[index] >= target and term.season not in SHORT_SEASONS:
                 break
             gpa = (ctx.catalog.get(code) or {}).get("avg_gpa") or 3.5
             is_major = major_rank(code) < 2
@@ -730,7 +747,7 @@ def schedule(ctx: PlanContext, entries: dict[str, dict], reasons: dict[str, list
     placeholders: dict[int, list[dict]] = {i: [] for i in range(len(terms))}
     needed = max(0.0, 120 - total)
     counter = 0
-    regular = [i for i, t in enumerate(terms) if t.season != "Summer"]
+    regular = [i for i, t in enumerate(terms) if t.season not in SHORT_SEASONS]
     # Spread electives evenly: always top up the lightest regular term first,
     # first up to the target load, then (if still short) up to the cap.
     for limit in (ctx.request.target_credits, ctx.request.max_credits):
@@ -897,12 +914,12 @@ def validate_plan(catalog: dict[str, dict], programs: list[dict], request: PlanR
     term_issues = []
     for index, load in enumerate(term_loads):
         season = term_list[index].season if index < len(term_list) else "Fall"
-        cap = request.max_credits if season != "Summer" else 12
+        cap = term_credit_cap(request.max_credits, season)
         if load > cap:
             term_issues.append({"term": index, "level": "warning", "message": f"{load:g} credits exceeds your {cap}-credit cap"})
-        if load > 18 and season != "Summer":
+        if load > 18 and season not in SHORT_SEASONS:
             term_issues.append({"term": index, "level": "error", "message": "Above 18 credits needs an overload approval"})
-        if 0 < load < 12 and season != "Summer":
+        if 0 < load < 12 and season not in SHORT_SEASONS:
             term_issues.append({"term": index, "level": "info", "message": "Below 12 credits (part-time)"})
 
     audit = _audit(ctx, entries, term_of)

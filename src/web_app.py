@@ -360,13 +360,14 @@ async def terms(_: Request) -> JSONResponse:
 async def term_sections(request: Request) -> JSONResponse:
     s = state()
     term = request.path_params["term"]
+    season = request.query_params.get("season")
     codes = [c.strip() for c in request.query_params.get("codes", "").split(",") if c.strip()][:12]
     if not codes:
         return error("Pass one or more course codes in ?codes=")
     results = {}
     for code in codes:
         canonical = code if code in s.courses else s.aliases.get(" ".join(code.upper().split()), code)
-        data = s.enroll.packages(term, canonical or code)
+        data = s.enroll.packages_for_season(term, s.enroll.packages(term, canonical or code), season)
         offered = None
         snapshot = s.enroll.terms.get(term)
         if snapshot and snapshot.get("offered"):
@@ -374,7 +375,12 @@ async def term_sections(request: Request) -> JSONResponse:
             offered = any(k in keys for k in enroll.course_keys(canonical or code))
         results[code] = {"offered": offered if data is None else data.get("offered", offered), **(data or {"packages": None})}
     session = s.enroll.session(term, "A1")
-    return JSONResponse({"term": term, "name": enroll.term_name(term), "regular_session": session, "courses": results})
+    if season == "Winter":
+        winter = s.enroll.winter_sessions(term)
+        session = next((s.enroll.session(term, code) for code in winter), None)
+    winter_name = f"Winter {2000 + int(term[1:3])}" if season == "Winter" else enroll.term_name(term)
+    return JSONResponse({"term": term, "name": winter_name,
+                         "regular_session": session, "courses": results})
 
 
 async def timeline_view(request: Request) -> JSONResponse:

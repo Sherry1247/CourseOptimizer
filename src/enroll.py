@@ -33,7 +33,7 @@ CACHE_DIR = DATA_DIR / "cache"
 API = "https://public.enroll.wisc.edu/api/search/v1"
 TZ = ZoneInfo("America/Chicago")
 TIME_SHIFT_MIN = 360
-SEASON_DIGIT = {"Fall": "2", "Spring": "4", "Summer": "6"}
+SEASON_DIGIT = {"Fall": "2", "Winter": "4", "Spring": "4", "Summer": "6"}
 DIGIT_SEASON = {v: k for k, v in SEASON_DIGIT.items()}
 CACHE_TTL = 6 * 3600
 
@@ -192,12 +192,38 @@ class EnrollStore:
     def session(self, term: str, session_code: str) -> dict | None:
         return ((self.terms.get(term) or {}).get("sessions") or {}).get(session_code)
 
+    def winter_sessions(self, term: str) -> set[str]:
+        """Session codes held before the regular Spring session (UW Winterim)."""
+        sessions = (self.terms.get(term) or {}).get("sessions") or {}
+        regular = sessions.get("A1") or {}
+        regular_begin = regular.get("begin")
+        return {code for code, row in sessions.items()
+                if "winter" in str(row.get("name") or "").lower()
+                or (regular_begin and row.get("begin") and row.get("end") and row["end"] < regular_begin)}
+
+    def packages_for_season(self, term: str, data: dict | None, season: str | None) -> dict | None:
+        if not data or season != "Winter":
+            return data
+        winter = self.winter_sessions(term)
+        packages = [p for p in data.get("packages") or [] if p.get("session") in winter]
+        return {**data, "packages": packages, "offered": bool(packages)}
+
     # --- offerings
     def has_offerings(self, season: str, year: int) -> bool:
         return term_code(season, year) in self._offered
 
     def offered(self, season: str, year: int, code: str) -> bool | None:
         """True/False when the term's schedule is known, None when it is not."""
+        if season == "Winter":
+            term = term_code(season, year)
+            snapshot = self.terms.get(term) or {}
+            saved = None
+            for key in [code, *course_keys(code)]:
+                saved = (snapshot.get("courses") or {}).get(key)
+                if saved:
+                    break
+            filtered = self.packages_for_season(term, saved, season)
+            return bool(filtered.get("packages")) if filtered is not None else None
         keys = self._offered.get(term_code(season, year))
         if keys is None:
             return None

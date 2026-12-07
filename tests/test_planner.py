@@ -22,6 +22,10 @@ class TermSequenceTests(unittest.TestCase):
         terms = term_sequence("Spring", 2027, "Fall", 2028, include_summer=True)
         self.assertEqual([t.label for t in terms], ["Spring 2027", "Summer 2027", "Fall 2027", "Spring 2028", "Summer 2028", "Fall 2028"])
 
+    def test_winter_sessions_follow_fall(self):
+        terms = term_sequence("Fall", 2026, "Spring", 2027, include_summer=False, include_winter=True)
+        self.assertEqual([t.label for t in terms], ["Fall 2026", "Winter 2027", "Spring 2027"])
+
     def test_invalid_timeline(self):
         with self.assertRaises(ValueError):
             PlanRequest.from_payload({"programs": ["computer-sciences-bs"], "startYear": 2026, "gradYear": 2026, "gradSeason": "Spring"})

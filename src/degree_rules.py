@@ -258,7 +258,7 @@ def profile_for(college: str, degree: str) -> str:
 def gened_rules(first_term_season: str, first_term_year: int) -> list[dict]:
     """Core GenEd applies to students whose first college term is Summer 2026 or later."""
 
-    order = {"Spring": 0, "Summer": 1, "Fall": 2}
+    order = {"Winter": 0, "Spring": 1, "Summer": 2, "Fall": 3}
     start = (first_term_year, order.get(first_term_season, 2))
     cutoff = (CORE_GENED_START[1], order[CORE_GENED_START[0]])
     rules = CORE_GENED if start >= cutoff else LEGACY_GENED

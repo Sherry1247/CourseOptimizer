@@ -1,11 +1,11 @@
 // BadgerPlan front end — vanilla ES module, no build step.
-import * as TX from "/static/transcript.js";
-import * as SCH from "/static/schedule.js";
+import * as TX from "/static/transcript.js?v=20261206-p0-2";
+import * as SCH from "/static/schedule.js?v=20261206-p0-2";
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const esc = (v = "") => String(v).replace(/[&<>'"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[c]));
 const enc = encodeURIComponent;
-const SEASONS = { Spring: 0, Summer: 1, Fall: 2 };
+const SEASONS = { Winter: 0, Spring: 1, Summer: 2, Fall: 3 };
 const THIS_YEAR = new Date().getFullYear();
 // The next fall that has not started yet: the default first term for a new student.
 const NEXT_FALL = new Date().getMonth() >= 8 ? THIS_YEAR + 1 : THIS_YEAR;
@@ -24,6 +24,7 @@ const state = {
   planId: null,
   dirty: false,
   transcriptMatches: [],
+  transcriptUnmatched: [],
 };
 
 function defaultSettings() {
@@ -40,6 +41,7 @@ function defaultSettings() {
     priority: "balanced",
     targetCredits: 15, maxCredits: 17,
     includeSummer: false,
+    includeWinter: false,
     placeCommA: false, placeQrA: false,
     manualDone: [],
   };
@@ -67,6 +69,14 @@ async function course(code) {
 
 // ------------------------------------------------------------------ boot
 document.addEventListener("DOMContentLoaded", init);
+let selectedPlanCourse = null;
+document.addEventListener("keydown", e => {
+  const editable = e.target.closest?.("input, textarea, select, [contenteditable=true]");
+  if (!editable && selectedPlanCourse && (e.key === "Delete" || e.key === "Backspace")) {
+    e.preventDefault();
+    removeCourse(selectedPlanCourse);
+  }
+});
 
 // ------------------------------------------------------------------ setup form
 function buildYearSelects() {
@@ -91,10 +101,10 @@ function bindSetup() {
     markDirty();
     if (state.plan && ["targetCredits", "maxCredits", "genericCredits", "mathPlacement"].includes(id)) validateSoon();
   }));
-  ["includeSummer", "placeCommA", "placeQrA"].forEach(id => $(`#${id}`).addEventListener("change", e => {
+  ["includeWinter", "includeSummer", "placeCommA", "placeQrA"].forEach(id => $(`#${id}`).addEventListener("change", e => {
     state.settings[id] = e.target.checked;
     markDirty();
-    if (state.plan && id !== "includeSummer") validateSoon();
+    if (state.plan && !["includeWinter", "includeSummer"].includes(id)) validateSoon();
   }));
   $("#yearInSchool").addEventListener("change", e => setYearInSchool(e.target.value));
   $("#addMajor").addEventListener("click", () => addMajorRow());
@@ -119,6 +129,7 @@ function renderSetup() {
   for (const id of ["startSeason", "startYear", "gradSeason", "gradYear", "firstCollegeSeason", "firstCollegeYear",
     "mathPlacement", "priority", "targetCredits", "maxCredits", "genericCredits"]) $(`#${id}`).value = s[id];
   $("#includeSummer").checked = s.includeSummer;
+  $("#includeWinter").checked = s.includeWinter;
   $("#placeCommA").checked = s.placeCommA;
   $("#placeQrA").checked = s.placeQrA;
   renderMajors();
@@ -128,15 +139,15 @@ function renderSetup() {
 
 function updateTimelineHint() {
   const s = state.settings, w = planWindow();
-  const start = w.start.year * 3 + SEASONS[w.start.season];
-  const end = s.gradYear * 3 + SEASONS[s.gradSeason];
+  const start = w.start.year * 4 + SEASONS[w.start.season];
+  const end = s.gradYear * 4 + SEASONS[s.gradSeason];
   if (end <= start) { $("#timelineHint").textContent = `Graduation must be after ${TX.termLabel(w.start)}.`; renderStanding(); return; }
   let regular = 0;
   let season = w.start.season, year = w.start.year;
   for (let guard = 0; guard < 40; guard++) {
-    if (season !== "Summer") regular++;
-    if (year * 3 + SEASONS[season] >= end) break;
-    if (season === "Fall") { season = "Spring"; year++; } else if (season === "Spring") season = "Summer"; else season = "Fall";
+    if (!["Winter", "Summer"].includes(season)) regular++;
+    if (year * 4 + SEASONS[season] >= end) break;
+    if (season === "Fall") { season = "Winter"; year++; } else if (season === "Winter") season = "Spring"; else if (season === "Spring") season = "Summer"; else season = "Fall";
   }
   const from = w.current ? `planning from ${TX.termLabel(w.start)}` : `${s.startSeason} ${s.startYear}`;
   $("#timelineHint").textContent = `${regular} fall/spring term${regular === 1 ? "" : "s"} · ${from} → ${s.gradSeason} ${s.gradYear}`;
@@ -371,6 +382,8 @@ function openTranscriptDialog() {
 
 function resetTranscriptDialog() {
   state.transcriptMatches = [];
+  state.transcriptUnmatched = [];
+  state.transcriptMatches = [];
   $("#transcriptFile").value = "";
   $("#transcriptText").value = "";
   $("#transcriptFileName").classList.add("hidden");
@@ -405,12 +418,12 @@ async function parseTranscriptUpload() {
     let text = pasted;
     if (file) text += "\n" + (file.name.toLowerCase().endsWith(".pdf") ? await TX.pdfText(await file.arrayBuffer()) : await file.text());
     const { rows, unmatched } = TX.parseTranscriptText(text);
-    if (!rows.length) return fail(file?.name.toLowerCase().endsWith(".pdf") && text.trim().length < 40
+    if (!rows.length && !unmatched.length) return fail(file?.name.toLowerCase().endsWith(".pdf") && text.trim().length < 40
       ? "This PDF has no readable text (it may be a scan). Copy the course list from Student Center and paste it instead."
       : "No course codes were found. Paste the course-history section, with lines like “COMP SCI 300  Programming II  3.00  A”.");
-    const { results } = await api("/api/catalog/resolve", { method: "POST", body: { candidates: rows.map(r => r.guesses) } });
+    const { results } = rows.length ? await api("/api/catalog/resolve", { method: "POST", body: { candidates: rows.map(r => r.guesses) } }) : { results: [] };
     state.transcriptMatches = TX.combineMatches(rows, results, TX.currentTerm());
-    state.transcriptUnmatched = unmatched;
+    state.transcriptUnmatched = [...new Set([...unmatched, ...rows.filter((_, i) => !results[i]).map(r => r.line)])];
     renderTranscriptReview();
   } catch (error) {
     fail(`Could not read the transcript: ${error.message}`);
@@ -435,11 +448,29 @@ function renderTranscriptReview() {
   list.filter(r => r.include).forEach(r => { counts[r.status] = (counts[r.status] || 0) + 1; });
   const terms = new Set(list.filter(r => r.term).map(r => r.term));
   const review = list.filter(r => r.review).length;
-  $("#transcriptSummary").textContent = `${list.length} courses across ${terms.size} term${terms.size === 1 ? "" : "s"} · ${counts.completed} completed, ${counts["in-progress"]} in progress, ${counts.transfer + counts.ap} transfer or test credit${review ? ` · ${review} need a look` : ""}`;
+  const unmatched = state.transcriptUnmatched || [];
+  $("#transcriptSummary").textContent = `${list.length} matched across ${terms.size} term${terms.size === 1 ? "" : "s"} · ${counts.completed} completed, ${counts["in-progress"]} in progress, ${counts.transfer + counts.ap} transfer or test credit${review ? ` · ${review} need a look` : ""}${unmatched.length ? ` · ${unmatched.length} need mapping` : ""}`;
+  $("#transcriptUnmatchedWrap").classList.toggle("hidden", !unmatched.length);
+  $("#transcriptUnmatched").innerHTML = unmatched.map((line, i) => `<div class="data-row transcript-map-row"><span><strong>Unmatched line</strong><small>${esc(line)}</small></span><button class="btn small" type="button" data-map-transcript="${i}">Map course</button></div>`).join("");
+  $$('[data-map-transcript]').forEach(button => button.addEventListener("click", () => mapTranscriptLine(Number(button.dataset.mapTranscript))));
   $("#transcriptReview").classList.remove("hidden");
   $("#parseTranscript").classList.add("hidden");
   $("#importTranscript").classList.toggle("hidden", !list.length);
   updateTranscriptImportCount();
+}
+
+function mapTranscriptLine(index) {
+  const line = state.transcriptUnmatched[index];
+  const preset = line.match(/\b[A-Z][A-Z&/ -]{1,20}\s\d{3}[A-Z]?\b/i)?.[0] || "";
+  $("#transcriptDialog").close();
+  openCoursePicker("Map to a UW course", preset, row => {
+    state.transcriptMatches.push({ code: row.code, title: row.title, credits: row.credits_min || row.credits_max || 3,
+      catalogCredits: row.credits_min, term: null, grade: null, evidence: line, status: "completed", include: true,
+      note: "Mapped manually — choose how it counts", review: true, manual: true });
+    state.transcriptUnmatched.splice(index, 1);
+    $("#transcriptDialog").showModal();
+    renderTranscriptReview();
+  }, () => $("#transcriptDialog").showModal());
 }
 
 function updateTranscriptImportCount() {
@@ -462,7 +493,7 @@ function importTranscriptMatches() {
     const wasIncoming = state.settings.yearInSchool === "incoming";
     state.settings.startSeason = uwTerms[0].season;
     state.settings.startYear = uwTerms[0].year;
-    if (wasIncoming || state.settings.gradYear * 3 + SEASONS[state.settings.gradSeason] <= TX.termKey(uwTerms[uwTerms.length - 1])) {
+    if (wasIncoming || state.settings.gradYear * 4 + SEASONS[state.settings.gradSeason] <= TX.termKey(uwTerms[uwTerms.length - 1])) {
       // A four-year default from the first UW term; the student can change it.
       state.settings.gradSeason = "Spring"; state.settings.gradYear = (uwTerms[0].season === "Fall" ? uwTerms[0].year : uwTerms[0].year - 1) + 4;
     }
@@ -535,6 +566,7 @@ function payload(extra = {}) {
     firstCollegeSeason: firstCollege?.season || null,
     firstCollegeYear: firstCollege?.year || null,
     includeSummer: s.includeSummer,
+    includeWinter: s.includeWinter,
     targetCredits: s.targetCredits, maxCredits: s.maxCredits,
     prior: s.prior.filter(p => p.include !== false), genericCredits: Number(s.genericCredits || 0) + w.assumedCredits,
     placements, manualDone: s.manualDone, priority: s.priority, mathPlacement: s.mathPlacement,
@@ -624,8 +656,10 @@ function renderBoard() {
     year.terms.forEach(({ term, index }) => {
       const load = termCredits(term);
       const notes = termIssues.filter(t => t.term === index);
-      const over = load > (term.season === "Summer" ? 12 : state.settings.maxCredits);
-      html += `<div class="term ${term.season === "Summer" ? "summer" : ""} ${over ? "over" : ""}" data-term-index="${index}">
+      const short = ["Winter", "Summer"].includes(term.season);
+      const cap = short ? Math.min(state.settings.maxCredits, term.season === "Winter" ? 4 : 8) : state.settings.maxCredits;
+      const over = load > cap;
+      html += `<div class="term ${short ? "summer" : ""} ${over ? "over" : ""}" data-term-index="${index}">
         <div class="term-head"><b>${esc(term.label)}</b><span class="term-credits ${over ? "bad" : ""}">${load} cr</span></div>
         ${notes.map(n => `<div class="term-note ${n.level}">${esc(n.message)}</div>`).join("")}
         ${term.courses.filter(c => !c.placeholder).map(c => cardHtml(c, index, issues, shared)).join("")}
@@ -746,13 +780,13 @@ function openMenu(e, cardEl) {
 function closeMenu() { $$(".card-menu").forEach(m => m.remove()); }
 
 // add / replace dialog ---------------------------------------------------
-function openAddDialog(termIndex, replaceCode = null, presetQuery = "") {
+function openCoursePicker(title, presetQuery, onSelect, onCancel = null) {
   const dialog = $("#addDialog");
-  const term = termIndex >= 0 ? state.plan?.terms[termIndex] : null;
-  $("#addDialogTitle").textContent = replaceCode ? `Replace elective${term ? ` · ${term.label}` : ""}` : `Add a course${term ? ` to ${term.label}` : ""}`;
+  $("#addDialogTitle").textContent = title;
   const input = $("#addSearch");
   input.value = presetQuery;
   $("#addResults").innerHTML = "";
+  let selected = false;
   let timer;
   input.oninput = () => {
     clearTimeout(timer);
@@ -763,14 +797,22 @@ function openAddDialog(termIndex, replaceCode = null, presetQuery = "") {
       $("#addResults").innerHTML = rows.map(r => resultHtml(r, "Add")).join("") || `<p class="subtle">No match.</p>`;
       $$("#addResults .result").forEach(btn => btn.addEventListener("click", () => {
         const row = rows.find(r => r.code === btn.dataset.code);
-        addToPlan(row, termIndex, replaceCode);
+        selected = true;
         dialog.close();
+        onSelect(row);
       }));
     }, 180);
   };
   dialog.showModal();
+  dialog.onclose = () => { if (!selected) onCancel?.(); dialog.onclose = null; };
   if (presetQuery) input.oninput();
   input.focus();
+}
+
+function openAddDialog(termIndex, replaceCode = null, presetQuery = "") {
+  const term = termIndex >= 0 ? state.plan?.terms[termIndex] : null;
+  const title = replaceCode ? `Replace course${term ? ` · ${term.label}` : ""}` : `Add a course${term ? ` to ${term.label}` : ""}`;
+  openCoursePicker(title, presetQuery, row => addToPlan(row, termIndex, replaceCode));
 }
 
 function addToPlan(row, termIndex, replaceCode = null) {
@@ -793,7 +835,7 @@ function addToPlan(row, termIndex, replaceCode = null) {
 
 function earliestTerm(row) {
   const seasons = row.offered_seasons || [];
-  const idx = state.plan.terms.findIndex(t => t.season !== "Summer" && (!seasons.length || seasons.includes(t.season)) && termCredits(t) < state.settings.maxCredits);
+  const idx = state.plan.terms.findIndex(t => (!seasons.length || seasons.includes(t.season)) && termCredits(t) < state.settings.maxCredits);
   return idx >= 0 ? idx : -1;
 }
 
@@ -1827,6 +1869,15 @@ function findCard(code) {
   return state.plan.unscheduled.find(x => x.code === code) || null;
 }
 
+function whyNow(c) {
+  const reason = (c.reasons || [])[0];
+  if (!reason) return null;
+  if (/added by you|pinned/i.test(reason)) return { label: "Your choice", text: reason, kind: "choice" };
+  if (/prereq/i.test(reason)) return { label: "Hard prerequisite", text: reason, kind: "hard" };
+  if (["major", "shared", "gened"].includes(c.kind) || /required|major|degree/i.test(reason)) return { label: "Requirement", text: reason, kind: "hard" };
+  return { label: "Planner reason", text: reason, kind: "inferred" };
+}
+
 function cardHtml(c, termIndex, issues, shared) {
   const own = issues[c.code] || [], errorIssue = own.find(i => i.level === "error"), warnIssue = own.find(i => i.level === "warning"), isShared = shared.has(c.code);
   const kind = c.kind === "prior" ? "prior" : c.placeholder ? "elective" : isShared ? "shared" : c.kind;
@@ -1838,8 +1889,9 @@ function cardHtml(c, termIndex, issues, shared) {
   const offered = termIndex >= 0 ? state.validation?.offerings?.[c.code] : null;
   if (offered?.offered) badges.push(`<span class="badge confirmed" title="On the published ${esc(state.plan?.terms[termIndex]?.label || "")} schedule in Course Search & Enroll">On schedule</span>`);
   const issue = errorIssue || warnIssue, draggable = c.kind !== "prior";
+  const why = whyNow(c);
   const location = termIndex >= 0 ? state.plan?.terms[termIndex]?.label : "not scheduled";
-  return `<article class="card ${kind || ""} ${errorIssue ? "has-error" : ""} ${!errorIssue && warnIssue ? "has-warning" : ""}" ${draggable ? `draggable="true"` : ""} data-code="${esc(c.code)}" data-term="${termIndex}" tabindex="0"><div class="code">${c.placeholder ? "Elective" : esc(c.code)}</div><div class="title">${c.placeholder ? "Any course · choose a specific option" : esc(c.title || "")}</div><div class="meta">${badges.join("")}</div>${issue ? `<div class="issue ${issue.level}">${esc(issue.message)}</div>` : ""}${draggable ? `<button type="button" class="menu-btn" aria-label="Move, pin or remove ${esc(c.placeholder ? "elective" : c.code)} (${esc(location)})" aria-haspopup="menu">•••</button>` : ""}</article>`;
+  return `<article class="card ${kind || ""} ${selectedPlanCourse === c.code ? "selected" : ""} ${errorIssue ? "has-error" : ""} ${!errorIssue && warnIssue ? "has-warning" : ""}" ${draggable ? `draggable="true"` : ""} data-code="${esc(c.code)}" data-term="${termIndex}" tabindex="0" aria-label="${esc(c.code)} in ${esc(location)}. Press Enter for details or Delete to remove."><div class="code">${c.placeholder ? "Elective" : esc(c.code)}</div><div class="title">${c.placeholder ? "Any course · choose a specific option" : esc(c.title || "")}</div><div class="meta">${badges.join("")}</div>${why ? `<div class="card-why"><span class="evidence-tag ${why.kind}">${esc(why.label)}</span><span>${esc(why.text)}</span></div>` : ""}${issue ? `<div class="issue ${issue.level}">${esc(issue.message)}</div>` : ""}${draggable ? `<button type="button" class="remove-btn" aria-label="Remove ${esc(c.placeholder ? "elective" : c.code)}" title="Remove (Delete key)">×</button><button type="button" class="menu-btn" aria-label="Move, replace or pin ${esc(c.placeholder ? "elective" : c.code)} (${esc(location)})" aria-haspopup="menu">•••</button>` : ""}</article>`;
 }
 
 function bindBoard() {
@@ -1847,7 +1899,10 @@ function bindBoard() {
     card.addEventListener("dragstart", e => { dragData = { code: card.dataset.code, from: Number(card.dataset.term) }; e.dataTransfer.setData("text/plain", card.dataset.code); e.dataTransfer.effectAllowed = "move"; requestAnimationFrame(() => card.classList.add("dragging")); });
     card.addEventListener("dragend", () => { card.classList.remove("dragging"); dragData = null; $$(".drag-over").forEach(el => el.classList.remove("drag-over")); });
     card.addEventListener("click", e => {
+      if (e.target.closest(".remove-btn")) { e.stopPropagation(); removeCourse(card.dataset.code); return; }
       if (e.target.closest(".menu-btn")) { openMenu(e, card); return; }
+      selectedPlanCourse = card.dataset.code;
+      $$(".card.selected").forEach(el => el.classList.toggle("selected", el === card));
       const c = findCard(card.dataset.code); if (c?.placeholder) openAddDialog(Number(card.dataset.term), c.code); else openDrawer(card.dataset.code);
     });
     card.addEventListener("keydown", e => {
@@ -1870,6 +1925,7 @@ function bindBoard() {
 
 let removalUndo = null;
 function removeCourse(code) {
+  selectedPlanCourse = null;
   if (!state.plan) return;
   const lists = [state.plan.unscheduled, ...state.plan.terms.map(t => t.courses)];
   for (let listIndex = 0; listIndex < lists.length; listIndex++) {
@@ -1896,8 +1952,20 @@ function renderAlerts() {
   (v.warnings || []).forEach(message => rows.push({ level: "warning", where: "Plan", message }));
   (v.audit?.programs || []).flatMap(p => p.blocks || []).filter(b => b.confidence === "low" && b.status !== "complete").slice(0, 4).forEach(b => rows.push({ level: "assumption", where: "Audit", message: `${b.name}: this rule is complex, so check it in the UW Guide.` }));
   box.classList.toggle("hidden", !rows.length);
-  box.innerHTML = rows.length ? `<div class="constraint-head"><div><strong>Constraint center</strong><p class="subtle">Conflicts, warnings, and assumptions that affect this plan.</p></div><span>${rows.length} item${rows.length === 1 ? "" : "s"}</span></div>${rows.slice(0, 12).map(r => `<div class="constraint-item ${r.level}"><span class="constraint-level">${r.level.toUpperCase()}</span><div><strong>${esc(r.where)}</strong><div>${esc(r.message)}</div></div>${r.code ? `<button class="btn small" data-repair="${esc(r.code)}">Inspect</button>` : `<a class="btn small" href="/plan/requirements" data-route>Review</a>`}</div>`).join("")}` : "";
-  $$('[data-repair]', box).forEach(b => b.addEventListener("click", () => openDrawer(b.dataset.repair)));
+  const label = { error: "HARD CONSTRAINT", warning: "HISTORICAL / CHECK", assumption: "UNCERTAIN RULE" };
+  box.innerHTML = rows.length ? `<div class="constraint-head"><div><strong>Constraint center</strong><p class="subtle">What must be fixed, what is inferred from history, and what still needs confirmation.</p></div><span>${rows.length} item${rows.length === 1 ? "" : "s"}</span></div>${rows.slice(0, 12).map(r => `<div class="constraint-item ${r.level}"><span class="constraint-level">${label[r.level]}</span><div><strong>${esc(r.where)}</strong><div>${esc(r.message)}</div></div>${r.code ? `<div class="repair-actions"><button class="btn small" data-repair="move" data-code="${esc(r.code)}">Move</button><button class="btn small" data-repair="replace" data-code="${esc(r.code)}">Replace</button><button class="btn small danger" data-repair="remove" data-code="${esc(r.code)}">Remove</button></div>` : `<a class="btn small" href="/plan/requirements" data-route>Review</a>`}</div>`).join("")}` : "";
+  $$('[data-repair]', box).forEach(button => button.addEventListener("click", () => repairCourse(button.dataset.code, button.dataset.repair)));
+}
+
+function repairCourse(code, action) {
+  const from = termIndexOf(code);
+  if (action === "remove") return removeCourse(code);
+  if (action === "replace") return openAddDialog(from, code);
+  if (action === "move") {
+    const to = from < 0 ? 0 : Math.min(from + 1, state.plan.terms.length - 1);
+    if (to === from) return toast("This is already the last term. Extend the plan or replace the course.");
+    moveCourse(code, from, to);
+  }
 }
 
 function toast(message, options = {}) {
@@ -1998,14 +2066,14 @@ function downloadFile(name, text, type) {
 const schedule = { termCode: null, courses: [], prefs: { openOnly: true, noBefore: null, freeDays: [], compact: false }, options: [], active: 0, picks: null, sections: null };
 function termCodeOf(t) {
   const ay = t.season === "Fall" ? t.year + 1 : t.year;
-  return `1${String(ay % 100).padStart(2, "0")}${{ Fall: 2, Spring: 4, Summer: 6 }[t.season]}`;
+  return `1${String(ay % 100).padStart(2, "0")}${{ Fall: 2, Winter: 4, Spring: 4, Summer: 6 }[t.season]}`;
 }
 async function renderSchedule() {
   const body = $("#scheduleBody");
   if (!state.plan) { body.innerHTML = `<div class="empty-state inline"><h2>No plan yet</h2><p>Build a plan first; its next term becomes your timetable here.</p><a class="btn primary" href="/plan" data-route>Go to plan</a></div>`; return; }
-  const index = state.plan.terms.findIndex(t => t.season !== "Summer");
+  const index = state.plan.terms.findIndex(t => t.courses.some(c => !c.placeholder));
   const term = state.plan.terms[index];
-  if (!term) { body.innerHTML = `<p class="subtle">Your plan has no upcoming fall or spring term.</p>`; return; }
+  if (!term) { body.innerHTML = `<p class="subtle">Your plan has no upcoming term with specific courses.</p>`; return; }
   const code = termCodeOf(term);
   const courses = term.courses.filter(c => !c.placeholder);
   const electives = term.courses.filter(c => c.placeholder);
@@ -2016,7 +2084,7 @@ async function renderSchedule() {
   try {
     for (let i = 0; i < courses.length; i += 12) {
       const batch = courses.slice(i, i + 12).map(c => c.code);
-      const data = await api(`/api/terms/${code}/sections?codes=${enc(batch.join(","))}`);
+      const data = await api(`/api/terms/${code}/sections?season=${enc(term.season)}&codes=${enc(batch.join(","))}`);
       regular = data.regular_session || regular;
       Object.assign(sections, data.courses);
     }
@@ -2031,7 +2099,7 @@ async function renderSchedule() {
 }
 function runSchedule() {
   const usable = schedule.courses.filter(c => c.offered !== false);
-  const result = SCH.buildSchedules(usable.map(c => ({ code: c.code, packages: c.packages || [] })), { ...schedule.prefs, max: 6 });
+  const result = SCH.buildSchedules(usable.map(c => ({ code: c.code, packages: c.packages || [] })), { ...schedule.prefs, max: 4 });
   schedule.result = result;
   schedule.active = 0;
   schedule.picks = result.options[0]?.picks.map(p => ({ ...p })) || null;
@@ -2050,7 +2118,7 @@ function paintSchedule() {
   const notes = [
     ...notOffered.map(c => `<div class="constraint-item error"><span class="constraint-level">NOT OFFERED</span><div><strong>${esc(c.code)}</strong><div>Not on the published ${esc(t.label)} schedule. Move it to another term on the plan board.</div></div><a class="btn small" href="/plan" data-route>Open plan</a></div>`),
     ...noData.map(c => `<div class="constraint-item assumption"><span class="constraint-level">NO SECTIONS</span><div><strong>${esc(c.code)}</strong><div>Section times are not loaded. BadgerPlan fetches them from Course Search &amp; Enroll when it is online; you can also run <code>python scripts/fetch_enroll.py --term ${schedule.termCode}</code>.</div></div></div>`),
-    ...(r.blocked || []).map(b => `<div class="constraint-item error"><span class="constraint-level">CONFLICT</span><div><strong>${esc(b.codes.join(" and "))}</strong><div>${esc(b.reason)}.</div></div></div>`),
+    ...(r.blocked || []).map(b => `<div class="constraint-item error"><span class="constraint-level">HARD CONFLICT</span><div><strong>${esc(b.codes.join(" and "))}</strong><div>${esc(b.reason)}.</div></div><div class="repair-actions">${b.codes.map(code => `<span class="repair-course"><b>${esc(code)}</b><button class="btn small" data-schedule-repair="move" data-code="${esc(code)}">Move</button><button class="btn small" data-schedule-repair="replace" data-code="${esc(code)}">Replace</button><button class="btn small danger" data-schedule-repair="remove" data-code="${esc(code)}">Remove</button></span>`).join("")}</div></div>`),
   ].join("");
   const electiveNote = schedule.electives.length ? `<p class="hint">${schedule.electives.length} open elective slot${schedule.electives.length === 1 ? "" : "s"} on the plan for this term are not scheduled; pick specific courses on the plan board to include them.</p>` : "";
   const deadlines = t.regular ? `<p class="source-note">Regular-session deadlines for ${esc(t.label)}: add by <b>${fmtDate(t.regular.add)}</b>, drop without a DR by <b>${fmtDate(t.regular.drop_no_dr)}</b>, drop by <b>${fmtDate(t.regular.drop)}</b>.</p>` : "";
@@ -2058,7 +2126,7 @@ function paintSchedule() {
   if (schedule.picks) {
     const o = r.options[schedule.active];
     const scheduled = schedule.picks.reduce((sum, p) => sum + Number(schedule.courses.find(c => c.code === p.code)?.credits || 0), 0);
-    main = `<div class="schedule-options" role="tablist" aria-label="Timetable options">${r.options.map((_, i) => `<button type="button" role="tab" class="${i === schedule.active ? "active" : ""}" aria-selected="${i === schedule.active}" data-option="${i}">${i + 1}</button>`).join("")}<span>Option ${schedule.active + 1} of ${r.options.length} · ${scheduled}${scheduled !== credits ? ` of ${credits}` : ""} credits · ${o.stats.days.map(d => SCH.DAY_NAMES[d]).join(" ")} · ${SCH.fmtTime(o.stats.earliest)}–${SCH.fmtTime(o.stats.latest)}</span>
+    main = `${scheduleComparisonHtml(r.options)}<div class="schedule-options"><strong>Using option ${schedule.active + 1}</strong><span>${scheduled}${scheduled !== credits ? ` of ${credits}` : ""} credits · ${o.stats.days.map(d => SCH.DAY_NAMES[d]).join(" ")} · ${SCH.fmtTime(o.stats.earliest)}–${SCH.fmtTime(o.stats.latest)}</span>
       <span class="schedule-actions"><button type="button" class="text-action compact" id="copyClassNumbers">Copy class numbers</button><button type="button" class="text-action compact" id="scheduleIcs">Add to calendar (.ics)</button></span></div>
       ${weekGrid(schedule.picks)}
       <ol class="section-list">${schedule.picks.map(pick => sectionRow(pick)).join("")}</ol>`;
@@ -2069,6 +2137,22 @@ function paintSchedule() {
   body.innerHTML = prefsHtml + (notes ? `<div class="constraint-center">${notes}</div>` : "") + electiveNote + main + deadlines
     + `<p class="source-note">Sections, times, rooms and seats: Course Search &amp; Enroll${sample ? " (saved sample; seats change quickly, confirm before enrolling)" : ""}. Final exam times are included in the calendar file.</p>`;
   bindSchedule();
+}
+
+function scheduleComparisonHtml(options) {
+  if (!options.length) return "";
+  const seats = s => s.seatRisk ? `${s.seatRisk} waitlisted/full` : `${s.openSeats} open seats total`;
+  const travel = s => s.tightTransfers ? `${s.tightTransfers} tight building change${s.tightTransfers === 1 ? "" : "s"}` : `${s.buildingChanges} building change${s.buildingChanges === 1 ? "" : "s"}`;
+  const row = (label, render) => `<tr><th scope="row">${label}</th>${options.map(o => `<td>${render(o.stats)}</td>`).join("")}</tr>`;
+  return `<div class="schedule-compare-wrap"><table class="schedule-compare"><caption>Compare ${options.length} workable section combinations</caption><thead><tr><th scope="col">Evidence</th>${options.map((_, i) => `<th scope="col"><button type="button" class="${i === schedule.active ? "active" : ""}" aria-pressed="${i === schedule.active}" data-option="${i}">Option ${i + 1}</button></th>`).join("")}</tr></thead><tbody>
+    ${row("Class days", s => s.days.map(d => SCH.DAY_NAMES[d]).join(" ") || "—")}
+    ${row("Time span", s => `${SCH.fmtTime(s.earliest) || "—"}–${SCH.fmtTime(s.latest) || "—"}`)}
+    ${row("Open gaps", s => `${Math.round(s.gaps / 6) / 10} hr/week`)}
+    ${row("Early starts", s => `${s.earlyMeetings} before 9am`)}
+    ${row("Seats", seats)}
+    ${row("Campus changes", travel)}
+    ${row("Instructors", s => esc(s.instructors.slice(0, 3).join(", ") || "TBA"))}
+  </tbody></table><p class="source-note">Campus changes are a proxy based on adjacent classes in different buildings; BadgerPlan does not yet have walking-distance data.</p></div>`;
 }
 const GRID_START = 480, GRID_END = 1260;
 function weekGrid(picks) {
@@ -2114,6 +2198,10 @@ function bindSchedule() {
     const pkg = course.packages.find(p => String(p.classNumber) === sel.value);
     schedule.picks = schedule.picks.map(p => (p.code === course.code ? { ...p, pkg } : p));
     paintSchedule();
+  }));
+  $$("[data-schedule-repair]").forEach(button => button.addEventListener("click", () => {
+    navigate("/plan");
+    repairCourse(button.dataset.code, button.dataset.scheduleRepair);
   }));
   $("#copyClassNumbers")?.addEventListener("click", async () => {
     const text = schedule.picks.map(p => `${p.code}: ${p.pkg.classNumber}`).join("\n");

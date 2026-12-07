@@ -1,3 +1,4 @@
+/* Hallmark · pre-emit critique: P5 H4 E4 S5 R5 V4 · theme: studied BadgerPlan academic instrument · macrostructure: dense planner board · contrast: existing tokens · nav: existing · mobile: preserved */
 @keyframes spin {
   to {
     transform: rotate(1turn);
@@ -2783,4 +2784,36 @@ dialog { overflow-x: hidden; }
   .week-grid { grid-template-columns: 2.7rem repeat(5, minmax(0, 1fr)); }
   .wg-times span { font-size: 0.6rem; right: 0.2rem; }
   .review-head { flex-wrap: wrap; }
+}
+
+/* P0 planning evidence and repair controls */
+.card { padding-right: 5.75rem; }
+.card .remove-btn { top: 0.15rem; right: 0.15rem; }
+.card .menu-btn { top: 0.15rem; right: 3rem; }
+.card.selected,
+.card:focus-visible { outline: 2px solid var(--color-blue); outline-offset: 2px; }
+.card-why { display: grid; gap: var(--space-2xs); margin-top: var(--space-xs); color: var(--color-ink-soft); font-size: var(--text-xs); }
+.evidence-tag { width: fit-content; padding: 0.1rem 0.35rem; border: var(--rule-thin) solid var(--color-rule-strong); border-radius: var(--radius-sm); font: 750 0.68rem/1.3 var(--font-mono); text-transform: uppercase; }
+.evidence-tag.hard { color: var(--color-accent-dark); background: var(--color-accent-soft); }
+.evidence-tag.inferred { color: var(--color-amber); background: var(--color-amber-soft); }
+.evidence-tag.choice { color: var(--color-blue); background: var(--color-blue-soft); }
+.repair-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: var(--space-xs); }
+.repair-course { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2xs); }
+.btn.danger { color: var(--color-error); }
+.transcript-unmatched { margin-top: var(--space-md); padding-top: var(--space-md); border-top: var(--rule-thin) solid var(--color-rule); }
+.transcript-map-row { align-items: center; }
+.transcript-map-row small { overflow-wrap: anywhere; }
+.schedule-compare-wrap { max-width: 100%; margin-bottom: var(--space-lg); overflow-x: auto; border-block: var(--rule-thin) solid var(--color-rule); }
+.schedule-compare { width: 100%; min-width: 45rem; border-collapse: collapse; font-size: var(--text-xs); }
+.schedule-compare caption { padding: var(--space-sm) 0; text-align: left; color: var(--color-ink); font-size: var(--text-md); font-weight: 750; }
+.schedule-compare th,
+.schedule-compare td { padding: var(--space-xs) var(--space-sm); text-align: left; vertical-align: top; border-bottom: var(--rule-thin) solid var(--color-rule); }
+.schedule-compare tbody th { width: 9rem; color: var(--color-muted); font-weight: 650; }
+.schedule-compare thead button { width: 100%; min-height: 2.75rem; color: var(--color-ink); background: var(--color-surface); border: var(--rule-thin) solid var(--color-rule-strong); border-radius: var(--radius-sm); font-weight: 750; }
+.schedule-compare thead button.active { color: var(--color-accent-ink); background: var(--color-ink); border-color: var(--color-ink); }
+.schedule-compare thead button:focus-visible { outline: 2px solid var(--color-blue); outline-offset: 2px; }
+@media (max-width: 48rem) {
+  .constraint-item { grid-template-columns: 1fr; }
+  .repair-actions,
+  .repair-course { justify-content: flex-start; }
 }

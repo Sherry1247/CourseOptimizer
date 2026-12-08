@@ -1393,12 +1393,30 @@ async function runHomeSearch() {
   if (q.length < 2) { closeHomeResults(); return; }
   try {
     const data = await api(`/api/search?q=${enc(q)}`);
-    const groups = data.groups || [];
-    box.innerHTML = groups.filter(group => group.results.length).map(group =>
-      `<div class="result-group-title">${esc(group.label)}</div>${group.results.map(result => `<a class="search-result" href="${esc(result.href)}" ${/^https?:/.test(result.href) ? 'target="_blank" rel="noopener"' : "data-route"} role="option"><strong>${esc(result.title)}</strong><small>${esc(result.meta || "")}</small></a>`).join("")}`
-    ).join("") || `<div class="combo-item">No exact match. Press Enter to search the full catalog.</div>`;
+    if (input.value.trim() !== q) return;
+    const html = (data.groups || []).filter(group => group.results.length).map(group => searchGroupHtml(group.label, group.results)).join("");
+    const empty = `<div class="combo-item">No exact match. Press Enter to search the full catalog.</div>`;
+    box.innerHTML = html || empty;
     box.classList.remove("hidden"); input.setAttribute("aria-expanded", "true");
+    clearTimeout(eventsTimer);
+    if (q.length >= 3) eventsTimer = setTimeout(() => addLiveEvents(q, html), 300);
   } catch (error) { box.innerHTML = `<div class="combo-item">${esc(error.message)}</div>`; box.classList.remove("hidden"); }
+}
+function searchGroupHtml(label, results) {
+  return `<div class="result-group-title">${esc(label)}</div>${results.map(result => `<a class="search-result" href="${esc(result.href)}" ${/^https?:/.test(result.href) ? 'target="_blank" rel="noopener"' : "data-route"} role="option"><strong>${esc(result.title)}</strong><small>${esc(result.meta || "")}</small></a>`).join("")}`;
+}
+// Appended after the catalog results, once the user pauses typing.
+let eventsTimer;
+async function addLiveEvents(q, catalogHtml) {
+  const data = await api(`/api/events?q=${enc(q)}`).catch(() => ({ status: "unavailable", results: [] }));
+  if ($("#homeSearch").value.trim() !== q) return;
+  const results = data.results.map(e => ({
+    href: e.url, title: e.title,
+    meta: `${new Date(e.starts_at).toLocaleString("en-US", { timeZone: "America/Chicago", month: "short", day: "numeric", ...(e.all_day ? {} : { hour: "numeric", minute: "2-digit" }) })}${e.location ? ` · ${e.location}` : ""} ↗`,
+  }));
+  let extra = results.length ? searchGroupHtml(data.status === "stale" ? "Events (may be out of date)" : "Events", results) : "";
+  if (data.status === "unavailable") extra = searchGroupHtml("Events", [{ href: "https://today.wisc.edu/", title: "Live events are unavailable", meta: "Open the UW events calendar ↗" }]);
+  if (extra) $("#homeSearchResults").innerHTML = catalogHtml + extra;
 }
 function closeHomeResults() { $("#homeSearchResults").classList.add("hidden"); $("#homeSearch").setAttribute("aria-expanded", "false"); }
 

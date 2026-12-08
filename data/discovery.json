@@ -168,58 +168,5 @@
       "recruiting_status": "unknown",
       "courses": []
     }
-  ],
-  "events": [
-    {
-      "id": "today-225212",
-      "title": "Programming Languages Seminar",
-      "summary": "A weekly seminar with presentations in programming languages, formal methods and compilers.",
-      "event_type": "Seminar",
-      "starts_at": "2026-12-08T15:00:00-06:00",
-      "ends_at": "2026-12-08T16:00:00-06:00",
-      "location": "Room 3610, Morgridge Hall",
-      "online": true,
-      "topics": ["programming languages", "formal methods", "compilers"],
-      "organizer": "UW–Madison Computer Sciences",
-      "source_url": "https://today.wisc.edu/events/view/225212",
-      "calendar_url": "https://today.wisc.edu/events/view/225212.ics",
-      "source_name": "UW–Madison Events Calendar",
-      "last_verified_at": "2026-12-08",
-      "status": "scheduled"
-    },
-    {
-      "id": "today-228610",
-      "title": "ML+Coffee: AI/ML Gift Exchange",
-      "summary": "An ML+X networking session where participants share useful AI and machine-learning resources, followed by open discussion.",
-      "event_type": "Networking and coworking",
-      "starts_at": "2026-12-09T09:00:00-06:00",
-      "ends_at": "2026-12-09T11:00:00-06:00",
-      "location": "Room 1145, Discovery Building",
-      "online": false,
-      "topics": ["machine learning", "artificial intelligence", "data science"],
-      "organizer": "ML+X",
-      "source_url": "https://today.wisc.edu/events/view/228610",
-      "calendar_url": "https://today.wisc.edu/events/view/228610.ics",
-      "source_name": "UW–Madison Events Calendar",
-      "last_verified_at": "2026-12-08",
-      "status": "scheduled"
-    },
-    {
-      "id": "today-226106",
-      "title": "Digital Accessibility Community of Practice",
-      "summary": "Developer accessibility best practices discussed in an online community-of-practice session.",
-      "event_type": "Community of practice",
-      "starts_at": "2026-12-09T11:00:00-06:00",
-      "ends_at": "2026-12-09T12:00:00-06:00",
-      "location": "Online",
-      "online": true,
-      "topics": ["digital accessibility", "software development"],
-      "organizer": "UW–Madison",
-      "source_url": "https://today.wisc.edu/events/view/226106",
-      "calendar_url": "https://today.wisc.edu/events/view/226106.ics",
-      "source_name": "UW–Madison Events Calendar",
-      "last_verified_at": "2026-12-08",
-      "status": "scheduled"
-    }
   ]
 }

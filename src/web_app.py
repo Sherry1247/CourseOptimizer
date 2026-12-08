@@ -19,6 +19,7 @@ import binascii
 from io import BytesIO
 
 from starlette.applications import Starlette
+from starlette.concurrency import run_in_threadpool
 from starlette.middleware import Middleware
 from starlette.middleware.gzip import GZipMiddleware
 from starlette.requests import Request
@@ -28,6 +29,7 @@ from starlette.staticfiles import StaticFiles
 
 import catalog_db as db
 import discovery as discovery_data
+from live_events import LiveEvents
 from analysis import compare_programs, rank_second_majors
 from degree_rules import PROFILES, degree_rules, gened_rules
 from ingest.designations import TAG_LABELS
@@ -61,6 +63,7 @@ class CatalogState:
         self.meta = db.meta(db_path)
         self.enroll = enroll.EnrollStore()
         self.discovery = discovery_data.DiscoveryIndex()
+        self.events = LiveEvents()
 
     def program(self, program_id: str) -> dict:
         if program_id not in self._programs:
@@ -119,7 +122,6 @@ async def health(_: Request) -> JSONResponse:
         "courses": len(s.courses),
         "programs": len(s.program_index),
         "labs": len(s.discovery.labs),
-        "events": len(s.discovery.events),
     })
 
 
@@ -141,7 +143,7 @@ async def programs(_: Request) -> JSONResponse:
 async def universal_search(request: Request) -> JSONResponse:
     q = request.query_params.get("q", "").strip()
     if len(q) < 2:
-        return JSONResponse({"courses": [], "professors": [], "majors": [], "labs": [], "events": [], "groups": []})
+        return JSONResponse({"courses": [], "professors": [], "majors": [], "labs": [], "groups": []})
     s = state()
     with s.lock:
         courses = db.search_courses(s.connection, q, limit=6)
@@ -166,7 +168,6 @@ async def universal_search(request: Request) -> JSONResponse:
         "professors": professors,
         "majors": majors,
         "labs": next((group["results"] for group in discovery_groups if group["type"] == "lab"), []),
-        "events": next((group["results"] for group in discovery_groups if group["type"] == "event"), []),
         "groups": groups,
     })
 
@@ -186,16 +187,9 @@ async def lab_detail(request: Request) -> JSONResponse:
 
 
 async def events(request: Request) -> JSONResponse:
-    include_past = request.query_params.get("include_past", "").lower() in {"1", "true"}
-    return JSONResponse(state().discovery.list_events(
-        query=request.query_params.get("q", ""),
-        include_past=include_past,
-    ))
-
-
-async def event_detail(request: Request) -> JSONResponse:
-    event = state().discovery.event(request.path_params["event_id"])
-    return JSONResponse(event) if event else error("Event not found", 404)
+    # Fetched apart from /api/search so a slow calendar never delays catalog results.
+    result = await run_in_threadpool(state().events.search, request.query_params.get("q", ""))
+    return JSONResponse(result)
 
 
 async def transcript_parse(request: Request) -> JSONResponse:
@@ -504,7 +498,6 @@ routes = [
     Route("/api/labs", labs),
     Route("/api/labs/{lab_id}", lab_detail),
     Route("/api/events", events),
-    Route("/api/events/{event_id}", event_detail),
     Route("/api/transcript/parse", transcript_parse, methods=["POST"]),
     Route("/api/departments", departments),
     Route("/api/instructors", instructors),

@@ -1,11 +1,10 @@
 import json
 import tempfile
 import unittest
-from datetime import datetime
 from pathlib import Path
 
 import helpers
-from discovery import DiscoveryIndex, MADISON
+from discovery import DiscoveryIndex
 
 
 class DiscoveryTests(unittest.TestCase):
@@ -51,18 +50,10 @@ class DiscoveryTests(unittest.TestCase):
         self.assertTrue(all(row["rationale"] and row["confidence"] == "curated" for row in rows))
         self.assertTrue(all("not a lab prerequisite" in row["rationale"] for row in rows))
 
-    def test_events_hide_ended_items_by_default(self):
-        now = datetime(2026, 12, 9, 10, 0, tzinfo=MADISON)
-        active = self.index.list_events(now=now)
-        self.assertNotIn("today-225212", {row["id"] for row in active})
-        self.assertIn("today-228610", {row["id"] for row in active})
-        self.assertEqual(len(self.index.list_events(include_past=True, now=now)), 3)
-
     def test_search_group_contract_matches_home_search(self):
-        groups = self.index.search_groups("machine learning", now=datetime(2026, 12, 8, tzinfo=MADISON))
-        self.assertEqual([group["type"] for group in groups], ["lab", "event"])
-        # Events have no page here; results link to the official listing.
-        self.assertTrue(groups[1]["results"][0]["href"].startswith("https://today.wisc.edu/"))
+        groups = self.index.search_groups("robotics")
+        self.assertEqual([group["type"] for group in groups], ["lab"])
+        self.assertIn("href", groups[0]["results"][0])
 
 
 if __name__ == "__main__":

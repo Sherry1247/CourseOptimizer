@@ -1,11 +1,39 @@
 {
   "built_at": "2026-12-08T18:00:00-06:00",
+  "orgs": [
+    {
+      "id": "cai",
+      "type": "college",
+      "name": "College of Computing & Artificial Intelligence",
+      "aliases": ["CAI"],
+      "url": "https://cai.wisc.edu/",
+      "source_url": "https://cai.wisc.edu/?p=910",
+      "last_verified_at": "2026-12-08"
+    },
+    {
+      "id": "cs",
+      "type": "department",
+      "name": "Computer Sciences",
+      "aliases": ["CS", "COMP SCI"],
+      "url": "https://www.cs.wisc.edu/",
+      "source_url": "https://cai.wisc.edu/?p=910",
+      "last_verified_at": "2026-12-08",
+      "parent_id": "cai"
+    }
+  ],
   "labs": [
     {
       "id": "hci-group",
       "name": "Human–Computer Interaction Group",
       "summary": "UW–Madison researchers studying human-centered principles and methods for effective interactions between people and computing and robotic technologies.",
-      "department": "Computer Sciences",
+      "affiliations": [
+        {
+          "org_id": "cs",
+          "relation": "home",
+          "source_url": "https://hci.cs.wisc.edu/",
+          "last_verified_at": "2026-12-08"
+        }
+      ],
       "topics": ["human-computer interaction", "human-centered computing", "robotics"],
       "skills": ["user research", "prototyping", "interaction design"],
       "professors": ["Bilge Mutlu"],
@@ -27,7 +55,14 @@
       "id": "madability",
       "name": "madAbility",
       "summary": "The UW–Madison Accessibility Lab studies accessible interactive systems, including human-computer interaction, AR/VR and AI-powered interfaces.",
-      "department": "Computer Sciences",
+      "affiliations": [
+        {
+          "org_id": "cs",
+          "relation": "affiliated",
+          "source_url": "https://madability.cs.wisc.edu/",
+          "last_verified_at": "2026-12-08"
+        }
+      ],
       "topics": ["accessibility", "human-computer interaction", "augmented reality", "artificial intelligence"],
       "skills": ["accessibility evaluation", "user research", "prototyping"],
       "professors": ["Yuhang Zhao"],
@@ -49,7 +84,14 @@
       "id": "people-and-robots",
       "name": "People and Robots Laboratory",
       "summary": "A UW–Madison research group focused on human-robot interaction and the design of robotic technologies that work effectively with people.",
-      "department": "Computer Sciences",
+      "affiliations": [
+        {
+          "org_id": "cs",
+          "relation": "affiliated",
+          "source_url": "https://hci.cs.wisc.edu/",
+          "last_verified_at": "2026-12-08"
+        }
+      ],
       "topics": ["human-robot interaction", "robotics", "human-computer interaction"],
       "skills": ["user studies", "robotics", "experimental design"],
       "professors": ["Bilge Mutlu"],
@@ -65,7 +107,9 @@
           "rationale": "Human-centered design and evaluation methods from this course can support human-robot interaction work; it is not a lab prerequisite.",
           "confidence": "curated"
         }
-      ]
+      ],
+      "parent_lab_id": "hci-group",
+      "parent_lab_source_url": "https://hci.cs.wisc.edu/"
     }
   ],
   "events": [

@@ -1,5 +1,8 @@
+import json
+import tempfile
 import unittest
 from datetime import datetime
+from pathlib import Path
 
 import helpers
 from discovery import DiscoveryIndex, MADISON
@@ -12,6 +15,27 @@ class DiscoveryTests(unittest.TestCase):
     def test_searches_labs_by_topic_and_professor(self):
         self.assertEqual(self.index.list_labs(query="accessibility")[0]["id"], "madability")
         self.assertTrue(any(row["id"] == "people-and-robots" for row in self.index.list_labs(professor="Mutlu")))
+
+    def test_affiliations_resolve_department_and_college(self):
+        link = self.index.lab("madability")["affiliations"][0]
+        self.assertEqual((link["name"], link["relation"]), ("Computer Sciences", "affiliated"))
+        self.assertEqual([p["id"] for p in link["parents"]], ["cai"])
+        self.assertEqual(self.index.lab("people-and-robots")["parent_lab"]["id"], "hci-group")
+        self.assertEqual([x["id"] for x in self.index.lab("hci-group")["member_labs"]], ["people-and-robots"])
+
+    def test_searches_by_organization_name_and_short_alias(self):
+        for query in ("CS", "CAI", "computing artificial intelligence"):
+            self.assertIn("madability", {row["id"] for row in self.index.list_labs(query=query)}, query)
+        # A short term is a whole word, so "tic" must not match "robotics".
+        self.assertEqual(self.index.list_labs(query="tic"), [])
+
+    def test_rejects_unknown_organization(self):
+        data = {"orgs": [], "labs": [{"id": "x", "name": "X", "affiliations": [{"org_id": "nope", "relation": "home"}]}]}
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "discovery.json"
+            path.write_text(json.dumps(data), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                DiscoveryIndex(path)
 
     def test_course_relationships_are_explainable(self):
         rows = self.index.related_labs("COMP SCI 570")

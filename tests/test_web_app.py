@@ -85,6 +85,29 @@ class WebAppTests(unittest.TestCase):
         self.assertFalse(by_code["MATH 221"]["include"])
         self.assertNotIn("NOT A COURSE 999", by_code)
 
+    def test_lab_endpoints(self):
+        self.assertTrue(self.client.get("/api/meta").json()["discovery"]["built_at"])
+        labs = self.client.get("/api/labs", params={"q": "accessibility"}).json()
+        self.assertEqual([row["id"] for row in labs], ["madability"])
+        self.assertEqual(self.client.get("/api/labs/madability").json()["name"], "madAbility")
+        self.assertEqual(self.client.get("/api/labs/nope").status_code, 404)
+
+    def test_event_endpoints(self):
+        # include_past keeps these assertions valid after the sample events end.
+        events = self.client.get("/api/events", params={"include_past": "1"}).json()
+        self.assertTrue(events)
+        detail = self.client.get(f"/api/events/{events[0]['id']}")
+        self.assertEqual(detail.status_code, 200)
+        self.assertEqual(detail.json()["title"], events[0]["title"])
+        self.assertEqual(self.client.get("/api/events/nope").status_code, 404)
+
+    def test_discovery_links_into_search_and_courses(self):
+        search = self.client.get("/api/search", params={"q": "accessibility"}).json()
+        self.assertEqual([row["id"] for row in search["labs"]], ["madability"])
+        self.assertIn("events", search)
+        course = self.client.get("/api/courses/COMP%20SCI%20570").json()
+        self.assertIn("madability", {row["id"] for row in course["related_labs"]})
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -27,6 +27,7 @@ from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 
 import catalog_db as db
+import discovery as discovery_data
 from analysis import compare_programs, rank_second_majors
 from degree_rules import PROFILES, degree_rules, gened_rules
 from ingest.designations import TAG_LABELS
@@ -59,6 +60,7 @@ class CatalogState:
         self._programs: dict[str, dict] = {}
         self.meta = db.meta(db_path)
         self.enroll = enroll.EnrollStore()
+        self.discovery = discovery_data.DiscoveryIndex()
 
     def program(self, program_id: str) -> dict:
         if program_id not in self._programs:
@@ -112,7 +114,13 @@ async def homepage(_: Request) -> FileResponse:
 
 async def health(_: Request) -> JSONResponse:
     s = state()
-    return JSONResponse({"status": "ok", "courses": len(s.courses), "programs": len(s.program_index)})
+    return JSONResponse({
+        "status": "ok",
+        "courses": len(s.courses),
+        "programs": len(s.program_index),
+        "labs": len(s.discovery.labs),
+        "events": len(s.discovery.events),
+    })
 
 
 async def meta(_: Request) -> JSONResponse:
@@ -122,6 +130,7 @@ async def meta(_: Request) -> JSONResponse:
         "tags": TAG_LABELS,
         "profiles": {key: title for key, (title, _) in PROFILES.items()},
         "public": PUBLIC,
+        "discovery": {"built_at": s.discovery.built_at},
     })
 
 
@@ -132,7 +141,7 @@ async def programs(_: Request) -> JSONResponse:
 async def universal_search(request: Request) -> JSONResponse:
     q = request.query_params.get("q", "").strip()
     if len(q) < 2:
-        return JSONResponse({"courses": [], "professors": [], "majors": [], "groups": []})
+        return JSONResponse({"courses": [], "professors": [], "majors": [], "labs": [], "events": [], "groups": []})
     s = state()
     with s.lock:
         courses = db.search_courses(s.connection, q, limit=6)
@@ -150,7 +159,43 @@ async def universal_search(request: Request) -> JSONResponse:
             {"id": row["id"], "title": row["name"], "meta": row.get("college", ""),
              "href": f'/majors/{row["id"]}'} for row in majors]},
     ]
-    return JSONResponse({"courses": courses, "professors": professors, "majors": majors, "groups": groups})
+    discovery_groups = s.discovery.search_groups(q, limit=6)
+    groups.extend(discovery_groups)
+    return JSONResponse({
+        "courses": courses,
+        "professors": professors,
+        "majors": majors,
+        "labs": next((group["results"] for group in discovery_groups if group["type"] == "lab"), []),
+        "events": next((group["results"] for group in discovery_groups if group["type"] == "event"), []),
+        "groups": groups,
+    })
+
+
+async def labs(request: Request) -> JSONResponse:
+    s = state()
+    return JSONResponse(s.discovery.list_labs(
+        query=request.query_params.get("q", ""),
+        topic=request.query_params.get("topic", ""),
+        professor=request.query_params.get("professor", ""),
+    ))
+
+
+async def lab_detail(request: Request) -> JSONResponse:
+    lab = state().discovery.lab(request.path_params["lab_id"])
+    return JSONResponse(lab) if lab else error("Lab not found", 404)
+
+
+async def events(request: Request) -> JSONResponse:
+    include_past = request.query_params.get("include_past", "").lower() in {"1", "true"}
+    return JSONResponse(state().discovery.list_events(
+        query=request.query_params.get("q", ""),
+        include_past=include_past,
+    ))
+
+
+async def event_detail(request: Request) -> JSONResponse:
+    event = state().discovery.event(request.path_params["event_id"])
+    return JSONResponse(event) if event else error("Event not found", 404)
 
 
 async def transcript_parse(request: Request) -> JSONResponse:
@@ -283,6 +328,7 @@ async def course_detail(request: Request) -> JSONResponse:
         detail = db.course_detail(s.connection, code)
     if not detail:
         return error(f"Course {code} not found", 404)
+    detail["related_labs"] = s.discovery.related_labs(detail["code"])
     return JSONResponse(detail)
 
 
@@ -455,6 +501,10 @@ routes = [
     Route("/api/health", health),
     Route("/api/meta", meta),
     Route("/api/search", universal_search),
+    Route("/api/labs", labs),
+    Route("/api/labs/{lab_id}", lab_detail),
+    Route("/api/events", events),
+    Route("/api/events/{event_id}", event_detail),
     Route("/api/transcript/parse", transcript_parse, methods=["POST"]),
     Route("/api/departments", departments),
     Route("/api/instructors", instructors),

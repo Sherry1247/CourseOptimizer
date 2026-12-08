@@ -96,7 +96,15 @@ class WebAppTests(unittest.TestCase):
         in_college = self.client.get("/api/labs", params={"org": "smph"}).json()
         self.assertEqual([row["id"] for row in in_college], ["qiml"])
         in_area = self.client.get("/api/labs", params={"area": "Robotics", "org": "cai"}).json()
-        self.assertEqual([row["id"] for row in in_area], ["people-and-robots"])
+        self.assertEqual([row["id"] for row in in_area], ["people-and-robots", "reach"])
+
+    def test_every_lab_course_exists_in_the_catalog(self):
+        for lab in self.client.get("/api/labs").json():
+            for row in lab["courses"]:
+                response = self.client.get(f'/api/courses/{row["code"]}')
+                self.assertEqual(response.status_code, 200, f'{lab["id"]}: {row["code"]}')
+                # Plans store the catalog's own code, so a cross-listed alias would never match.
+                self.assertEqual(response.json()["code"], row["code"], lab["id"])
 
     def test_events_are_served_from_the_live_client(self):
         import web_app

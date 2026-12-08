@@ -22,6 +22,15 @@
   ],
   "orgs": [
     {
+      "id": "wid",
+      "type": "institute",
+      "name": "Wisconsin Institute for Discovery",
+      "aliases": ["WID"],
+      "url": "https://wid.wisc.edu/",
+      "source_url": "https://wid.wisc.edu/optimization/",
+      "last_verified_at": "2026-12-08"
+    },
+    {
       "id": "cai",
       "type": "college",
       "name": "College of Computing & Artificial Intelligence",
@@ -97,6 +106,12 @@
           "code": "COMP SCI 570",
           "relationship_type": "related topic",
           "rationale": "The course introduces human-computer interaction concepts that align with the group's research area; it is not a lab prerequisite.",
+          "confidence": "curated"
+        },
+        {
+          "code": "COMP SCI 571",
+          "relationship_type": "related topic",
+          "rationale": "Building and evaluating user interfaces is part of the group's research area; it is not a lab prerequisite.",
           "confidence": "curated"
         }
       ]
@@ -190,6 +205,287 @@
       "website_url": "https://qiml.radiology.wisc.edu/",
       "source_url": "https://qiml.radiology.wisc.edu/research/",
       "source_name": "Quantitative Imaging Methods Lab",
+      "last_verified_at": "2026-12-08",
+      "recruiting_status": "unknown",
+      "courses": []
+    },
+    {
+      "id": "database-group",
+      "name": "UW–Madison Database Group",
+      "summary": "Research on database systems, data integration, data science, machine learning and database theory.",
+      "affiliations": [
+        {
+          "org_id": "cs",
+          "relation": "home",
+          "source_url": "https://database.cs.wisc.edu/",
+          "last_verified_at": "2026-12-08"
+        }
+      ],
+      "areas": ["Databases"],
+      "topics": ["database systems", "data integration", "data science"],
+      "skills": [],
+      "professors": [],
+      "website_url": "https://database.cs.wisc.edu/",
+      "source_url": "https://database.cs.wisc.edu/",
+      "source_name": "UW–Madison Database Group",
+      "last_verified_at": "2026-12-08",
+      "recruiting_status": "unknown",
+      "courses": [
+        {
+          "code": "COMP SCI 564",
+          "relationship_type": "related topic",
+          "rationale": "The course covers how database management systems are designed and built, the group's core subject; it is not a lab prerequisite.",
+          "confidence": "curated"
+        },
+        {
+          "code": "COMP SCI 764",
+          "relationship_type": "related topic",
+          "rationale": "Advanced database topics align with the group's research; it is not a lab prerequisite.",
+          "confidence": "curated"
+        }
+      ]
+    },
+    {
+      "id": "madnets",
+      "name": "madNets",
+      "summary": "Networking research spanning wireless and mobile networks, Internet systems and security, and data center networks.",
+      "affiliations": [
+        {
+          "org_id": "cs",
+          "relation": "home",
+          "source_url": "https://madnets.cs.wisc.edu/",
+          "last_verified_at": "2026-12-08"
+        }
+      ],
+      "areas": ["Networking"],
+      "topics": ["computer networks", "wireless networking", "data center networks"],
+      "skills": [],
+      "professors": ["Ali Abedi", "Suman Banerjee", "Paul Barford", "Ming Liu", "Akarsh Prabhakara"],
+      "website_url": "https://madnets.cs.wisc.edu/",
+      "source_url": "https://madnets.cs.wisc.edu/",
+      "source_name": "madNets",
+      "last_verified_at": "2026-12-08",
+      "recruiting_status": "unknown",
+      "courses": [
+        {
+          "code": "COMP SCI 640",
+          "relationship_type": "related topic",
+          "rationale": "The course introduces the networking concepts the group studies; it is not a lab prerequisite.",
+          "confidence": "curated"
+        }
+      ]
+    },
+    {
+      "id": "madsystems",
+      "name": "madSystems",
+      "summary": "Computer systems research: operating, distributed and storage systems, virtual machines and data centers.",
+      "affiliations": [
+        {
+          "org_id": "cs",
+          "relation": "affiliated",
+          "source_url": "https://www.cs.wisc.edu/research/research-groups/",
+          "last_verified_at": "2026-12-08"
+        }
+      ],
+      "areas": ["Systems"],
+      "topics": ["operating systems", "distributed systems", "data centers"],
+      "skills": [],
+      "professors": ["Andrea C. Arpaci-Dusseau", "Remzi H. Arpaci-Dusseau", "Sara McAllister", "Barton P. Miller", "Michael Swift", "Shivaram Venkataraman"],
+      "website_url": "https://madsystems.cs.wisc.edu/",
+      "source_url": "https://madsystems.cs.wisc.edu/",
+      "source_name": "madSystems",
+      "last_verified_at": "2026-12-08",
+      "recruiting_status": "unknown",
+      "courses": [
+        {
+          "code": "COMP SCI 537",
+          "relationship_type": "related topic",
+          "rationale": "The course introduces operating systems, a central subject of the group; it is not a lab prerequisite.",
+          "confidence": "curated"
+        }
+      ]
+    },
+    {
+      "id": "madpl",
+      "name": "madPL",
+      "summary": "Programming languages research, including verification, program synthesis, language design and software security.",
+      "affiliations": [
+        {
+          "org_id": "cs",
+          "relation": "affiliated",
+          "source_url": "https://www.cs.wisc.edu/research/research-groups/",
+          "last_verified_at": "2026-12-08"
+        }
+      ],
+      "areas": ["Programming languages"],
+      "topics": ["verification", "program synthesis", "language design"],
+      "skills": [],
+      "professors": ["Aws Albarghouthi", "Ethan Cecchetti", "Somesh Jha", "Adithya Murali", "Tom Reps", "Charles Yuan"],
+      "website_url": "https://madpl.cs.wisc.edu/",
+      "source_url": "https://madpl.cs.wisc.edu/",
+      "source_name": "madPL",
+      "last_verified_at": "2026-12-08",
+      "recruiting_status": "unknown",
+      "courses": [
+        {
+          "code": "COMP SCI 536",
+          "relationship_type": "related topic",
+          "rationale": "The course covers programming languages and compilers; it is not a lab prerequisite.",
+          "confidence": "curated"
+        },
+        {
+          "code": "COMP SCI 538",
+          "relationship_type": "related topic",
+          "rationale": "The course covers the theory and design of programming languages; it is not a lab prerequisite.",
+          "confidence": "curated"
+        }
+      ]
+    },
+    {
+      "id": "madsp",
+      "name": "MadS&P Security and Privacy Group",
+      "summary": "Security and privacy of computer systems, including machine learning, the Internet, cyber-physical systems and human factors.",
+      "affiliations": [
+        {
+          "org_id": "cs",
+          "relation": "affiliated",
+          "source_url": "https://www.cs.wisc.edu/research/research-groups/",
+          "last_verified_at": "2026-12-08"
+        }
+      ],
+      "areas": ["Security and privacy"],
+      "topics": ["computer security", "privacy", "adversarial machine learning"],
+      "skills": [],
+      "professors": ["Paul Barford", "Ethan Cecchetti", "Rahul Chatterjee", "Kassem Fawaz", "Rishab Goyal", "Somesh Jha", "Patrick McDaniel", "Barton P. Miller", "Emilee Rader", "Rick Wash"],
+      "website_url": "https://madsp.cs.wisc.edu/",
+      "source_url": "https://madsp.cs.wisc.edu/",
+      "source_name": "MadS&P Security and Privacy Group",
+      "last_verified_at": "2026-12-08",
+      "recruiting_status": "unknown",
+      "courses": [
+        {
+          "code": "COMP SCI 642",
+          "relationship_type": "related topic",
+          "rationale": "The course introduces information security, the group's subject; it is not a lab prerequisite.",
+          "confidence": "curated"
+        }
+      ]
+    },
+    {
+      "id": "wision",
+      "name": "Wisconsin Computational Imaging and Vision Lab",
+      "summary": "The WISION Lab designs computational cameras and physics- and learning-based algorithms for interpreting scenes.",
+      "affiliations": [
+        {
+          "org_id": "cs",
+          "relation": "affiliated",
+          "source_url": "https://www.cs.wisc.edu/research/research-groups/",
+          "last_verified_at": "2026-12-08"
+        }
+      ],
+      "areas": ["Computer vision"],
+      "topics": ["computer vision", "computational imaging"],
+      "skills": [],
+      "professors": [],
+      "website_url": "https://wisionlab.com/",
+      "source_url": "https://wisionlab.com/",
+      "source_name": "Wisconsin Computational Imaging and Vision Lab",
+      "last_verified_at": "2026-12-08",
+      "recruiting_status": "unknown",
+      "courses": [
+        {
+          "code": "COMP SCI 566",
+          "relationship_type": "related topic",
+          "rationale": "The course introduces computer vision, the lab's subject; it is not a lab prerequisite.",
+          "confidence": "curated"
+        }
+      ]
+    },
+    {
+      "id": "ml-uw",
+      "name": "Machine Learning @ UW–Madison",
+      "summary": "A campus-wide community that gathers machine learning people, research and courses. It is not a single lab.",
+      "affiliations": [
+        {
+          "org_id": "cs",
+          "relation": "affiliated",
+          "source_url": "https://www.cs.wisc.edu/research/research-groups/",
+          "last_verified_at": "2026-12-08"
+        }
+      ],
+      "areas": ["Machine learning"],
+      "topics": ["machine learning", "deep learning", "reinforcement learning"],
+      "skills": [],
+      "professors": [],
+      "website_url": "https://machinelearning.wisc.edu/",
+      "source_url": "https://machinelearning.wisc.edu/",
+      "source_name": "Machine Learning @ UW–Madison",
+      "last_verified_at": "2026-12-08",
+      "recruiting_status": "unknown",
+      "courses": [
+        {
+          "code": "COMP SCI 540",
+          "relationship_type": "related topic",
+          "rationale": "The course introduces artificial intelligence and basic machine learning; it is not a lab prerequisite.",
+          "confidence": "curated"
+        }
+      ]
+    },
+    {
+      "id": "wid-optimization",
+      "name": "Optimization Group (Wisconsin Institute for Discovery)",
+      "summary": "Develops discrete and continuous optimization methods and applies them to real-world problems.",
+      "affiliations": [
+        {
+          "org_id": "wid",
+          "relation": "home",
+          "source_url": "https://wid.wisc.edu/optimization/",
+          "last_verified_at": "2026-12-08"
+        },
+        {
+          "org_id": "cs",
+          "relation": "affiliated",
+          "source_url": "https://www.cs.wisc.edu/research/research-groups/",
+          "last_verified_at": "2026-12-08"
+        }
+      ],
+      "areas": ["Optimization"],
+      "topics": ["optimization", "data analytics", "energy grids"],
+      "skills": [],
+      "professors": ["Stephen Wright", "Jeff Linderoth", "Jim Luedtke", "Jelena Diakonikolas", "Yudong Chen"],
+      "website_url": "https://wid.wisc.edu/optimization/",
+      "source_url": "https://wid.wisc.edu/optimization/",
+      "source_name": "Optimization Group (Wisconsin Institute for Discovery)",
+      "last_verified_at": "2026-12-08",
+      "recruiting_status": "unknown",
+      "courses": [
+        {
+          "code": "COMP SCI/E C E/I SY E 524",
+          "relationship_type": "related topic",
+          "rationale": "The course introduces optimization, the group's subject; it is not a lab prerequisite.",
+          "confidence": "curated"
+        }
+      ]
+    },
+    {
+      "id": "reach",
+      "name": "REACH Lab",
+      "summary": "Robotics Engineering, Applied Control and Haptics: human-centered robotics for medicine and manufacturing.",
+      "affiliations": [
+        {
+          "org_id": "cs",
+          "relation": "affiliated",
+          "source_url": "https://www.cs.wisc.edu/research/research-groups/",
+          "last_verified_at": "2026-12-08"
+        }
+      ],
+      "areas": ["Robotics"],
+      "topics": ["haptics", "medical robotics", "human-robot interaction"],
+      "skills": [],
+      "professors": [],
+      "website_url": "https://reach.wisc.edu/",
+      "source_url": "https://reach.wisc.edu/",
+      "source_name": "REACH Lab",
       "last_verified_at": "2026-12-08",
       "recruiting_status": "unknown",
       "courses": []

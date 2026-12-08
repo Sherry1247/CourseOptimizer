@@ -7,7 +7,7 @@
   <meta name="description" content="An independent planner for UW–Madison students: build a semester plan, check requirements, compare double majors and explore courses with historical evidence.">
   <meta name="theme-color" content="#2b2523">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232b2523'/%3E%3Cpath d='M8 23h5v-5h5v-5h6' fill='none' stroke='%23fbf6ef' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='24' cy='13' r='2.6' fill='%23e0605a'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="/static/styles.css?v=20261208-compact">
+  <link rel="stylesheet" href="/static/styles.css?v=20261208-discover">
 </head>
 <body data-area="home" data-view="home">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -16,7 +16,7 @@
       <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M8 23h5v-5h5v-5h6"/><circle cx="24" cy="13" r="2.6"/></svg>
       <span><span class="brand-name">BadgerPlan</span><span class="brand-sub" id="catalogBadge">Independent UW–Madison planner</span></span>
     </a>
-    <nav class="primary-nav" aria-label="Primary navigation"><a href="/" data-route data-nav="home">Home</a><a href="/plan" data-route data-nav="plan">Plan</a><a href="/explore/courses" data-route data-nav="explore">Explore</a></nav>
+    <nav class="primary-nav" aria-label="Primary navigation"><a href="/" data-route data-nav="home">Home</a><a href="/plan" data-route data-nav="plan">Plan</a><a href="/discover/courses" data-route data-nav="discover">Discover</a></nav>
     <div class="top-actions">
       <span class="save-status plan-action" id="saveStatus">Not saved</span>
       <button class="btn quiet" id="openPlans">Saved plans</button>
@@ -26,7 +26,7 @@
     </div>
   </header>
   <nav class="context-nav hidden" id="planNav" aria-label="Plan sections"><a href="/plan" data-route>Degree plan</a><a href="/plan/requirements" data-route>Requirements</a><a href="/plan/schedule" data-route>Next term</a><a href="/plan/dates" data-route>Key dates</a><a href="/plan/double-major" data-route>Double major</a></nav>
-  <nav class="context-nav hidden" id="exploreNav" aria-label="Explore sections"><a href="/explore/courses" data-route>Courses</a><a href="/explore/professors" data-route>Professors</a><a href="/explore/majors" data-route>Majors</a></nav>
+  <nav class="context-nav hidden" id="discoverNav" aria-label="Discover sections"><a href="/discover/courses" data-route>Courses</a><a href="/discover/professors" data-route>Professors</a><a href="/discover/majors" data-route>Majors</a></nav>
 
   <div class="layout">
     <aside class="setup" id="setup" aria-label="Plan settings" inert>
@@ -49,7 +49,7 @@
             <h1 id="homeTitle">Plan your degree.<br>Explore your university.</h1>
             <p class="hero-lede">Build a semester-by-semester plan, see which courses count twice for a double major, and check every choice against prerequisites, grades and offering history.</p>
             <div class="home-search search-combobox"><label for="homeSearch">Search courses, professors and majors</label><div class="search-input-row"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="homeSearch" placeholder="COMP SCI 400, machine learning, a professor…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="homeSearchResults" aria-expanded="false"></div><div class="grouped-results hidden" id="homeSearchResults" role="listbox"></div></div>
-            <p class="quick-searches">Try <a href="/explore/courses?q=calculus" data-route>calculus</a> <a href="/explore/courses?q=machine%20learning" data-route>machine learning</a> <a href="/courses/COMP%20SCI%20400" data-route>COMP SCI 400</a> <a href="/explore/majors" data-route>all 262 majors</a></p>
+            <p class="quick-searches">Try <a href="/discover/courses?q=calculus" data-route>calculus</a> <a href="/discover/courses?q=machine%20learning" data-route>machine learning</a> <a href="/courses/COMP%20SCI%20400" data-route>COMP SCI 400</a> <a href="/discover/majors" data-route>all 262 majors</a></p>
           </div>
           <aside class="hero-panel" aria-label="Your plan and catalog">
             <section class="continue-plan hidden" id="continuePlan" aria-labelledby="continueTitle"><p class="section-label" id="continueTitle">Continue your plan</p><h2 id="continueName">My degree plan</h2><p id="continueMeta" class="subtle"></p><div class="continue-status" id="continueStatus"></div><a class="btn primary" href="/plan" data-route>Open plan</a></section>
@@ -63,7 +63,7 @@
           <ol class="steps">
             <li><span class="step-n" aria-hidden="true">1</span><h3>Set your timeline and majors</h3><p>Choose first-year or transfer, your first term and graduation term, up to three majors, and any AP, IB or transfer credit. A transcript can be imported and reviewed before anything is added.</p><a href="/plan" data-route>Open plan settings →</a></li>
             <li><span class="step-n" aria-hidden="true">2</span><h3>Build the plan</h3><p>BadgerPlan fills each term with required courses, their prerequisites and Gen Ed, schedules shared courses first, and keeps each term under your credit limit.</p><a href="/plan" data-route>Build my plan →</a></li>
-            <li><span class="step-n" aria-hidden="true">3</span><h3>Drag courses and fix conflicts</h3><p>Move courses between terms. Every move is re-checked for prerequisites, usual offering season and credit load, and conflicts are listed with a way to fix them.</p><a href="/explore/courses" data-route>Find courses to add →</a></li>
+            <li><span class="step-n" aria-hidden="true">3</span><h3>Drag courses and fix conflicts</h3><p>Move courses between terms. Every move is re-checked for prerequisites, usual offering season and credit load, and conflicts are listed with a way to fix them.</p><a href="/discover/courses" data-route>Find courses to add →</a></li>
             <li><span class="step-n" aria-hidden="true">4</span><h3>Check requirements and share</h3><p>Review a DARS-style requirements check, compare a second major, then save, export or print the plan to bring to your advisor.</p><a href="/plan/requirements" data-route>See requirements →</a></li>
           </ol>
         </section>
@@ -89,10 +89,10 @@
         <section class="collections" aria-labelledby="collectionsTitle">
           <div class="section-intro"><p class="section-label">Start exploring</p><h2 id="collectionsTitle">Useful course collections</h2></div>
           <div class="collection-grid">
-            <a class="collection-row" href="/explore/courses?mode=easiest&amp;tag=hum" data-route><strong>Humanities with higher historical grades</strong><span>Undergraduate courses with a large enough grade history to compare.</span></a>
-            <a class="collection-row" href="/explore/courses?requisites=none&amp;level_min=100&amp;level_max=299" data-route><strong>Intro courses with no prerequisites</strong><span>100–200 level courses you can take in your first term.</span></a>
-            <a class="collection-row" href="/explore/courses?tag=ethnic" data-route><strong>Ethnic Studies</strong><span>Courses that meet the university Ethnic Studies requirement.</span></a>
-            <a class="collection-row" href="/explore/courses?frequency=every%20semester" data-route><strong>Offered every fall and spring</strong><span>Courses with a steady offering history, easy to fit anywhere.</span></a>
+            <a class="collection-row" href="/discover/courses?mode=easiest&amp;tag=hum" data-route><strong>Humanities with higher historical grades</strong><span>Undergraduate courses with a large enough grade history to compare.</span></a>
+            <a class="collection-row" href="/discover/courses?requisites=none&amp;level_min=100&amp;level_max=299" data-route><strong>Intro courses with no prerequisites</strong><span>100–200 level courses you can take in your first term.</span></a>
+            <a class="collection-row" href="/discover/courses?tag=ethnic" data-route><strong>Ethnic Studies</strong><span>Courses that meet the university Ethnic Studies requirement.</span></a>
+            <a class="collection-row" href="/discover/courses?frequency=every%20semester" data-route><strong>Offered every fall and spring</strong><span>Courses with a steady offering history, easy to fit anywhere.</span></a>
           </div>
         </section>
 
@@ -109,7 +109,7 @@
       <section class="view" id="view-dates" aria-label="Key dates"><div class="plan-head"><div><h1>Key dates</h1><p class="subtle" id="datesSub">When you can enroll and the add and drop deadlines that matter for your plan.</p></div><button class="btn" type="button" id="datesIcs">Add to calendar (.ics)</button></div><div id="datesBody"><p class="subtle">Loading dates…</p></div></section>
       <section class="view" id="view-double" aria-label="Double major"><div class="plan-head"><div><h1>Double-major comparison</h1><p class="subtle">See how much a second major overlaps with your first. Comparing does not change your plan.</p></div></div><div class="major-compare-search"><label for="secondMajorSearch">Compare a specific major</label><input type="search" id="secondMajorSearch" placeholder="Economics, Data Science, History…" autocomplete="off"><div id="secondMajorResults" class="lookup-results hidden"></div></div><div id="majorComparison"></div><div class="section-head"><h2>Majors that fit well with yours</h2><label>Sort by<select id="doubleSort"><option value="additional">Fewest extra credits</option><option value="overlap">Most shared credits</option><option value="name">Name</option></select></label></div><div id="doubleBody"><p class="subtle">Choose a first major to see recommendations.</p></div></section>
 
-      <section class="view" id="view-explore" aria-label="Explore courses"><div class="plan-head"><div><h1>Explore courses</h1><p class="subtle">Search the 2026–27 catalog with grade and offering history.<span class="plan-action"> Add results straight to your plan.</span></p></div><a class="text-action" href="/explore/courses?mode=easiest" data-route>Courses with higher historical grades</a></div>
+      <section class="view" id="view-explore" aria-label="Explore courses"><div class="plan-head"><div><h1>Explore courses</h1><p class="subtle">Search the 2026–27 catalog with grade and offering history.<span class="plan-action"> Add results straight to your plan.</span></p></div><a class="text-action" href="/discover/courses?mode=easiest" data-route>Courses with higher historical grades</a></div>
         <form class="discovery-controls" id="exploreForm">
           <label class="search-wide">Search<input type="search" id="exploreSearch" placeholder="Course code, title, topic or instructor"></label>
           <label>Department<select id="exploreDepartment"><option value="">All departments</option></select></label>
@@ -138,7 +138,7 @@
     <div class="footer-inner">
       <div class="footer-brand"><strong>BadgerPlan</strong><p>An independent student project. Not affiliated with or endorsed by the University of Wisconsin–Madison. Always confirm your plan with DARS and your advisor.</p></div>
       <nav aria-label="Footer: plan"><h2>Plan</h2><a href="/plan" data-route>Degree plan</a><a href="/plan/requirements" data-route>Requirements</a><a href="/plan/double-major" data-route>Double major</a></nav>
-      <nav aria-label="Footer: explore"><h2>Explore</h2><a href="/explore/courses" data-route>Courses</a><a href="/explore/professors" data-route>Professors</a><a href="/explore/majors" data-route>Majors</a></nav>
+      <nav aria-label="Footer: discover"><h2>Discover</h2><a href="/discover/courses" data-route>Courses</a><a href="/discover/professors" data-route>Professors</a><a href="/discover/majors" data-route>Majors</a></nav>
       <nav aria-label="Footer: sources"><h2>Sources</h2><a href="https://guide.wisc.edu/" target="_blank" rel="noopener">UW Guide</a><a href="https://madgrades.com/" target="_blank" rel="noopener">Madgrades</a><a href="https://github.com/twangodev/uw-coursemap-data" target="_blank" rel="noopener">uw-coursemap-data</a><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></nav>
     </div>
     <p class="footer-meta" id="footerMeta">2026–27 catalog snapshot</p>
@@ -149,6 +149,6 @@
   <dialog id="addDialog"><form method="dialog" class="dialog-body"><h2 id="addDialogTitle">Add a course</h2><label>Search courses<input type="search" id="addSearch" placeholder="Course code, title or topic"></label><div id="addResults" class="data-list"></div><div class="dialog-actions"><button class="btn" value="close">Close</button></div></form></dialog>
   <dialog id="transcriptDialog" class="transcript-dialog" aria-labelledby="transcriptTitle"><div class="dialog-body"><div><p class="section-label">Prior credit</p><h2 id="transcriptTitle">Import a transcript</h2><p class="subtle">BadgerPlan matches course codes against its local UW catalog. Nothing is added until you review and confirm.</p></div><label class="upload-zone" for="transcriptFile"><strong>Choose transcript file</strong><span>PDF, TXT, CSV, TSV, or JSON · 12 MB max</span><input type="file" id="transcriptFile" accept=".pdf,.txt,.csv,.tsv,.json,application/pdf,text/plain,text/csv,application/json" hidden></label><div class="file-selection hidden" id="transcriptFileName"></div><details class="paste-transcript"><summary>Or paste transcript text</summary><label for="transcriptText">Transcript text<textarea id="transcriptText" rows="7" placeholder="Paste course history here…"></textarea></label></details><p class="privacy-note"><strong>Private by design:</strong> your transcript is read inside this browser tab. Only course codes such as "COMP SCI 400" are looked up in the catalog; grades, names and the file itself never leave the page.</p><div class="transcript-feedback hidden" id="transcriptFeedback" role="status" tabindex="-1"></div><div class="transcript-review hidden" id="transcriptReview"><div class="review-head"><div><h3>Review matches</h3><p class="subtle" id="transcriptSummary"></p></div><button class="text-action compact" type="button" id="toggleTranscriptRows">Clear all</button></div><div class="transcript-table-wrap"><table class="transcript-table"><thead><tr><th><span class="sr-only">Include</span></th><th>Course</th><th>Term</th><th>Grade</th><th>Credits</th><th>Counts as</th></tr></thead><tbody id="transcriptRows"></tbody></table></div><div class="transcript-unmatched hidden" id="transcriptUnmatchedWrap"><h4>Needs manual mapping</h4><p class="subtle">These lines look like courses but did not match the catalog. Choose the UW equivalent or leave them out.</p><div id="transcriptUnmatched" class="data-list"></div></div><p class="fine left">Credits come from the transcript when it lists them, otherwise from the catalog. Courses you take again keep the latest attempt. Confirm official equivalencies and earned credit in DARS.</p></div><div class="dialog-actions"><button class="btn" type="button" id="closeTranscript">Cancel</button><button class="btn primary" type="button" id="parseTranscript">Review courses</button><button class="btn primary hidden" type="button" id="importTranscript">Import selected</button></div></div></dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMessage"></span><button class="toast-action hidden" id="toastAction"></button></div>
-  <script type="module" src="/static/app.js?v=20261208-live"></script>
+  <script type="module" src="/static/app.js?v=20261208-discover"></script>
 </body>
 </html>

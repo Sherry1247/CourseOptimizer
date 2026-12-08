@@ -1549,6 +1549,10 @@ dialog::backdrop {
     order: initial;
     margin: 0 0 0 var(--space-lg);
   }
+  /* The brand already links home once the nav sits beside it. */
+  .primary-nav a[data-nav="home"] {
+    display: none;
+  }
   .optional-action {
     display: inline-flex !important;
   }

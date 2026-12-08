@@ -1317,18 +1317,21 @@ function navigate(url, replace = false) {
 function renderRoute() {
   const path = location.pathname.replace(/\/$/, "") || "/";
   let view = "home", area = "home";
+  // Links saved before "Explore" was renamed keep working, filters included.
+  if (path === "/explore" || path.startsWith("/explore/")) { navigate(`/discover${location.pathname.slice(8)}${location.search}`, true); return; }
   if (path === "/plan") { view = "plan"; area = "plan"; }
   else if (path === "/plan/requirements") { view = "audit"; area = "plan"; renderAudit(); }
   else if (path === "/plan/double-major") { view = "double"; area = "plan"; renderDouble(); }
   else if (path === "/plan/schedule") { view = "schedule"; area = "plan"; renderSchedule(); }
   else if (path === "/plan/dates") { view = "dates"; area = "plan"; renderDates(); }
-  else if (path === "/explore/professors") { view = "professors"; area = "explore"; runProfessorSearch(); }
-  else if (path === "/explore/majors") { view = "majors"; area = "explore"; }
-  else if (path.startsWith("/courses/")) { view = "course"; area = "explore"; renderCoursePage(decodeURIComponent(path.slice(9))); }
-  else if (path.startsWith("/professors/")) { view = "professor"; area = "explore"; renderProfessorPage(decodeURIComponent(path.slice(12))); }
-  else if (path.startsWith("/labs/")) { view = "lab"; area = "explore"; renderLabPage(decodeURIComponent(path.slice(6))); }
-  else if (path.startsWith("/majors/")) { view = "major"; area = "explore"; renderMajorPage(decodeURIComponent(path.slice(8))); }
-  else if (path.startsWith("/explore")) { view = "explore"; area = "explore"; syncExploreFromUrl(); runExploreSearch(); }
+  else if (path === "/discover") { navigate(`/discover/courses${location.search}`, true); return; }
+  else if (path === "/discover/professors") { view = "professors"; area = "discover"; runProfessorSearch(); }
+  else if (path === "/discover/majors") { view = "majors"; area = "discover"; }
+  else if (path.startsWith("/courses/")) { view = "course"; area = "discover"; renderCoursePage(decodeURIComponent(path.slice(9))); }
+  else if (path.startsWith("/professors/")) { view = "professor"; area = "discover"; renderProfessorPage(decodeURIComponent(path.slice(12))); }
+  else if (path.startsWith("/labs/")) { view = "lab"; area = "discover"; renderLabPage(decodeURIComponent(path.slice(6))); }
+  else if (path.startsWith("/majors/")) { view = "major"; area = "discover"; renderMajorPage(decodeURIComponent(path.slice(8))); }
+  else if (path.startsWith("/discover")) { view = "explore"; area = "discover"; syncExploreFromUrl(); runExploreSearch(); }
   else if (path !== "/") { navigate("/", true); return; }
   document.body.dataset.area = area;
   document.body.dataset.view = view;
@@ -1336,7 +1339,7 @@ function renderRoute() {
   $$(".view").forEach(node => node.classList.toggle("active", node.id === `view-${view}`));
   syncChrome();
   $("#planNav").classList.toggle("hidden", area !== "plan");
-  $("#exploreNav").classList.toggle("hidden", area !== "explore");
+  $("#discoverNav").classList.toggle("hidden", area !== "discover");
   $$(".primary-nav a").forEach(a => a.classList.toggle("active", a.dataset.nav === area));
   $$(".context-nav a").forEach(a => a.classList.toggle("active", new URL(a.href).pathname === path));
   document.title = `${routeTitle(view)} · BadgerPlan`;
@@ -1347,7 +1350,7 @@ function routeTitle(view) {
 }
 
 function showView(view) {
-  const routes = { plan: "/plan", audit: "/plan/requirements", double: "/plan/double-major", schedule: "/plan/schedule", dates: "/plan/dates", explore: "/explore/courses", programs: "/explore/majors", home: "/" };
+  const routes = { plan: "/plan", audit: "/plan/requirements", double: "/plan/double-major", schedule: "/plan/schedule", dates: "/plan/dates", explore: "/discover/courses", programs: "/discover/majors", home: "/" };
   navigate(routes[view] || "/");
 }
 
@@ -1382,7 +1385,7 @@ function bindHomeSearch() {
   const input = $("#homeSearch");
   input.addEventListener("input", () => { clearTimeout(homeTimer); homeTimer = setTimeout(runHomeSearch, 160); });
   input.addEventListener("keydown", e => {
-    if (e.key === "Enter" && input.value.trim()) { e.preventDefault(); navigate(`/explore/courses?q=${enc(input.value.trim())}`); }
+    if (e.key === "Enter" && input.value.trim()) { e.preventDefault(); navigate(`/discover/courses?q=${enc(input.value.trim())}`); }
     if (e.key === "Escape") closeHomeResults();
   });
   input.addEventListener("blur", () => setTimeout(closeHomeResults, 180));
@@ -1669,7 +1672,7 @@ function bindExplore() {
   $$("#exploreForm input, #exploreForm select").forEach(control => control.addEventListener(control.type === "search" ? "input" : "change", () => {
     clearTimeout(timer); timer = setTimeout(updateExploreUrl, control.type === "search" ? 220 : 0);
   }));
-  $("#clearFilters").addEventListener("click", () => { $("#exploreForm").reset(); updateFilterCount(); navigate("/explore/courses"); });
+  $("#clearFilters").addEventListener("click", () => { $("#exploreForm").reset(); updateFilterCount(); navigate("/discover/courses"); });
   $("#toggleFilters").addEventListener("click", () => setFiltersOpen($("#moreFilters").classList.contains("hidden")));
   $("#programSearch").addEventListener("input", e => renderPrograms(e.target.value));
   $("#exploreResults").addEventListener("click", e => {
@@ -1714,7 +1717,7 @@ function updateExploreUrl() {
   if ($("#exploreDepth").value) { const [min, max] = $("#exploreDepth").value.split("-"); put("prerequisite_count_min", min); put("prerequisite_count_max", max); }
   if (new URLSearchParams(location.search).get("mode") === "easiest") put("mode", "easiest");
   updateFilterCount();
-  history.replaceState({}, "", `/explore/courses${p.size ? `?${p}` : ""}`);
+  history.replaceState({}, "", `/discover/courses${p.size ? `?${p}` : ""}`);
   runExploreSearch();
 }
 
@@ -1824,7 +1827,7 @@ async function renderCoursePage(code) {
     const d = await course(code), cumulative = d.grades.find(g => g.term === "cumulative"), placed = termIndexOf(d.code), before = coursesBefore(placed);
     const inPlan = !!findCard(d.code) || state.settings.prior.some(p => p.code === d.code);
     const reqCodes = collectTreeCourses(d.requisite_tree), tags = d.tags.filter(t => t !== "las");
-    target.innerHTML = `<a href="/explore/courses" data-route>← Back to course search</a>
+    target.innerHTML = `<a href="/discover/courses" data-route>← Back to course search</a>
       <div class="detail-head"><div><div class="detail-code">${esc(d.code)}</div><h1 class="detail-title">${esc(d.title)}</h1>${descriptionHtml(d)}</div><div><div class="planning-facts"><div class="fact"><b>${credits(d)}</b><span>credits</span></div><div class="fact"><b>${cumulative?.gpa?.toFixed(2) || "—"}</b><span>historical GPA${cumulative ? ` · ${cumulative.total.toLocaleString()} grades` : ""}</span></div><div class="fact"><b>${reqCodes.length || (d.requisite_tree ? "Other" : "None")}</b><span>${reqCodes.length ? `prerequisite course${reqCodes.length === 1 ? "" : "s"}` : d.requisite_tree ? "standing / consent requirement" : "prerequisites"}</span></div><div class="fact"><b>${esc(d.offered_seasons.join(" / ") || "Unknown")}</b><span>${esc(d.offering_frequency || "offering history")}</span></div></div><div class="detail-actions">${inPlan ? `<span class="badge">Already in your plan</span>` : addMenuHtml(d)}<a class="btn" href="${esc(d.guide_url)}" target="_blank" rel="noopener">UW Guide</a></div></div></div>
       <div class="detail-sections"><section class="d-section"><h2>How it counts</h2>${coursePlanFitHtml(d)}<div class="d-row">${tags.map(t => `<span class="badge">${esc(state.meta.tags[t] || t)}</span>`).join("") || `<span class="subtle">No UW designations listed.</span>`}</div></section>
       <section class="d-section"><h2>Prerequisite path</h2><p>${esc(d.requisite_text || "No requisite statement is listed.")}</p><div class="prereq-map"><div class="prereq-node"><strong>Before this course</strong><div class="req-tree">${d.requisite_tree ? treeHtml(d.requisite_tree, before) : `<p class="subtle">No listed prerequisites</p>`}</div></div><div class="prereq-node"><strong>${esc(d.code)}</strong><p>${placed >= 0 ? `Placed in ${esc(state.plan.terms[placed].label)}` : "Not currently scheduled"}</p></div><div class="prereq-node"><strong>Courses this unlocks</strong><div class="d-row">${d.unlocks?.slice(0, 18).map(c => `<a href="/courses/${enc(c)}" data-route class="badge">${esc(c)}</a>`).join("") || `<span class="subtle">No courses list this as a prerequisite</span>`}</div></div></div></section>
@@ -1854,7 +1857,7 @@ async function renderProfessorPage(id) {
   const target = $("#professorPage"); target.innerHTML = `<p class="subtle">Loading instructor history…</p>`;
   try {
     const d = await api(`/api/instructors/${enc(id)}`);
-    target.innerHTML = `<a href="/explore/professors" data-route>← Back to professor search</a><div class="detail-head"><div><div class="detail-code">PROFESSOR</div><h1 class="detail-title">${esc(d.display_name)}</h1><p>${esc(d.department || "UW–Madison")} · ${esc(d.position || "Instructor")}</p></div><div class="planning-facts"><div class="fact"><b>${rmpCell(d.rmp_rating, d.rmp_count || 0)}</b><span>RMP rating · ${d.rmp_count || 0} review${d.rmp_count === 1 ? "" : "s"}</span></div><div class="fact"><b>${rmpCell(d.rmp_difficulty, d.rmp_count || 0)}</b><span>RMP difficulty</span></div><div class="fact"><b>${rmpCell(d.rmp_would_take_again, d.rmp_count || 0, 0, "%")}</b><span>would take again</span></div><div class="fact"><b>${d.courses.length}</b><span>courses in history</span></div></div></div><div class="detail-sections"><section class="requirement-group"><header><div><h2>Courses taught</h2><p>Historical teaching records; current assignment may differ.</p></div></header>${d.courses.map(r => `<a class="data-row" href="/courses/${enc(r.code)}" data-route><span><strong>${esc(r.code)} · ${esc(r.title)}</strong><small>${r.terms} term${r.terms === 1 ? "" : "s"} · last ${esc(r.last_term || "unknown")}</small></span><span>${r.avg_gpa ? `course GPA ${Number(r.avg_gpa).toFixed(2)}` : "No grade summary"}</span></a>`).join("")}</section><p class="source-note">Rate My Professors data is third-party opinion data, not an official UW assessment and not course-specific.${(d.rmp_count || 0) < RMP_MIN_REVIEWS && d.rmp_rating != null ? ` * Fewer than ${RMP_MIN_REVIEWS} reviews, so treat these numbers with caution.` : ""}</p></div>`;
+    target.innerHTML = `<a href="/discover/professors" data-route>← Back to professor search</a><div class="detail-head"><div><div class="detail-code">PROFESSOR</div><h1 class="detail-title">${esc(d.display_name)}</h1><p>${esc(d.department || "UW–Madison")} · ${esc(d.position || "Instructor")}</p></div><div class="planning-facts"><div class="fact"><b>${rmpCell(d.rmp_rating, d.rmp_count || 0)}</b><span>RMP rating · ${d.rmp_count || 0} review${d.rmp_count === 1 ? "" : "s"}</span></div><div class="fact"><b>${rmpCell(d.rmp_difficulty, d.rmp_count || 0)}</b><span>RMP difficulty</span></div><div class="fact"><b>${rmpCell(d.rmp_would_take_again, d.rmp_count || 0, 0, "%")}</b><span>would take again</span></div><div class="fact"><b>${d.courses.length}</b><span>courses in history</span></div></div></div><div class="detail-sections"><section class="requirement-group"><header><div><h2>Courses taught</h2><p>Historical teaching records; current assignment may differ.</p></div></header>${d.courses.map(r => `<a class="data-row" href="/courses/${enc(r.code)}" data-route><span><strong>${esc(r.code)} · ${esc(r.title)}</strong><small>${r.terms} term${r.terms === 1 ? "" : "s"} · last ${esc(r.last_term || "unknown")}</small></span><span>${r.avg_gpa ? `course GPA ${Number(r.avg_gpa).toFixed(2)}` : "No grade summary"}</span></a>`).join("")}</section><p class="source-note">Rate My Professors data is third-party opinion data, not an official UW assessment and not course-specific.${(d.rmp_count || 0) < RMP_MIN_REVIEWS && d.rmp_rating != null ? ` * Fewer than ${RMP_MIN_REVIEWS} reviews, so treat these numbers with caution.` : ""}</p></div>`;
   } catch (error) { target.innerHTML = `<div class="empty-state"><h1>Professor not found</h1><p>${esc(error.message)}</p></div>`; }
 }
 

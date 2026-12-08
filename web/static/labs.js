@@ -38,6 +38,12 @@ export function labPageHtml(lab, courses = []) {
     </div>`;
 }
 
+// "Related labs" block on a course page; empty when nothing is linked.
+export function relatedLabsHtml(rows = []) {
+  if (!rows.length) return "";
+  return `<section class="d-section"><h2>Related labs</h2>${rows.map(r => `<div class="data-row lab-row"><span><strong>${route(`/labs/${encodeURIComponent(r.id)}`, r.name)}</strong><small>${esc(r.department)}</small><small>${esc(r.rationale)}</small></span><span><span class="badge">${esc(r.relationship_type)}</span> <span class="badge">${esc(r.confidence)}</span></span></div>`).join("")}</section>`;
+}
+
 // Where a course stands for this student, from prior credit and the current plan.
 export function courseStatus(code, prior = [], inPlan = false) {
   const credit = prior.find(p => p.code === code && p.include !== false);

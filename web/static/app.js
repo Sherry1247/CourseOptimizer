@@ -1,7 +1,7 @@
 // BadgerPlan front end — vanilla ES module, no build step.
 import * as TX from "/static/transcript.js?v=20261206-p0-2";
 import * as SCH from "/static/schedule.js?v=20261206-p0-2";
-import * as LAB from "/static/labs.js?v=20261208-labs";
+import * as LAB from "/static/labs.js?v=20261208-compact";
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const esc = (v = "") => String(v).replace(/[&<>'"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[c]));
@@ -1395,7 +1395,7 @@ async function runHomeSearch() {
     const data = await api(`/api/search?q=${enc(q)}`);
     const groups = data.groups || [];
     box.innerHTML = groups.filter(group => group.results.length).map(group =>
-      `<div class="result-group-title">${esc(group.label)}</div>${group.results.map(result => `<a class="search-result" href="${esc(result.href)}" data-route role="option"><strong>${esc(result.title)}</strong><small>${esc(result.meta || "")}</small></a>`).join("")}`
+      `<div class="result-group-title">${esc(group.label)}</div>${group.results.map(result => `<a class="search-result" href="${esc(result.href)}" ${/^https?:/.test(result.href) ? 'target="_blank" rel="noopener"' : "data-route"} role="option"><strong>${esc(result.title)}</strong><small>${esc(result.meta || "")}</small></a>`).join("")}`
     ).join("") || `<div class="combo-item">No exact match. Press Enter to search the full catalog.</div>`;
     box.classList.remove("hidden"); input.setAttribute("aria-expanded", "true");
   } catch (error) { box.innerHTML = `<div class="combo-item">${esc(error.message)}</div>`; box.classList.remove("hidden"); }

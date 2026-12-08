@@ -61,7 +61,8 @@ class DiscoveryTests(unittest.TestCase):
     def test_search_group_contract_matches_home_search(self):
         groups = self.index.search_groups("machine learning", now=datetime(2026, 12, 8, tzinfo=MADISON))
         self.assertEqual([group["type"] for group in groups], ["lab", "event"])
-        self.assertIn("href", groups[1]["results"][0])
+        # Events have no page here; results link to the official listing.
+        self.assertTrue(groups[1]["results"][0]["href"].startswith("https://today.wisc.edu/"))
 
 
 if __name__ == "__main__":

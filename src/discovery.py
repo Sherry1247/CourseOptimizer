@@ -146,7 +146,7 @@ class DiscoveryIndex:
                 for row in labs]},
             {"type": "event", "label": "Events", "results": [
                 {"id": row["id"], "title": row["title"],
-                 "meta": f'{row["starts_at"][:10]} · {row.get("location", "Location not listed")}',
-                 "href": f'/events/{row["id"]}', "matchReasons": ["Title, topic or organizer match"]}
+                 "meta": f'{row["starts_at"][:10]} · {row.get("location", "Location not listed")} ↗',
+                 "href": row["source_url"], "matchReasons": ["Title, topic or organizer match"]}
                 for row in events]},
         ]

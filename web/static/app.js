@@ -2,7 +2,7 @@
 import * as TX from "/static/transcript.js?v=20261206-p0-2";
 import * as SCH from "/static/schedule.js?v=20261206-p0-2";
 import * as LAB from "/static/labs.js?v=20261208-join";
-import * as OPP from "/static/opportunities.js?v=20261208-opp";
+import * as OPP from "/static/opportunities.js?v=20261208-plan";
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const esc = (v = "") => String(v).replace(/[&<>'"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[c]));
@@ -1877,13 +1877,44 @@ async function renderLabList() {
 }
 
 let opportunityRequest = 0;
+
+// The courses and majors the student has entered, read from this browser's plan.
+function studentLinks() {
+  const codes = [
+    ...state.settings.prior.filter(p => p.include !== false).map(p => p.code),
+    ...(state.plan?.terms || []).flatMap(t => t.courses.filter(c => !c.placeholder).map(c => c.code)),
+  ];
+  const courses = new Map(codes.map(code => [code, LAB.courseStatus(code, state.settings.prior, !!findCard(code))]));
+  const majors = state.settings.majors.map(m => state.programs.find(p => p.id === m.id)).filter(Boolean);
+  return { courses, majors };
+}
+
+async function renderForYourPlan(labs, current) {
+  const { courses, majors } = studentLinks();
+  const found = OPP.planConnections(labs, courses, majors);
+  $("#opportunityForYou").innerHTML = OPP.forYourPlanHtml(found, courses.size > 0 || majors.length > 0);
+  const related = $("#opportunityRelated");
+  related.innerHTML = "";
+  const seen = new Set();
+  for (const area of OPP.areasToSearch(found.byCourse)) {
+    const events = await api(`/api/events?q=${enc(area)}`).catch(() => null);
+    if (!current()) return;
+    // Only areas with something new to show; the research list below reports an outage.
+    const results = (events?.results || []).filter(e => !seen.has(e.id));
+    results.forEach(e => seen.add(e.id));
+    if (results.length) related.insertAdjacentHTML("beforeend", OPP.eventsHtml({ ...events, results }, area));
+  }
+}
+
 async function renderOpportunities() {
   const request = ++opportunityRequest;
   const current = () => request === opportunityRequest;
   const lists = $("#opportunityLists"), events = $("#opportunityEvents");
   try {
     const [labs, data] = await Promise.all([loadLabs(), api("/api/opportunities")]);
-    if (current()) lists.innerHTML = OPP.joinListHtml(labs) + OPP.routesHtml(data.routes);
+    if (!current()) return;
+    lists.innerHTML = OPP.joinListHtml(labs) + OPP.routesHtml(data.routes);
+    renderForYourPlan(labs, current);
   } catch (error) { if (current()) lists.innerHTML = `<p class="subtle">${esc(error.message)}</p>`; }
   // Fetched last so a slow calendar never delays the rest of the page.
   const found = await api("/api/events?q=research").catch(() => null);

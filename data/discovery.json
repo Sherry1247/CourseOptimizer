@@ -19,6 +19,35 @@
       "source_url": "https://cai.wisc.edu/?p=910",
       "last_verified_at": "2026-12-08",
       "parent_id": "cai"
+    },
+    {
+      "id": "smph",
+      "type": "college",
+      "name": "School of Medicine and Public Health",
+      "aliases": ["SMPH"],
+      "url": "https://www.med.wisc.edu/",
+      "source_url": "https://radiology.wisc.edu/research/modalities/",
+      "last_verified_at": "2026-12-08"
+    },
+    {
+      "id": "radiology",
+      "type": "department",
+      "name": "Radiology",
+      "aliases": [],
+      "url": "https://www.radiology.wisc.edu/",
+      "source_url": "https://radiology.wisc.edu/research/modalities/",
+      "last_verified_at": "2026-12-08",
+      "parent_id": "smph"
+    },
+    {
+      "id": "medical-physics",
+      "type": "department",
+      "name": "Medical Physics",
+      "aliases": [],
+      "url": "https://www.medphysics.wisc.edu/",
+      "source_url": "https://www.medphysics.wisc.edu/",
+      "last_verified_at": "2026-12-08",
+      "parent_id": "smph"
     }
   ],
   "labs": [
@@ -110,6 +139,34 @@
       ],
       "parent_lab_id": "hci-group",
       "parent_lab_source_url": "https://hci.cs.wisc.edu/"
+    },
+    {
+      "id": "qiml",
+      "name": "Quantitative Imaging Methods Lab",
+      "summary": "A UW–Madison research lab developing quantitative MRI methods and imaging biomarkers to improve disease detection, staging and treatment monitoring.",
+      "affiliations": [
+        {
+          "org_id": "radiology",
+          "relation": "joint",
+          "source_url": "https://qiml.radiology.wisc.edu/staff/hernando-diego/",
+          "last_verified_at": "2026-12-08"
+        },
+        {
+          "org_id": "medical-physics",
+          "relation": "joint",
+          "source_url": "https://qiml.radiology.wisc.edu/staff/hernando-diego/",
+          "last_verified_at": "2026-12-08"
+        }
+      ],
+      "topics": ["magnetic resonance imaging", "quantitative imaging", "diffusion MRI", "iron quantification", "fat quantification"],
+      "skills": [],
+      "professors": ["Diego Hernando"],
+      "website_url": "https://qiml.radiology.wisc.edu/",
+      "source_url": "https://qiml.radiology.wisc.edu/research/",
+      "source_name": "Quantitative Imaging Methods Lab",
+      "last_verified_at": "2026-12-08",
+      "recruiting_status": "unknown",
+      "courses": []
     }
   ],
   "events": [

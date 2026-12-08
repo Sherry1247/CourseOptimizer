@@ -29,6 +29,14 @@ class DiscoveryTests(unittest.TestCase):
         # A short term is a whole word, so "tic" must not match "robotics".
         self.assertEqual(self.index.list_labs(query="tic"), [])
 
+    def test_lab_can_belong_to_two_departments(self):
+        links = self.index.lab("qiml")["affiliations"]
+        self.assertEqual({(a["org_id"], a["relation"]) for a in links},
+                         {("radiology", "joint"), ("medical-physics", "joint")})
+        self.assertTrue(all(a["parents"][0]["id"] == "smph" for a in links))
+        for query in ("radiology", "medical physics", "SMPH"):
+            self.assertEqual([row["id"] for row in self.index.list_labs(query=query)], ["qiml"], query)
+
     def test_rejects_unknown_organization(self):
         data = {"orgs": [], "labs": [{"id": "x", "name": "X", "affiliations": [{"org_id": "nope", "relation": "home"}]}]}
         with tempfile.TemporaryDirectory() as folder:

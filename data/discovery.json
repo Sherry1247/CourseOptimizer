@@ -1,5 +1,25 @@
 {
   "built_at": "2026-12-08T18:00:00-06:00",
+  "routes": [
+    {
+      "title": "Undergraduate Research Scholars",
+      "summary": "A year-long mentored project for first- and second-year students and first-year transfers.",
+      "url": "https://urs.ls.wisc.edu/",
+      "last_verified_at": "2026-12-08"
+    },
+    {
+      "title": "Finding a research mentor (WISCIENCE)",
+      "summary": "A campus guide to choosing and contacting a mentor.",
+      "url": "https://wiscience.wisc.edu/resources/undergrad-resources/finding-a-mentor/",
+      "last_verified_at": "2026-12-08"
+    },
+    {
+      "title": "UW Student Jobs",
+      "summary": "The campus job board. Paid undergraduate lab positions are listed among other student jobs.",
+      "url": "https://studentjobs.wisc.edu/",
+      "last_verified_at": "2026-12-08"
+    }
+  ],
   "orgs": [
     {
       "id": "cai",
@@ -84,6 +104,7 @@
     {
       "id": "madability",
       "name": "madAbility",
+      "join": {"url": "https://madability.cs.wisc.edu/opportunities/", "note": "UW undergraduates apply by form. The lab says openings are very limited.", "last_verified_at": "2026-12-08"},
       "summary": "The UW–Madison Accessibility Lab studies accessible interactive systems, including human-computer interaction, AR/VR and AI-powered interfaces.",
       "affiliations": [
         {
@@ -114,6 +135,7 @@
     {
       "id": "people-and-robots",
       "name": "People and Robots Laboratory",
+      "join": {"url": "https://peopleandrobots.wisc.edu/join-us/", "note": "Undergraduate intake form. Recruiting was closed for the semester when checked; applications are still accepted to stay in touch.", "last_verified_at": "2026-12-08"},
       "summary": "A UW–Madison research group focused on human-robot interaction and the design of robotic technologies that work effectively with people.",
       "affiliations": [
         {

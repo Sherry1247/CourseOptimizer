@@ -183,6 +183,11 @@ async def labs(request: Request) -> JSONResponse:
     ))
 
 
+async def opportunities(request: Request) -> JSONResponse:
+    # Lab join links travel with /api/labs; these are the campus-wide routes.
+    return JSONResponse({"routes": state().discovery.routes})
+
+
 async def lab_detail(request: Request) -> JSONResponse:
     lab = state().discovery.lab(request.path_params["lab_id"])
     return JSONResponse(lab) if lab else error("Lab not found", 404)
@@ -498,6 +503,7 @@ routes = [
     Route("/api/meta", meta),
     Route("/api/search", universal_search),
     Route("/api/labs", labs),
+    Route("/api/opportunities", opportunities),
     Route("/api/labs/{lab_id}", lab_detail),
     Route("/api/events", events),
     Route("/api/transcript/parse", transcript_parse, methods=["POST"]),

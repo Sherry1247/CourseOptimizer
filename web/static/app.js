@@ -1,7 +1,7 @@
 // BadgerPlan front end — vanilla ES module, no build step.
 import * as TX from "/static/transcript.js?v=20261206-p0-2";
 import * as SCH from "/static/schedule.js?v=20261206-p0-2";
-import * as LAB from "/static/labs.js?v=20261208-list";
+import * as LAB from "/static/labs.js?v=20261208-join";
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const esc = (v = "") => String(v).replace(/[&<>'"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[c]));

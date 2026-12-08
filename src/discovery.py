@@ -23,6 +23,7 @@ class DiscoveryIndex:
         self.built_at = data.get("built_at")
         self.orgs = {row["id"]: row for row in data.get("orgs", [])}
         self.labs = {row["id"]: row for row in data.get("labs", [])}
+        self.routes = data.get("routes", [])
         self._validate()
 
     def _validate(self) -> None:
@@ -44,6 +45,12 @@ class DiscoveryIndex:
                 raise ValueError(f'{lab["id"]}: no research area')
             if lab.get("parent_lab_id") and lab["parent_lab_id"] not in self.labs:
                 raise ValueError(f'{lab["id"]}: unknown parent lab')
+
+        # A way to apply is only shown with an official link and the date it was checked.
+        entries = self.routes + [lab["join"] for lab in self.labs.values() if lab.get("join")]
+        for entry in entries:
+            if not str(entry.get("url", "")).startswith("https://") or not entry.get("last_verified_at"):
+                raise ValueError(f"opportunity link needs an https URL and a checked date: {entry}")
 
     def _org_chain(self, org_id: str) -> list[dict]:
         """The organization followed by its parents, e.g. department then college."""

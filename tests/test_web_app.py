@@ -91,6 +91,8 @@ class WebAppTests(unittest.TestCase):
         self.assertEqual([row["id"] for row in labs], ["madability"])
         self.assertEqual(self.client.get("/api/labs/madability").json()["name"], "madAbility")
         self.assertEqual(self.client.get("/api/labs/nope").status_code, 404)
+        routes = self.client.get("/api/opportunities").json()["routes"]
+        self.assertTrue(routes and all(r["url"].startswith("https://") and r["last_verified_at"] for r in routes))
         in_college = self.client.get("/api/labs", params={"org": "smph"}).json()
         self.assertEqual([row["id"] for row in in_college], ["qiml"])
         in_area = self.client.get("/api/labs", params={"area": "Robotics", "org": "cai"}).json()

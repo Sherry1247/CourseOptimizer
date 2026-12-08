@@ -17,6 +17,12 @@ test("escapes lab text, drops non-web links and omits empty sections", () => {
   assert.ok(!html.includes("Related courses"));
 });
 
+test("offers a join link only when the lab has one", () => {
+  const lab = { id: "x", name: "X", summary: "s" };
+  assert.ok(!labPageHtml(lab).includes("How to join"));
+  assert.match(labPageHtml({ ...lab, join: { url: "https://x.wisc.edu/join", note: "Form" } }), /x\.wisc\.edu\/join[^>]*>How to join/);
+});
+
 test("reports where a related course stands", () => {
   const prior = [{ code: "A 1", status: "completed" }, { code: "B 2", status: "in-progress" }, { code: "C 3", status: "completed", include: false }];
   assert.equal(courseStatus("A 1", prior), "Completed or credited");

@@ -1,7 +1,7 @@
 // BadgerPlan front end — vanilla ES module, no build step.
 import * as TX from "/static/transcript.js?v=20261206-p0-2";
 import * as SCH from "/static/schedule.js?v=20261206-p0-2";
-import * as LAB from "/static/labs.js?v=20261208-compact2";
+import * as LAB from "/static/labs.js?v=20261208-list";
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const esc = (v = "") => String(v).replace(/[&<>'"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[c]));
@@ -1262,6 +1262,7 @@ async function init() {
   bindTranscriptImport();
   bindExplore();
   bindProfessorSearch();
+  bindLabSearch();
   bindDoubleSearch();
   bindMobileSettings();
   $("#drawerClose").addEventListener("click", closeDrawer);
@@ -1327,6 +1328,7 @@ function renderRoute() {
   else if (path === "/discover") { navigate(`/discover/courses${location.search}`, true); return; }
   else if (path === "/discover/professors") { view = "professors"; area = "discover"; runProfessorSearch(); }
   else if (path === "/discover/majors") { view = "majors"; area = "discover"; }
+  else if (path === "/discover/labs") { view = "labs"; area = "discover"; renderLabList(); }
   else if (path.startsWith("/courses/")) { view = "course"; area = "discover"; renderCoursePage(decodeURIComponent(path.slice(9))); }
   else if (path.startsWith("/professors/")) { view = "professor"; area = "discover"; renderProfessorPage(decodeURIComponent(path.slice(12))); }
   else if (path.startsWith("/labs/")) { view = "lab"; area = "discover"; renderLabPage(decodeURIComponent(path.slice(6))); }
@@ -1346,7 +1348,7 @@ function renderRoute() {
 }
 
 function routeTitle(view) {
-  return ({ home: "UW academic planning", plan: "Degree plan", audit: "Requirements", double: "Double major", schedule: "Next term schedule", dates: "Key dates", explore: "Explore courses", professors: "Professors", majors: "Majors", course: "Course", professor: "Professor", major: "Major", lab: "Lab" })[view] || "BadgerPlan";
+  return ({ home: "UW academic planning", plan: "Degree plan", audit: "Requirements", double: "Double major", schedule: "Next term schedule", dates: "Key dates", explore: "Explore courses", professors: "Professors", majors: "Majors", course: "Course", professor: "Professor", major: "Major", lab: "Lab", labs: "Research labs" })[view] || "BadgerPlan";
 }
 
 function showView(view) {
@@ -1838,6 +1840,38 @@ async function renderCoursePage(code) {
     target.onclick = e => { const add = e.target.closest("[data-add-code]"); if (add) addToPlan(d, Number(add.dataset.term)); };
     $$('[data-open]', target).forEach(b => b.addEventListener("click", () => navigate(`/courses/${enc(b.dataset.open)}`)));
   } catch (error) { target.innerHTML = `<div class="empty-state"><h1>Course not found</h1><p>${esc(error.message)}</p></div>`; }
+}
+
+const LAB_FILTERS = { q: "labSearch", org: "labOrg", area: "labArea" };
+function bindLabSearch() {
+  let timer;
+  const update = () => {
+    const p = new URLSearchParams();
+    Object.entries(LAB_FILTERS).forEach(([key, id]) => { const v = $(`#${id}`).value.trim(); if (v) p.set(key, v); });
+    history.replaceState({}, "", `/discover/labs${p.size ? `?${p}` : ""}`);
+    renderLabList();
+  };
+  $("#labForm").addEventListener("submit", e => { e.preventDefault(); update(); });
+  $("#labSearch").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(update, 220); });
+  ["labOrg", "labArea"].forEach(id => $(`#${id}`).addEventListener("change", update));
+}
+
+let allLabs, labRequest = 0;
+const loadLabs = () => allLabs ||= api("/api/labs").catch(error => { allLabs = undefined; throw error; });
+
+async function renderLabList() {
+  const request = ++labRequest, target = $("#labResults");
+  try {
+    const options = LAB.labFilterOptions(await loadLabs());
+    if ($("#labArea").options.length === 1) {
+      options.orgs.forEach(o => $("#labOrg").add(new Option(o.name, o.id)));
+      options.areas.forEach(name => $("#labArea").add(new Option(name, name)));
+    }
+    const p = new URLSearchParams(location.search);
+    Object.entries(LAB_FILTERS).forEach(([key, id]) => { const control = $(`#${id}`); if (control !== document.activeElement) control.value = p.get(key) || ""; });
+    const rows = await api(`/api/labs${location.search}`);
+    if (request === labRequest) target.innerHTML = LAB.labListHtml(rows);
+  } catch (error) { if (request === labRequest) target.innerHTML = `<p class="subtle">${esc(error.message)}</p>`; }
 }
 
 async function renderLabPage(id) {

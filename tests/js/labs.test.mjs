@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { affiliationsHtml, courseStatus, labPageHtml, relatedLabsHtml } from "../../web/static/labs.js";
+import { affiliationsHtml, courseStatus, labFilterOptions, labListHtml, labPageHtml, relatedLabsHtml } from "../../web/static/labs.js";
 
 const affiliation = name => ({ name, url: "https://example.wisc.edu/", parents: [{ name: "Parent College" }] });
 
@@ -31,4 +31,15 @@ test("hides related labs when there are none and links them when there are", () 
   const html = relatedLabsHtml([{ id: "madability", name: "madAbility", department: "Computer Sciences", rationale: "why", relationship_type: "related topic", confidence: "curated" }]);
   assert.match(html, /href="\/labs\/madability"/);
   assert.match(html, /related topic/);
+});
+
+test("offers each unit and college once and groups labs under their college", () => {
+  const lab = (id, ...names) => ({ id, name: id, areas: ["Imaging"], affiliations: names.map(n => ({ org_id: n, name: n, parents: [{ id: "med", name: "Medicine" }] })) });
+  const rows = [lab("one", "Radiology", "Medical Physics"), lab("two", "Radiology")];
+  assert.deepEqual(labFilterOptions(rows).orgs.map(o => o.name), ["Medical Physics", "Medicine", "Radiology"]);
+  assert.deepEqual(labFilterOptions(rows).areas, ["Imaging"]);
+  const html = labListHtml(rows);
+  assert.equal(html.match(/<h2>Medicine<\/h2>/g).length, 1);
+  assert.equal(html.match(/href="\/labs\//g).length, 2);
+  assert.match(labListHtml([]), /No matching labs/);
 });

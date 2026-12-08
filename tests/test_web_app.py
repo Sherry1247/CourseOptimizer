@@ -91,6 +91,10 @@ class WebAppTests(unittest.TestCase):
         self.assertEqual([row["id"] for row in labs], ["madability"])
         self.assertEqual(self.client.get("/api/labs/madability").json()["name"], "madAbility")
         self.assertEqual(self.client.get("/api/labs/nope").status_code, 404)
+        in_college = self.client.get("/api/labs", params={"org": "smph"}).json()
+        self.assertEqual([row["id"] for row in in_college], ["qiml"])
+        in_area = self.client.get("/api/labs", params={"area": "Robotics", "org": "cai"}).json()
+        self.assertEqual([row["id"] for row in in_area], ["people-and-robots"])
 
     def test_events_are_served_from_the_live_client(self):
         import web_app

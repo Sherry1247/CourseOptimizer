@@ -63,6 +63,7 @@
           "last_verified_at": "2026-12-08"
         }
       ],
+      "areas": ["Human-computer interaction"],
       "topics": ["human-computer interaction", "human-centered computing", "robotics"],
       "skills": ["user research", "prototyping", "interaction design"],
       "professors": ["Bilge Mutlu"],
@@ -92,6 +93,7 @@
           "last_verified_at": "2026-12-08"
         }
       ],
+      "areas": ["Accessibility", "Human-computer interaction"],
       "topics": ["accessibility", "human-computer interaction", "augmented reality", "artificial intelligence"],
       "skills": ["accessibility evaluation", "user research", "prototyping"],
       "professors": ["Yuhang Zhao"],
@@ -121,6 +123,7 @@
           "last_verified_at": "2026-12-08"
         }
       ],
+      "areas": ["Robotics", "Human-computer interaction"],
       "topics": ["human-robot interaction", "robotics", "human-computer interaction"],
       "skills": ["user studies", "robotics", "experimental design"],
       "professors": ["Bilge Mutlu"],
@@ -158,6 +161,7 @@
           "last_verified_at": "2026-12-08"
         }
       ],
+      "areas": ["Medical imaging"],
       "topics": ["magnetic resonance imaging", "quantitative imaging", "diffusion MRI", "iron quantification", "fat quantification"],
       "skills": [],
       "professors": ["Diego Hernando"],

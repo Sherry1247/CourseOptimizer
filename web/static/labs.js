@@ -24,11 +24,36 @@ export function labPageHtml(lab, courses = []) {
     lab.source_url !== lab.website_url ? link(lab.source_url, "Research and details ↗") : "",
   ].filter(Boolean).join("");
   const courseRows = courses.map(c => `<div class="data-row lab-row"><span><strong>${route(`/courses/${encodeURIComponent(c.code)}`, c.title ? `${c.code} · ${c.title}` : c.code)}</strong></span><span><span class="badge">${esc(c.relationship_type)}</span> <span class="badge">${esc(c.status)}</span></span></div>`).join("");
-  return `<a href="/" data-route>← Back to search</a>
+  return `<a href="/discover/labs" data-route>← All labs</a>
     <div class="detail-head"><div><div class="detail-code">LAB</div><h1 class="detail-title">${esc(lab.name)}</h1><p>${esc(lab.summary)}</p>${affiliationsHtml(lab.affiliations)}${related}</div><div><div class="detail-actions lab-links">${links}</div></div></div>
     <div class="detail-sections">${courseRows ? `<section class="d-section"><h2>Related courses</h2>${courseRows}<p class="source-note">A related topic is not a lab prerequisite.</p></section>` : ""}
       <p class="source-note">Checked ${esc(lab.last_verified_at || "date unknown")}. Confirm openings and requirements on the lab's own site.</p>
     </div>`;
+}
+
+// Choices for the lab list filters: every unit and college the labs sit in.
+export function labFilterOptions(rows = []) {
+  const orgs = new Map();
+  rows.forEach(lab => (lab.affiliations || []).forEach(a => {
+    (a.parents || []).forEach(p => orgs.set(p.id, p.name));
+    orgs.set(a.org_id, a.name);
+  }));
+  return {
+    orgs: [...orgs].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name)),
+    areas: [...new Set(rows.flatMap(lab => lab.areas || []))].sort((a, b) => a.localeCompare(b)),
+  };
+}
+
+// Compact rows under a college heading. A lab in two colleges appears under both.
+export function labListHtml(rows = []) {
+  if (!rows.length) return `<div class="empty-state inline"><h2>No matching labs</h2><p>This list is small and does not cover every lab at UW–Madison.</p></div>`;
+  const groups = new Map();
+  rows.forEach(lab => {
+    const colleges = new Set((lab.affiliations || []).map(a => ([...(a.parents || [])].pop() || a).name));
+    (colleges.size ? [...colleges] : ["Other"]).forEach(name => groups.set(name, [...(groups.get(name) || []), lab]));
+  });
+  return [...groups].sort(([a], [b]) => a.localeCompare(b)).map(([college, labs]) =>
+    `<section class="d-section"><h2>${esc(college)}</h2>${labs.map(lab => `<a class="data-row lab-row" href="/labs/${encodeURIComponent(lab.id)}" data-route><span><strong>${esc(lab.name)}</strong><small>${esc(lab.department)}</small></span><span class="subtle">${esc((lab.areas || []).join(" · "))}</span></a>`).join("")}</section>`).join("");
 }
 
 // "Related labs" block on a course page; empty when nothing is linked.

@@ -1,0 +1,124 @@
+{
+  "built_at": "2026-12-08T18:00:00-06:00",
+  "labs": [
+    {
+      "id": "hci-group",
+      "name": "Human–Computer Interaction Group",
+      "summary": "UW–Madison researchers studying human-centered principles and methods for effective interactions between people and computing and robotic technologies.",
+      "department": "Computer Sciences",
+      "topics": ["human-computer interaction", "human-centered computing", "robotics"],
+      "skills": ["user research", "prototyping", "interaction design"],
+      "professors": ["Bilge Mutlu"],
+      "website_url": "https://hci.cs.wisc.edu/",
+      "source_url": "https://hci.cs.wisc.edu/",
+      "source_name": "UW–Madison HCI Group",
+      "last_verified_at": "2026-12-08",
+      "recruiting_status": "unknown",
+      "courses": [
+        {
+          "code": "COMP SCI 570",
+          "relationship_type": "related topic",
+          "rationale": "The course introduces human-computer interaction concepts that align with the group's research area; it is not a lab prerequisite.",
+          "confidence": "curated"
+        }
+      ]
+    },
+    {
+      "id": "madability",
+      "name": "madAbility",
+      "summary": "The UW–Madison Accessibility Lab studies accessible interactive systems, including human-computer interaction, AR/VR and AI-powered interfaces.",
+      "department": "Computer Sciences",
+      "topics": ["accessibility", "human-computer interaction", "augmented reality", "artificial intelligence"],
+      "skills": ["accessibility evaluation", "user research", "prototyping"],
+      "professors": ["Yuhang Zhao"],
+      "website_url": "https://madability.cs.wisc.edu/",
+      "source_url": "https://madability.cs.wisc.edu/",
+      "source_name": "madAbility",
+      "last_verified_at": "2026-12-08",
+      "recruiting_status": "unknown",
+      "courses": [
+        {
+          "code": "COMP SCI 570",
+          "relationship_type": "related topic",
+          "rationale": "The course covers human-computer interaction methods relevant to accessibility research; it is not a lab prerequisite.",
+          "confidence": "curated"
+        }
+      ]
+    },
+    {
+      "id": "people-and-robots",
+      "name": "People and Robots Laboratory",
+      "summary": "A UW–Madison research group focused on human-robot interaction and the design of robotic technologies that work effectively with people.",
+      "department": "Computer Sciences",
+      "topics": ["human-robot interaction", "robotics", "human-computer interaction"],
+      "skills": ["user studies", "robotics", "experimental design"],
+      "professors": ["Bilge Mutlu"],
+      "website_url": "https://peopleandrobots.wisc.edu/",
+      "source_url": "https://peopleandrobots.wisc.edu/",
+      "source_name": "People and Robots Laboratory",
+      "last_verified_at": "2026-12-08",
+      "recruiting_status": "unknown",
+      "courses": [
+        {
+          "code": "COMP SCI 570",
+          "relationship_type": "related topic",
+          "rationale": "Human-centered design and evaluation methods from this course can support human-robot interaction work; it is not a lab prerequisite.",
+          "confidence": "curated"
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "today-225212",
+      "title": "Programming Languages Seminar",
+      "summary": "A weekly seminar with presentations in programming languages, formal methods and compilers.",
+      "event_type": "Seminar",
+      "starts_at": "2026-12-08T15:00:00-06:00",
+      "ends_at": "2026-12-08T16:00:00-06:00",
+      "location": "Room 3610, Morgridge Hall",
+      "online": true,
+      "topics": ["programming languages", "formal methods", "compilers"],
+      "organizer": "UW–Madison Computer Sciences",
+      "source_url": "https://today.wisc.edu/events/view/225212",
+      "calendar_url": "https://today.wisc.edu/events/view/225212.ics",
+      "source_name": "UW–Madison Events Calendar",
+      "last_verified_at": "2026-12-08",
+      "status": "scheduled"
+    },
+    {
+      "id": "today-228610",
+      "title": "ML+Coffee: AI/ML Gift Exchange",
+      "summary": "An ML+X networking session where participants share useful AI and machine-learning resources, followed by open discussion.",
+      "event_type": "Networking and coworking",
+      "starts_at": "2026-12-09T09:00:00-06:00",
+      "ends_at": "2026-12-09T11:00:00-06:00",
+      "location": "Room 1145, Discovery Building",
+      "online": false,
+      "topics": ["machine learning", "artificial intelligence", "data science"],
+      "organizer": "ML+X",
+      "source_url": "https://today.wisc.edu/events/view/228610",
+      "calendar_url": "https://today.wisc.edu/events/view/228610.ics",
+      "source_name": "UW–Madison Events Calendar",
+      "last_verified_at": "2026-12-08",
+      "status": "scheduled"
+    },
+    {
+      "id": "today-226106",
+      "title": "Digital Accessibility Community of Practice",
+      "summary": "Developer accessibility best practices discussed in an online community-of-practice session.",
+      "event_type": "Community of practice",
+      "starts_at": "2026-12-09T11:00:00-06:00",
+      "ends_at": "2026-12-09T12:00:00-06:00",
+      "location": "Online",
+      "online": true,
+      "topics": ["digital accessibility", "software development"],
+      "organizer": "UW–Madison",
+      "source_url": "https://today.wisc.edu/events/view/226106",
+      "calendar_url": "https://today.wisc.edu/events/view/226106.ics",
+      "source_name": "UW–Madison Events Calendar",
+      "last_verified_at": "2026-12-08",
+      "status": "scheduled"
+    }
+  ]
+}

@@ -2,25 +2,19 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { affiliationsHtml, courseStatus, labPageHtml, relatedLabsHtml } from "../../web/static/labs.js";
 
-const affiliation = (name, type, relation) => ({ name, type, relation, parents: [{ name: "Parent College" }], source_url: "https://example.wisc.edu/" });
+const affiliation = name => ({ name, url: "https://example.wisc.edu/", parents: [{ name: "Parent College" }] });
 
-test("separates departments from centers and keeps every affiliation", () => {
-  const html = affiliationsHtml([
-    affiliation("Radiology", "department", "joint"),
-    affiliation("Medical Physics", "department", "joint"),
-    affiliation("Example Center", "center", "affiliated"),
-  ]);
-  assert.ok(html.indexOf("Radiology") < html.indexOf("Centers and institutes"));
-  assert.ok(html.indexOf("Medical Physics") < html.indexOf("Centers and institutes"));
-  assert.ok(html.indexOf("Example Center") > html.indexOf("Centers and institutes"));
-  assert.match(html, /Parent College/);
+test("lists every affiliation as a link and names a shared college once", () => {
+  const html = affiliationsHtml([affiliation("Radiology"), affiliation("Medical Physics")]);
+  assert.equal(html.match(/<a href/g).length, 2);
+  assert.equal(html.match(/Parent College/g).length, 1);
 });
 
-test("escapes lab text and drops non-web links", () => {
+test("escapes lab text, drops non-web links and omits empty sections", () => {
   const html = labPageHtml({ id: "x", name: "<img src=x>", summary: "s", website_url: "javascript:alert(1)" });
   assert.ok(!html.includes("<img"));
   assert.ok(!html.includes("javascript:"));
-  assert.match(html, /No verified course relationship/);
+  assert.ok(!html.includes("Related courses"));
 });
 
 test("reports where a related course stands", () => {

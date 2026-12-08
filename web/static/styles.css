@@ -2820,3 +2820,4 @@ dialog { overflow-x: hidden; }
 @media (max-width: 40rem) {
   .data-row.lab-row { grid-template-columns: minmax(0, 1fr); }
 }
+.detail-actions.lab-links { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: var(--space-md); }

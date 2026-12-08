@@ -25,7 +25,7 @@ export function labPageHtml(lab, courses = []) {
   ].filter(Boolean).join("");
   const courseRows = courses.map(c => `<div class="data-row lab-row"><span><strong>${route(`/courses/${encodeURIComponent(c.code)}`, c.title ? `${c.code} · ${c.title}` : c.code)}</strong></span><span><span class="badge">${esc(c.relationship_type)}</span> <span class="badge">${esc(c.status)}</span></span></div>`).join("");
   return `<a href="/" data-route>← Back to search</a>
-    <div class="detail-head"><div><div class="detail-code">LAB</div><h1 class="detail-title">${esc(lab.name)}</h1><p>${esc(lab.summary)}</p>${affiliationsHtml(lab.affiliations)}${related}</div><div><div class="detail-actions">${links}</div></div></div>
+    <div class="detail-head"><div><div class="detail-code">LAB</div><h1 class="detail-title">${esc(lab.name)}</h1><p>${esc(lab.summary)}</p>${affiliationsHtml(lab.affiliations)}${related}</div><div><div class="detail-actions lab-links">${links}</div></div></div>
     <div class="detail-sections">${courseRows ? `<section class="d-section"><h2>Related courses</h2>${courseRows}<p class="source-note">A related topic is not a lab prerequisite.</p></section>` : ""}
       <p class="source-note">Checked ${esc(lab.last_verified_at || "date unknown")}. Confirm openings and requirements on the lab's own site.</p>
     </div>`;

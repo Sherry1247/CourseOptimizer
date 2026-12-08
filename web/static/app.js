@@ -1,6 +1,7 @@
 // BadgerPlan front end — vanilla ES module, no build step.
 import * as TX from "/static/transcript.js?v=20261206-p0-2";
 import * as SCH from "/static/schedule.js?v=20261206-p0-2";
+import * as LAB from "/static/labs.js?v=20261208-labs";
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const esc = (v = "") => String(v).replace(/[&<>'"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[c]));
@@ -1325,6 +1326,7 @@ function renderRoute() {
   else if (path === "/explore/majors") { view = "majors"; area = "explore"; }
   else if (path.startsWith("/courses/")) { view = "course"; area = "explore"; renderCoursePage(decodeURIComponent(path.slice(9))); }
   else if (path.startsWith("/professors/")) { view = "professor"; area = "explore"; renderProfessorPage(decodeURIComponent(path.slice(12))); }
+  else if (path.startsWith("/labs/")) { view = "lab"; area = "explore"; renderLabPage(decodeURIComponent(path.slice(6))); }
   else if (path.startsWith("/majors/")) { view = "major"; area = "explore"; renderMajorPage(decodeURIComponent(path.slice(8))); }
   else if (path.startsWith("/explore")) { view = "explore"; area = "explore"; syncExploreFromUrl(); runExploreSearch(); }
   else if (path !== "/") { navigate("/", true); return; }
@@ -1341,7 +1343,7 @@ function renderRoute() {
 }
 
 function routeTitle(view) {
-  return ({ home: "UW academic planning", plan: "Degree plan", audit: "Requirements", double: "Double major", schedule: "Next term schedule", dates: "Key dates", explore: "Explore courses", professors: "Professors", majors: "Majors", course: "Course", professor: "Professor", major: "Major" })[view] || "BadgerPlan";
+  return ({ home: "UW academic planning", plan: "Degree plan", audit: "Requirements", double: "Double major", schedule: "Next term schedule", dates: "Key dates", explore: "Explore courses", professors: "Professors", majors: "Majors", course: "Course", professor: "Professor", major: "Major", lab: "Lab" })[view] || "BadgerPlan";
 }
 
 function showView(view) {
@@ -1814,6 +1816,19 @@ async function renderCoursePage(code) {
     target.onclick = e => { const add = e.target.closest("[data-add-code]"); if (add) addToPlan(d, Number(add.dataset.term)); };
     $$('[data-open]', target).forEach(b => b.addEventListener("click", () => navigate(`/courses/${enc(b.dataset.open)}`)));
   } catch (error) { target.innerHTML = `<div class="empty-state"><h1>Course not found</h1><p>${esc(error.message)}</p></div>`; }
+}
+
+async function renderLabPage(id) {
+  const target = $("#labPage"); target.innerHTML = `<p class="subtle">Loading lab…</p>`;
+  try {
+    const lab = await api(`/api/labs/${enc(id)}`);
+    const courses = await Promise.all((lab.courses || []).map(async row => ({
+      ...row,
+      title: await course(row.code).then(d => d.title).catch(() => ""),
+      status: LAB.courseStatus(row.code, state.settings.prior, !!findCard(row.code)),
+    })));
+    target.innerHTML = LAB.labPageHtml(lab, courses);
+  } catch (error) { target.innerHTML = `<div class="empty-state"><h1>Lab not found</h1><p>${esc(error.message)}</p><a href="/" data-route>Back to search</a></div>`; }
 }
 
 async function renderProfessorPage(id) {

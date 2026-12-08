@@ -2817,3 +2817,6 @@ dialog { overflow-x: hidden; }
   .repair-actions,
   .repair-course { justify-content: flex-start; }
 }
+@media (max-width: 40rem) {
+  .data-row.lab-row { grid-template-columns: minmax(0, 1fr); }
+}

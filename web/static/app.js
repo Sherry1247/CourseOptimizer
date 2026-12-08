@@ -2,6 +2,7 @@
 import * as TX from "/static/transcript.js?v=20261206-p0-2";
 import * as SCH from "/static/schedule.js?v=20261206-p0-2";
 import * as LAB from "/static/labs.js?v=20261208-join";
+import * as OPP from "/static/opportunities.js?v=20261208-opp";
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const esc = (v = "") => String(v).replace(/[&<>'"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[c]));
@@ -1329,6 +1330,7 @@ function renderRoute() {
   else if (path === "/discover/professors") { view = "professors"; area = "discover"; runProfessorSearch(); }
   else if (path === "/discover/majors") { view = "majors"; area = "discover"; }
   else if (path === "/discover/labs") { view = "labs"; area = "discover"; renderLabList(); }
+  else if (path === "/opportunities") { view = "opportunities"; area = "opportunities"; renderOpportunities(); }
   else if (path.startsWith("/courses/")) { view = "course"; area = "discover"; renderCoursePage(decodeURIComponent(path.slice(9))); }
   else if (path.startsWith("/professors/")) { view = "professor"; area = "discover"; renderProfessorPage(decodeURIComponent(path.slice(12))); }
   else if (path.startsWith("/labs/")) { view = "lab"; area = "discover"; renderLabPage(decodeURIComponent(path.slice(6))); }
@@ -1348,7 +1350,7 @@ function renderRoute() {
 }
 
 function routeTitle(view) {
-  return ({ home: "UW academic planning", plan: "Degree plan", audit: "Requirements", double: "Double major", schedule: "Next term schedule", dates: "Key dates", explore: "Explore courses", professors: "Professors", majors: "Majors", course: "Course", professor: "Professor", major: "Major", lab: "Lab", labs: "Research labs" })[view] || "BadgerPlan";
+  return ({ home: "UW academic planning", plan: "Degree plan", audit: "Requirements", double: "Double major", schedule: "Next term schedule", dates: "Key dates", explore: "Explore courses", professors: "Professors", majors: "Majors", course: "Course", professor: "Professor", major: "Major", lab: "Lab", labs: "Research labs", opportunities: "Opportunities" })[view] || "BadgerPlan";
 }
 
 function showView(view) {
@@ -1417,7 +1419,7 @@ async function addLiveEvents(q, catalogHtml) {
   if ($("#homeSearch").value.trim() !== q) return;
   const results = data.results.map(e => ({
     href: e.url, title: e.title,
-    meta: `${new Date(e.starts_at).toLocaleString("en-US", { timeZone: "America/Chicago", month: "short", day: "numeric", ...(e.all_day ? {} : { hour: "numeric", minute: "2-digit" }) })}${e.location ? ` · ${e.location}` : ""} ↗`,
+    meta: `${OPP.eventTime(e)}${e.location ? ` · ${e.location}` : ""} ↗`,
   }));
   let extra = results.length ? searchGroupHtml(data.status === "stale" ? "Events (may be out of date)" : "Events", results) : "";
   if (data.status === "unavailable") extra = searchGroupHtml("Events", [{ href: "https://today.wisc.edu/", title: "Live events are unavailable", meta: "Open the UW events calendar ↗" }]);
@@ -1872,6 +1874,20 @@ async function renderLabList() {
     const rows = await api(`/api/labs${location.search}`);
     if (request === labRequest) target.innerHTML = LAB.labListHtml(rows);
   } catch (error) { if (request === labRequest) target.innerHTML = `<p class="subtle">${esc(error.message)}</p>`; }
+}
+
+let opportunityRequest = 0;
+async function renderOpportunities() {
+  const request = ++opportunityRequest;
+  const current = () => request === opportunityRequest;
+  const lists = $("#opportunityLists"), events = $("#opportunityEvents");
+  try {
+    const [labs, data] = await Promise.all([loadLabs(), api("/api/opportunities")]);
+    if (current()) lists.innerHTML = OPP.joinListHtml(labs) + OPP.routesHtml(data.routes);
+  } catch (error) { if (current()) lists.innerHTML = `<p class="subtle">${esc(error.message)}</p>`; }
+  // Fetched last so a slow calendar never delays the rest of the page.
+  const found = await api("/api/events?q=research").catch(() => null);
+  if (current()) events.innerHTML = OPP.eventsHtml(found, "research");
 }
 
 async function renderLabPage(id) {

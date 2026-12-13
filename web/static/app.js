@@ -1111,12 +1111,12 @@ function instructorTable(rows) {
   const unrated = rows.filter(r => r.rmp_rating == null);
   const row = r => {
     const count = r.rmp_count || 0, enough = count >= RMP_MIN_REVIEWS;
-    const name = r.rmp_id ? `<a href="https://www.ratemyprofessors.com/professor/${r.rmp_id}" target="_blank" rel="noopener">${esc(r.display_name || titleCase(r.name))}</a>` : esc(r.display_name || titleCase(r.name));
+    const name = r.rmp_id ? `<a href="https://www.ratemyprofessors.com/professor/${esc(r.rmp_id)}" target="_blank" rel="noopener">${esc(r.display_name || titleCase(r.name))}</a>` : esc(r.display_name || titleCase(r.name));
     return `<tr><td>${name}<br><small class="subtle">${esc(r.position || "Instructor")}${r.rmp_rating != null ? ` · ${count} review${count === 1 ? "" : "s"}` : ""}</small></td>
       <td class="num">${r.rmp_rating == null ? `<span class="subtle">—</span>` : enough ? `<span class="rating ${cls(r.rmp_rating)}">${r.rmp_rating.toFixed(1)}</span>` : rmpCell(r.rmp_rating, count)}</td>
       <td class="num">${rmpCell(r.rmp_difficulty, count)}</td>
       <td class="num">${rmpCell(r.rmp_would_take_again, count, 0, "%")}</td>
-      <td class="num">${r.terms}</td></tr>`;
+      <td class="num">${esc(r.terms)}</td></tr>`;
   };
   const head = `<thead><tr><th>Instructor</th><th class="num">Rating</th><th class="num">Difficulty</th><th class="num">Again</th><th class="num">Terms</th></tr></thead>`;
   const thin = rated.some(r => (r.rmp_count || 0) < RMP_MIN_REVIEWS);
@@ -2292,12 +2292,12 @@ function sectionRow(pick) {
   const course = schedule.courses.find(c => c.code === pick.code);
   const pkg = pick.pkg;
   const alternatives = SCH.compatiblePackages(course, schedule.picks, schedule.prefs);
-  const status = pkg.status === "OPEN" ? `<span class="seat open">Open · ${pkg.seats ?? "?"} seats</span>` : pkg.status === "WAITLISTED" ? `<span class="seat wait">Waitlist · ${pkg.waitlist ?? 0}</span>` : `<span class="seat full">Full</span>`;
+  const status = pkg.status === "OPEN" ? `<span class="seat open">Open · ${esc(pkg.seats ?? "?")} seats</span>` : pkg.status === "WAITLISTED" ? `<span class="seat wait">Waitlist · ${esc(pkg.waitlist ?? 0)}</span>` : `<span class="seat full">Full</span>`;
   const session = pkg.session && pkg.session !== "A1" ? `<small class="hint">Session ${esc(pkg.session)} has its own add/drop dates; check this section in Enroll.</small>` : "";
   return `<li class="section-row"><div><strong>${esc(pick.code)}</strong> <span class="subtle">${esc(course.title || "")} · ${esc(course.credits)} cr</span>
       ${pkg.sections.map(sec => `<div class="sec-line"><b>${esc(sec.type)} ${esc(sec.number)}</b> #${esc(sec.classNumber)} ${pkg.meetings.length ? "" : ""}${sec.instructors.length ? `· ${esc(sec.instructors.join(", "))}` : ""}</div>`).join("")}
       <div class="sec-line">${pkg.meetings.map(m => `${esc(m.days)} ${SCH.fmtTime(m.start)}–${SCH.fmtTime(m.end)} · ${esc([m.building, m.room].filter(Boolean).join(" ") || "TBA")}`).join("<br>") || "No set meeting time"}</div>${session}</div>
-    <div class="sec-side">${status}${alternatives.length > 1 ? `<label class="swap">Swap section<select data-swap="${esc(pick.code)}">${alternatives.map(a => `<option value="${a.classNumber}" ${a.classNumber === pkg.classNumber ? "selected" : ""}>${esc(a.sections.map(x => `${x.type} ${x.number}`).join(" + "))} · ${esc(a.meetings.map(m => `${m.days} ${SCH.fmtTime(m.start)}`).join(", "))}</option>`).join("")}</select></label>` : ""}</div></li>`;
+    <div class="sec-side">${status}${alternatives.length > 1 ? `<label class="swap">Swap section<select data-swap="${esc(pick.code)}">${alternatives.map(a => `<option value="${esc(a.classNumber)}" ${a.classNumber === pkg.classNumber ? "selected" : ""}>${esc(a.sections.map(x => `${x.type} ${x.number}`).join(" + "))} · ${esc(a.meetings.map(m => `${m.days} ${SCH.fmtTime(m.start)}`).join(", "))}</option>`).join("")}</select></label>` : ""}</div></li>`;
 }
 function bindSchedule() {
   const form = $("#schedulePrefs");

@@ -214,3 +214,56 @@ export function deadlineEvents(events, stamp = new Date().toISOString().replace(
 export function deadlinesIcs(events) {
   return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//BadgerPlan//Dates//EN", ...deadlineEvents(events), "END:VCALENDAR"].join("\r\n");
 }
+
+// ------------------------------------------------------------------ one campus event
+
+const utcStamp = date => date.toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+
+/** RFC 5545 asks for lines of at most 75 octets; continuation lines start with one space. */
+function fold(line) {
+  const bytes = new TextEncoder();
+  if (bytes.encode(line).length <= 75) return line;
+  const parts = [];
+  let current = "", size = 0;
+  for (const ch of line) {
+    const n = bytes.encode(ch).length;
+    if (size + n > (parts.length ? 74 : 75)) { parts.push(current); current = ""; size = 0; }
+    current += ch; size += n;
+  }
+  parts.push(current);
+  return parts.join("\r\n ");
+}
+
+const dayAfter = isoDay => {
+  const next = new Date(`${isoDay}T12:00:00Z`);
+  next.setUTCDate(next.getUTCDate() + 1);
+  return next.toISOString().slice(0, 10).replace(/-/g, "");
+};
+
+/**
+ * A calendar file for one event from /api/events:
+ * { id, title, starts_at, ends_at?, all_day, location?, url }.
+ * Timed events are written in UTC, so no time zone definition is needed. An event with no
+ * published end time lasts one hour, and an all-day event covers its dates.
+ */
+export function eventIcs(event, now = new Date()) {
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//BadgerPlan//Event//EN", "CALSCALE:GREGORIAN",
+    "BEGIN:VEVENT", `UID:bp-event-${event.id}@badgerplan`, `DTSTAMP:${utcStamp(now)}`];
+  if (event.all_day) {
+    // starts_at carries Madison's offset, so its date part is the Madison calendar day.
+    const first = event.starts_at.slice(0, 10);
+    const last = event.ends_at && event.ends_at.slice(0, 10) > first ? event.ends_at.slice(0, 10) : first;
+    lines.push(`DTSTART;VALUE=DATE:${first.replace(/-/g, "")}`, `DTEND;VALUE=DATE:${dayAfter(last)}`);
+  } else {
+    const start = new Date(event.starts_at);
+    let end = event.ends_at ? new Date(event.ends_at) : null;
+    if (!end || !(end > start)) end = new Date(start.getTime() + 3600 * 1000);
+    lines.push(`DTSTART:${utcStamp(start)}`, `DTEND:${utcStamp(end)}`);
+  }
+  lines.push(`SUMMARY:${esc(event.title)}`);
+  if (event.location) lines.push(`LOCATION:${esc(event.location)}`);
+  if (event.url) lines.push(`URL:${event.url}`);
+  lines.push(`DESCRIPTION:${esc(`${event.url ? event.url + "\n" : ""}From today.wisc.edu. Check the event page for changes or cancellations.`)}`,
+    "END:VEVENT", "END:VCALENDAR");
+  return lines.map(fold).join("\r\n") + "\r\n";
+}

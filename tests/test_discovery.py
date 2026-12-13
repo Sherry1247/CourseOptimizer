@@ -1,10 +1,12 @@
+import copy
 import json
 import tempfile
 import unittest
+from datetime import date, timedelta
 from pathlib import Path
 
 import helpers
-from discovery import DiscoveryIndex
+from discovery import DEFAULT_PATH, DiscoveryIndex
 
 
 class DiscoveryTests(unittest.TestCase):
@@ -54,6 +56,54 @@ class DiscoveryTests(unittest.TestCase):
         groups = self.index.search_groups("robotics")
         self.assertEqual([group["type"] for group in groups], ["lab"])
         self.assertIn("href", groups[0]["results"][0])
+
+
+class DiscoveryDataQualityTests(unittest.TestCase):
+    """The committed data and the rules that keep it honest."""
+
+    def load(self, change=None):
+        """Build an index from a modified copy of the committed data."""
+        data = copy.deepcopy(json.loads(DEFAULT_PATH.read_text(encoding="utf-8")))
+        if change:
+            change(data)
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        path = Path(folder.name) / "discovery.json"
+        path.write_text(json.dumps(data), encoding="utf-8")
+        return DiscoveryIndex(path)
+
+    def assertRejected(self, change, text):
+        with self.assertRaisesRegex(ValueError, text):
+            self.load(change)
+
+    def test_committed_data_is_valid_and_courses_exist_in_the_catalog(self):
+        index = self.load()
+        _, courses, _ = helpers.catalog()
+        self.assertEqual(index.unknown_course_codes(courses), [])
+        self.assertTrue(index.unknown_course_codes([]), "an empty catalog should flag every related course")
+
+    def test_every_lab_has_a_source_and_a_check_date(self):
+        self.assertRejected(lambda d: d["labs"][0].pop("summary"), "missing summary")
+        self.assertRejected(lambda d: d["labs"][0].update(source_url="http://example.org"), "source_url must be an https")
+        self.assertRejected(lambda d: d["labs"][0].pop("last_verified_at"), "YYYY-MM-DD")
+        self.assertRejected(lambda d: d["labs"][0].update(last_verified_at="12/08/2026"), "YYYY-MM-DD")
+        future = (date.today() + timedelta(days=2)).isoformat()
+        self.assertRejected(lambda d: d["labs"][0].update(last_verified_at=future), "in the future")
+
+    def test_affiliations_and_course_relations_are_explained(self):
+        self.assertRejected(lambda d: d["labs"][0]["affiliations"][0].pop("source_url"), "needs an https source_url")
+        self.assertRejected(lambda d: d["labs"][0]["courses"][0].update(rationale=" "), "lacks rationale")
+
+    def test_duplicate_ids_are_rejected_instead_of_overwritten(self):
+        self.assertRejected(lambda d: d["labs"].append(copy.deepcopy(d["labs"][0])), "duplicate labs id")
+
+    def test_reports_entries_not_checked_recently(self):
+        index = self.load()
+        self.assertEqual(index.stale_entries(today=date(2026, 12, 9)), [])
+        stale = index.stale_entries(today=date(2027, 4, 1))
+        self.assertEqual({row["kind"] for row in stale}, {"lab", "join page"})
+        self.assertEqual(stale, sorted(stale, key=lambda row: -row["age_days"]))
+        self.assertTrue(all(row["age_days"] > 90 for row in stale))
 
 
 if __name__ == "__main__":

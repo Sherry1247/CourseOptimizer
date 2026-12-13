@@ -7,6 +7,7 @@ curated course–lab relationship cannot affect planning or degree audit logic.
 from __future__ import annotations
 
 from copy import deepcopy
+from datetime import date
 import json
 from pathlib import Path
 import re
@@ -15,12 +16,32 @@ import re
 DEFAULT_PATH = Path(__file__).resolve().parents[1] / "data" / "discovery.json"
 RELATIONS = ("home", "joint", "affiliated")
 ORG_TYPES = ("college", "department", "center", "institute")
+LAB_TEXT_FIELDS = ("name", "summary", "website_url", "source_url")
+RELATION_FIELDS = ("code", "relationship_type", "rationale", "confidence")
+# Entries not re-checked within this many days are reported by stale_entries().
+MAX_AGE_DAYS = 90
+
+
+def _checked_date(value, where: str) -> date:
+    """A real YYYY-MM-DD date that is not in the future."""
+    try:
+        checked = date.fromisoformat(str(value))
+    except ValueError:
+        raise ValueError(f"{where}: last_verified_at must be a YYYY-MM-DD date, got {value!r}") from None
+    if checked > date.today():
+        raise ValueError(f"{where}: last_verified_at {value} is in the future")
+    return checked
 
 
 class DiscoveryIndex:
     def __init__(self, path: str | Path = DEFAULT_PATH):
         data = json.loads(Path(path).read_text(encoding="utf-8"))
         self.built_at = data.get("built_at")
+        for kind in ("orgs", "labs"):
+            ids = [row.get("id") for row in data.get(kind, [])]
+            repeated = sorted({i for i in ids if ids.count(i) > 1}, key=str)
+            if repeated:
+                raise ValueError(f"duplicate {kind} id: {', '.join(map(str, repeated))}")
         self.orgs = {row["id"]: row for row in data.get("orgs", [])}
         self.labs = {row["id"]: row for row in data.get("labs", [])}
         self.routes = data.get("routes", [])
@@ -45,12 +66,52 @@ class DiscoveryIndex:
                 raise ValueError(f'{lab["id"]}: no research area')
             if lab.get("parent_lab_id") and lab["parent_lab_id"] not in self.labs:
                 raise ValueError(f'{lab["id"]}: unknown parent lab')
+            self._validate_provenance(lab)
 
         # A way to apply is only shown with an official link and the date it was checked.
         entries = self.routes + [lab["join"] for lab in self.labs.values() if lab.get("join")]
         for entry in entries:
             if not str(entry.get("url", "")).startswith("https://") or not entry.get("last_verified_at"):
                 raise ValueError(f"opportunity link needs an https URL and a checked date: {entry}")
+
+    @staticmethod
+    def _validate_provenance(lab: dict) -> None:
+        """Every lab names its sources, when they were checked, and why each course is related."""
+        for field in LAB_TEXT_FIELDS:
+            if not str(lab.get(field) or "").strip():
+                raise ValueError(f'{lab["id"]}: missing {field}')
+        for field in ("website_url", "source_url"):
+            if not lab[field].startswith("https://"):
+                raise ValueError(f'{lab["id"]}: {field} must be an https URL')
+        _checked_date(lab.get("last_verified_at"), lab["id"])
+        for link in lab.get("affiliations", []):
+            if not str(link.get("source_url", "")).startswith("https://"):
+                raise ValueError(f'{lab["id"]}: affiliation {link["org_id"]} needs an https source_url')
+            _checked_date(link.get("last_verified_at"), f'{lab["id"]} affiliation {link["org_id"]}')
+        for relation in lab.get("courses", []):
+            missing = [f for f in RELATION_FIELDS if not str(relation.get(f) or "").strip()]
+            if missing:
+                raise ValueError(f'{lab["id"]}: course relation {relation.get("code")} lacks {", ".join(missing)}')
+
+    def stale_entries(self, today: date | None = None, max_age_days: int = MAX_AGE_DAYS) -> list[dict]:
+        """Labs and join pages whose check date is older than max_age_days, oldest first."""
+        today = today or date.today()
+        rows = []
+        for lab in self.labs.values():
+            checks = [("lab", lab["name"], lab["last_verified_at"])]
+            if lab.get("join"):
+                checks.append(("join page", lab["name"], lab["join"]["last_verified_at"]))
+            for kind, name, checked in checks:
+                age = (today - date.fromisoformat(checked)).days
+                if age > max_age_days:
+                    rows.append({"kind": kind, "name": name, "last_verified_at": checked, "age_days": age})
+        return sorted(rows, key=lambda row: -row["age_days"])
+
+    def unknown_course_codes(self, known_codes) -> list[tuple[str, str]]:
+        """(lab id, code) pairs for related courses that are not in the catalog."""
+        known = {code.upper() for code in known_codes}
+        return [(lab["id"], rel["code"]) for lab in self.labs.values()
+                for rel in lab.get("courses", []) if rel["code"].upper() not in known]
 
     def _org_chain(self, org_id: str) -> list[dict]:
         """The organization followed by its parents, e.g. department then college."""

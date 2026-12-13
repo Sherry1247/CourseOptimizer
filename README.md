@@ -47,9 +47,12 @@ python scripts/fetch_enroll.py --offered-only   # 只更新每学期开课列表
 
 ```bash
 python -m unittest discover -s tests -v
-node --test tests/js/transcript.test.mjs tests/js/schedule.test.mjs
-node --check web/static/app.js
+node --test tests/js/*.mjs
+for f in web/static/*.js; do node --check "$f"; done      # PowerShell: Get-ChildItem web/static/*.js | % { node --check $_ }
+python scripts/validate_discovery.py                      # 检查实验室数据的来源、日期和课程代码
 ```
+
+`requirements.txt` 已包含 `httpx`（API 测试需要它，缺少时测试会直接失败而不是跳过）。GitHub Actions（`.github/workflows/ci.yml`）在每次 push 和 PR 上运行同样的 Python / JS 测试。
 
 ## 部署成公开网站
 
@@ -68,6 +71,7 @@ data/
   snapshot/badgerplan-2026-27.json.gz   # 已提交的规范化目录快照（4 MB，可 diff）
   enroll/<term>.json.gz                 # Course Search & Enroll 学期快照：学期日期、各 session 的 add/drop 截止日、开课列表、section
   academic_dates.json                   # 注册处公布的选课预约时间（按年级）与年级学分线
+  discovery.json                        # 手工核验的实验室、院系、Lab–课程关系与加入途径（每条带来源和核验日期）
   badgerplan.db                         # 本地生成的 SQLite（git 忽略）
   raw/                                  # 原始抓取数据（git 忽略，可由脚本重建）
 scripts/
@@ -78,6 +82,7 @@ scripts/
   fetch_enroll.py        # Course Search & Enroll → data/enroll/<term>.json.gz
   build_campus_map.py    # 首页校园地图数据
   fill_descriptions.py   # 补全旧快照中被截断的课程描述
+  validate_discovery.py  # 检查 discovery.json：来源、日期、课程代码是否在目录里，并报告超过 90 天未核验的条目
 src/
   ingest/
     codes.py             # 课程代码规范化；交叉列名（COMP SCI/MATH 240）别名
@@ -92,12 +97,16 @@ src/
   catalog_db.py          # SQLite schema 与查询
   transcript.py          # Transcript 文本 → 本地课程目录的保守匹配（导入前复核）
   web_app.py             # Starlette API + 可扩展的分组 discovery search
+  discovery.py           # 实验室索引：组织层级、课程关系、搜索；启动时校验来源与日期
+  live_events.py         # today.wisc.edu 活动的按需查询 + 5 分钟缓存（失败时返回 stale / unavailable）
   enroll.py              # Enroll 学期数据：快照读取、开课确认（三值）、section 解析、实时查询 + 缓存
   timeline.py            # 选课预约窗口 + add/drop 截止日 → 个人化时间线
 web/static/              # 无构建步骤的前端（index.html / styles.css / app.js / campus-map.json）
   transcript.js          # 浏览器内读取成绩单（PDF 用 vendor/pdfjs），只把课号发给服务器
   schedule.js            # 下学期课表求解 + .ics 导出
-tests/                   # 50 个当前单元 / 集成测试（另保留 1 个旧 Streamlit 测试）
+  labs.js                # 实验室列表 / 详情 / 课程页“相关实验室”的纯函数模板（Node 可测试）
+  opportunities.js       # Opportunities 页：加入实验室、其他途径、与你的计划相关的实验室、活动
+tests/                   # 82 个 Python 单元 / 集成测试 + 21 个 JS 测试（CI 每次 push 运行）
 legacy/                  # hackathon 原型（Java optimizer、Streamlit、旧静态页）
 ```
 
@@ -121,6 +130,9 @@ WHERE o.course_code = 'COMP SCI 400' AND b.section = 'major';
 |---|---|---|
 | GET | `/api/meta` | 目录年份、统计、数据来源、标签名称 |
 | GET | `/api/search?q=` | 首页统一搜索；返回带 `type/label/results` 的实体分组，未来可追加 labs/events 而不改首页结构 |
+| GET | `/api/labs` · `/api/labs/{id}` | 实验室列表（可按 q / topic / professor / org / area 过滤）与详情（含相关课程及理由） |
+| GET | `/api/opportunities` | 全校范围的研究入口（如 URS，带核验日期）；各实验室的加入链接随 `/api/labs` 返回 |
+| GET | `/api/events?q=` | 按关键词实时查询 today.wisc.edu 活动；`status` 为 live / stale / unavailable |
 | GET | `/api/programs` · `/api/programs/{id}` | 专业列表 / 要求树 |
 | GET | `/api/programs/{id}/second-majors` | 双专业重合排名 |
 | GET | `/api/courses?q=&tag=` · `/api/courses/{code}` | 搜索 / 课程详情（成绩、教师、先修树、解锁课程、计入哪些专业） |
@@ -164,8 +176,17 @@ python scripts/build_campus_map.py     # → web/static/campus-map.json（首页
 - 双专业共享学分上限因学院而异，目前只显示共享量，不自动封顶。
 - Transcript PDF 必须包含可选择的文字；扫描件需要先 OCR。课程匹配与学分值只是规划辅助，最终转入结果仍以 DARS / 官方 credit evaluation 为准。
 
-### Labs / Events 扩展方向
+### Labs / Events
 
-首页搜索现在消费统一的 `groups[]` 结果，而不是把界面写死成三个并列卡片。未来接入实验室、研究机会和校园活动时，可新增 `lab` / `event` discovery provider 与独立详情页，并继续复用同一个搜索入口、实体链接和“加入计划/保存机会”的上下文动作。当前版本不会展示没有真实数据的空入口。
+首页搜索消费统一的 `groups[]` 结果：课程、教授、专业、实验室（`src/discovery.py`）和实时活动（`src/live_events.py`）。课程页会显示相关实验室，实验室页会列出相关课程及理由；这些关系只是“相关主题”，不是先修要求。
+
+实验室数据放在 `data/discovery.json`，每个 lab 必须有简介、官方来源链接和核验日期，每条课程关系必须有理由。修改后运行：
+
+```bash
+python scripts/validate_discovery.py                 # 结构、来源、日期、课程代码
+python scripts/validate_discovery.py --strict --max-age-days 60   # 把过期条目也当作错误
+```
+
+还没有做的部分（收藏 Lab/Event、活动 `.ics` 导出、Student Jobs、研究机会的申请截止日期）见 [docs/UNIVERSAL_DISCOVERY_PLAN.md](docs/UNIVERSAL_DISCOVERY_PLAN.md) 的实施进度。当前版本不会展示没有真实数据的空入口。
 
 更详细的审计与路线见 [docs/ANALYSIS.md](docs/ANALYSIS.md)。

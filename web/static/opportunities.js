@@ -21,12 +21,34 @@ export function eventTime(event) {
   return new Date(event.starts_at).toLocaleString("en-US", { timeZone: "America/Chicago", month: "short", day: "numeric", ...(event.all_day ? {} : { hour: "numeric", minute: "2-digit" }) });
 }
 
-export function eventsHtml(data, term) {
-  const rows = (data?.results || []).map(e => `<div class="data-row lab-row"><span><strong>${external(e.url, e.title)}</strong><small>${esc(eventTime(e))}${e.location ? ` · ${esc(e.location)}` : ""}</small></span></div>`).join("");
+// The fields a saved event or a calendar file needs, carried on the row so a click needs no lookup.
+const eventData = e => JSON.stringify({ id: e.id, title: e.title, starts_at: e.starts_at, ends_at: e.ends_at || null, all_day: !!e.all_day, location: e.location || "", url: e.url || "" });
+
+export function saveEventButton(saved) {
+  return `<button class="btn small" type="button" data-saved-act="save-event" aria-pressed="${!!saved}">${saved ? "Saved" : "Save"}</button>`;
+}
+
+const calendarButton = `<button class="btn small" type="button" data-saved-act="event-ics">Add to calendar</button>`;
+
+// savedIds: Set of String(event.id) the student has saved.
+export function eventsHtml(data, term, savedIds = new Set()) {
+  const rows = (data?.results || []).map(e => `<div class="data-row lab-row" data-event="${esc(eventData(e))}"><span><strong>${external(e.url, e.title)}</strong><small>${esc(eventTime(e))}${e.location ? ` · ${esc(e.location)}` : ""}</small></span><span class="row-actions">${saveEventButton(savedIds.has(String(e.id)))}${calendarButton}</span></div>`).join("");
   const note = !data || data.status === "unavailable" ? "Live events are unavailable right now."
     : data.status === "stale" ? "The calendar could not be reached, so this list may be out of date."
       : rows ? "" : "No upcoming events match.";
   return `<section class="d-section"><h2>Events matching “${esc(term)}”</h2>${rows}${note ? `<p class="source-note">${note}</p>` : ""}<p class="source-note">From ${external("https://today.wisc.edu/", "today.wisc.edu ↗")}</p></section>`;
+}
+
+// What the student saved. Events are snapshots and drop out the day after they end.
+export function savedHtml(list = []) {
+  const labs = list.filter(item => item.type === "lab");
+  const events = list.filter(item => item.type === "event").sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+  const remove = item => `<button class="btn small" type="button" data-saved-act="unsave" data-type="${esc(item.type)}" data-id="${esc(item.id)}" aria-label="Remove ${esc(item.title)} from saved">Remove</button>`;
+  const labRows = labs.map(item => `<div class="data-row lab-row"><span><strong><a href="/labs/${encodeURIComponent(item.id)}" data-route>${esc(item.title)}</a></strong><small>Lab</small></span><span class="row-actions">${remove(item)}</span></div>`).join("");
+  const eventRows = events.map(item => `<div class="data-row lab-row" data-event="${esc(eventData(item))}"><span><strong>${external(item.url, item.title) || esc(item.title)}</strong><small>${esc(eventTime(item))}${item.location ? ` · ${esc(item.location)}` : ""}</small></span><span class="row-actions">${calendarButton}${remove(item)}</span></div>`).join("");
+  const body = labRows || eventRows ? labRows + eventRows
+    : `<p class="subtle">Nothing saved yet. Use Save on a lab page or an event below.</p>`;
+  return `<section class="d-section" aria-labelledby="savedTitle"><h2 id="savedTitle">Saved</h2>${body}<p class="source-note">Saved items stay in this browser. Past events are removed the day after they end. Confirm event details on the linked page.</p></section>`;
 }
 
 const STATUS = { "Completed or credited": "you have credit for", "In progress": "you are taking", "In your plan": "your plan includes" };

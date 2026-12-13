@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { areasToSearch, eventsHtml, forYourPlanHtml, joinListHtml, planConnections, routesHtml } from "../../web/static/opportunities.js";
+import { areasToSearch, eventsHtml, forYourPlanHtml, joinListHtml, planConnections, routesHtml, savedHtml } from "../../web/static/opportunities.js";
 
 test("lists only labs with a join page and counts the rest", () => {
   const join = { url: "https://a.wisc.edu/join", note: "Form.", last_verified_at: "2026-12-08" };
@@ -37,4 +37,30 @@ test("invites a student with no data to start and admits when nothing matches", 
   const nothing = planConnections([lab("a", { affiliations: [] })], new Map(), [major]);
   assert.match(forYourPlanHtml(nothing, false), /Choose a major/);
   assert.match(forYourPlanHtml(nothing, true), /No lab recorded here/);
+});
+
+const talk = { id: 9, title: 'AI "talk" <script>', starts_at: "2026-12-15T14:00:00-06:00", ends_at: null, all_day: false, location: "WID", url: "https://today.wisc.edu/events/view/9" };
+
+test("event rows carry their data safely and show whether they are saved", () => {
+  const html = eventsHtml({ status: "live", results: [talk] }, "ai", new Set(["9"]));
+  assert.match(html, /aria-pressed="true">Saved</);
+  assert.match(html, /data-saved-act="event-ics">Add to calendar</);
+  assert.ok(!html.includes("<script>"));
+  const attribute = html.match(/data-event="([^"]*)"/)[1].replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#39;/g, "'").replace(/&amp;/g, "&");
+  assert.deepEqual(JSON.parse(attribute), { id: 9, title: talk.title, starts_at: talk.starts_at, ends_at: null, all_day: false, location: "WID", url: talk.url });
+  assert.match(eventsHtml({ status: "live", results: [talk] }, "ai"), /aria-pressed="false">Save</);
+});
+
+test("the saved section lists labs and events, or says it is empty", () => {
+  assert.match(savedHtml([]), /Nothing saved yet/);
+  const html = savedHtml([
+    { type: "event", id: "9", title: talk.title, starts_at: talk.starts_at, ends_at: null, all_day: false, location: "WID", url: talk.url },
+    { type: "lab", id: "qiml", title: "Quantitative <b>Imaging</b>" },
+  ]);
+  assert.match(html, /href="\/labs\/qiml"/);
+  assert.match(html, /data-saved-act="unsave" data-type="lab" data-id="qiml"/);
+  assert.match(html, /data-saved-act="unsave" data-type="event" data-id="9"/);
+  assert.match(html, /Add to calendar/);
+  assert.ok(!html.includes("<b>Imaging") && !html.includes("<script>"));
+  assert.ok(!html.includes("Nothing saved yet"));
 });

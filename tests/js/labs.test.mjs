@@ -49,3 +49,9 @@ test("offers each unit and college once and groups labs under their college", ()
   assert.equal(html.match(/href="\/labs\//g).length, 2);
   assert.match(labListHtml([]), /No matching labs/);
 });
+
+test("the lab page offers Save and reflects whether the lab is saved", () => {
+  const lab = { id: "qiml", name: "Imaging <Lab>", summary: "s" };
+  assert.match(labPageHtml(lab), /data-saved-act="save-lab" data-lab-id="qiml" data-lab-name="Imaging &lt;Lab&gt;" aria-pressed="false">Save</);
+  assert.match(labPageHtml(lab, [], true), /aria-pressed="true">Saved</);
+});

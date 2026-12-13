@@ -2825,3 +2825,6 @@ dialog { overflow-x: hidden; }
   .data-row.lab-row { grid-template-columns: minmax(0, 1fr); }
 }
 .detail-actions.lab-links { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: var(--space-md); }
+.row-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-xs); }
+.btn[data-saved-act][aria-pressed="true"] { color: var(--color-accent-ink); background: var(--color-ink); border-color: var(--color-ink); }
+@media (max-width: 40rem) { .row-actions { justify-content: flex-start; } }

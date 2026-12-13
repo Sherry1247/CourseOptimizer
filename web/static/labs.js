@@ -13,7 +13,7 @@ export function affiliationsHtml(affiliations = []) {
 }
 
 // A short summary that points to the official pages instead of copying them.
-export function labPageHtml(lab, courses = []) {
+export function labPageHtml(lab, courses = [], saved = false) {
   const labRoute = x => route(`/labs/${encodeURIComponent(x.id)}`, x.name);
   const related = [
     lab.parent_lab ? `<p>Part of ${labRoute(lab.parent_lab)}</p>` : "",
@@ -26,7 +26,7 @@ export function labPageHtml(lab, courses = []) {
   ].filter(Boolean).join("");
   const courseRows = courses.map(c => `<div class="data-row lab-row"><span><strong>${route(`/courses/${encodeURIComponent(c.code)}`, c.title ? `${c.code} · ${c.title}` : c.code)}</strong></span><span><span class="badge">${esc(c.relationship_type)}</span> <span class="badge">${esc(c.status)}</span></span></div>`).join("");
   return `<a href="/discover/labs" data-route>← All labs</a>
-    <div class="detail-head"><div><div class="detail-code">LAB</div><h1 class="detail-title">${esc(lab.name)}</h1><p>${esc(lab.summary)}</p>${affiliationsHtml(lab.affiliations)}${lab.join ? `<p class="source-note">${esc(lab.join.note)}</p>` : ""}${related}</div><div><div class="detail-actions lab-links">${links}</div></div></div>
+    <div class="detail-head"><div><div class="detail-code">LAB</div><h1 class="detail-title">${esc(lab.name)}</h1><p>${esc(lab.summary)}</p>${affiliationsHtml(lab.affiliations)}${lab.join ? `<p class="source-note">${esc(lab.join.note)}</p>` : ""}${related}</div><div><div class="detail-actions lab-links"><button class="btn" type="button" data-saved-act="save-lab" data-lab-id="${esc(lab.id)}" data-lab-name="${esc(lab.name)}" aria-pressed="${!!saved}">${saved ? "Saved" : "Save"}</button>${links}</div></div></div>
     <div class="detail-sections">${courseRows ? `<section class="d-section"><h2>Related courses</h2>${courseRows}<p class="source-note">A related topic is not a lab prerequisite.</p></section>` : ""}
       <p class="source-note">Checked ${esc(lab.last_verified_at || "date unknown")}. Confirm openings and requirements on the lab's own site.</p>
     </div>`;

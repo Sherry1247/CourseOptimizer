@@ -1,8 +1,9 @@
 // BadgerPlan front end — vanilla ES module, no build step.
 import * as TX from "/static/transcript.js?v=20261206-p0-2";
-import * as SCH from "/static/schedule.js?v=20261206-p0-2";
-import * as LAB from "/static/labs.js?v=20261208-join";
-import * as OPP from "/static/opportunities.js?v=20261208-plan";
+import * as SCH from "/static/schedule.js?v=20261213-saved";
+import * as LAB from "/static/labs.js?v=20261213-saved";
+import * as OPP from "/static/opportunities.js?v=20261213-saved";
+import * as SAVED from "/static/saved.js?v=20261213-saved";
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const esc = (v = "") => String(v).replace(/[&<>'"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[c]));
@@ -1199,6 +1200,7 @@ function loadSnapshot(data) {
   state.settings = { ...defaultSettings(), ...(data.settings || {}) };
   state.plan = data.terms?.length ? { terms: data.terms, unscheduled: data.unscheduled || [] } : null;
   state.planId = data.id || null;
+  if (Array.isArray(data.saved)) commitSaved(SAVED.mergeSaved(savedItems, data.saved));
   renderSetup();
   if (state.plan) { renderBoard(); validateSoon(0); }
   showView("plan");
@@ -1207,7 +1209,7 @@ function loadSnapshot(data) {
 
 function exportPlan() {
   if (!state.plan) return toast("Build a plan before exporting.");
-  const blob = new Blob([JSON.stringify(snapshot(), null, 2)], { type: "application/json" });
+  const blob = new Blob([JSON.stringify({ ...snapshot(), saved: savedItems }, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = "badgerplan.json";
@@ -1902,11 +1904,12 @@ async function renderForYourPlan(labs, current) {
     // Only areas with something new to show; the research list below reports an outage.
     const results = (events?.results || []).filter(e => !seen.has(e.id));
     results.forEach(e => seen.add(e.id));
-    if (results.length) related.insertAdjacentHTML("beforeend", OPP.eventsHtml({ ...events, results }, area));
+    if (results.length) related.insertAdjacentHTML("beforeend", OPP.eventsHtml({ ...events, results }, area, savedEventIds()));
   }
 }
 
 async function renderOpportunities() {
+  renderSavedSection();
   const request = ++opportunityRequest;
   const current = () => request === opportunityRequest;
   const lists = $("#opportunityLists"), events = $("#opportunityEvents");
@@ -1918,8 +1921,68 @@ async function renderOpportunities() {
   } catch (error) { if (current()) lists.innerHTML = `<p class="subtle">${esc(error.message)}</p>`; }
   // Fetched last so a slow calendar never delays the rest of the page.
   const found = await api("/api/events?q=research").catch(() => null);
-  if (current()) events.innerHTML = OPP.eventsHtml(found, "research");
+  if (current()) events.innerHTML = OPP.eventsHtml(found, "research", savedEventIds());
 }
+
+// ------------------------------------------------------------------ saved labs and events (this browser only)
+const browserStorage = (() => { try { return window.localStorage; } catch { return null; } })();
+let savedItems = SAVED.readSaved(browserStorage);
+const savedEventIds = () => new Set(savedItems.filter(item => item.type === "event").map(item => item.id));
+
+function renderSavedSection() {
+  const box = $("#opportunitySaved");
+  if (!box) return;
+  const kept = SAVED.dropPastEvents(savedItems);
+  if (kept.length !== savedItems.length) { savedItems = kept; SAVED.writeSaved(browserStorage, kept); }
+  box.innerHTML = OPP.savedHtml(kept);
+}
+
+function commitSaved(list) {
+  savedItems = list;
+  if (!SAVED.writeSaved(browserStorage, list)) toast("This browser would not keep your saved items.");
+  renderSavedSection();
+}
+
+// Buttons for one item on the page, so a toggle needs no re-render (and no new calendar request).
+function syncSaveButtons(item, saved) {
+  const buttons = item.type === "lab"
+    ? $$('[data-saved-act="save-lab"]').filter(b => b.dataset.labId === item.id)
+    : $$('[data-saved-act="save-event"]').filter(b => eventOfRow(b)?.id?.toString() === item.id);
+  buttons.forEach(b => { b.setAttribute("aria-pressed", String(saved)); b.textContent = saved ? "Saved" : "Save"; });
+}
+
+function eventOfRow(node) {
+  try { return JSON.parse(node.closest("[data-event]")?.dataset.event || "null"); } catch { return null; }
+}
+
+function toggleSavedItem(item) {
+  const result = SAVED.toggleSaved(savedItems, item);
+  commitSaved(result.list);
+  syncSaveButtons(item, result.saved);
+  if (result.saved) return toast(`Saved ${item.title}.`);
+  toast(`Removed ${item.title} from saved.`, { label: "Undo", action: () => {
+    commitSaved(SAVED.restoreSaved(savedItems, item, result.index));
+    syncSaveButtons(item, true);
+  } });
+}
+
+function downloadEventIcs(event) {
+  downloadFile(`event-${String(event.id).replace(/[^\w-]/g, "")}.ics`, SCH.eventIcs(event), "text/calendar");
+  toast(`Downloaded a calendar file for ${event.title}.`);
+}
+
+document.addEventListener("click", e => {
+  const button = e.target.closest("[data-saved-act]");
+  if (!button) return;
+  const act = button.dataset.savedAct, event = eventOfRow(button);
+  if (act === "save-lab") toggleSavedItem(SAVED.labItem({ id: button.dataset.labId, name: button.dataset.labName }));
+  else if (act === "save-event" && event) toggleSavedItem(SAVED.eventItem(event));
+  else if (act === "event-ics" && event) downloadEventIcs(event);
+  else if (act === "unsave") {
+    const item = savedItems.find(x => x.type === button.dataset.type && x.id === button.dataset.id);
+    if (item) toggleSavedItem(item);
+  }
+});
 
 async function renderLabPage(id) {
   const target = $("#labPage"); target.innerHTML = `<p class="subtle">Loading lab…</p>`;
@@ -1930,7 +1993,7 @@ async function renderLabPage(id) {
       title: await course(row.code).then(d => d.title).catch(() => ""),
       status: LAB.courseStatus(row.code, state.settings.prior, !!findCard(row.code)),
     })));
-    target.innerHTML = LAB.labPageHtml(lab, courses);
+    target.innerHTML = LAB.labPageHtml(lab, courses, SAVED.isSaved(savedItems, "lab", lab.id));
   } catch (error) { target.innerHTML = `<div class="empty-state"><h1>Lab not found</h1><p>${esc(error.message)}</p><a href="/" data-route>Back to search</a></div>`; }
 }
 

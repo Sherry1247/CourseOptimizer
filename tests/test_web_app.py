@@ -2,13 +2,10 @@ import unittest
 
 import helpers
 
-try:
-    from starlette.testclient import TestClient
-except ImportError:  # httpx missing
-    TestClient = None
+# httpx is in requirements.txt; a missing install must fail loudly, not skip these tests.
+from starlette.testclient import TestClient
 
 
-@unittest.skipIf(TestClient is None, "starlette TestClient requires httpx")
 class WebAppTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

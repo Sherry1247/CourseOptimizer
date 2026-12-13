@@ -105,8 +105,9 @@ web/static/              # 无构建步骤的前端（index.html / styles.css / 
   transcript.js          # 浏览器内读取成绩单（PDF 用 vendor/pdfjs），只把课号发给服务器
   schedule.js            # 下学期课表求解 + .ics 导出
   labs.js                # 实验室列表 / 详情 / 课程页“相关实验室”的纯函数模板（Node 可测试）
+  saved.js               # 收藏的 Lab / 活动：读写 localStorage、toggle、Undo、合并、过期清理（纯函数）
   opportunities.js       # Opportunities 页：加入实验室、其他途径、与你的计划相关的实验室、活动
-tests/                   # 82 个 Python 单元 / 集成测试 + 21 个 JS 测试（CI 每次 push 运行）
+tests/                   # 83 个 Python 单元 / 集成测试 + 36 个 JS 测试（CI 每次 push 运行）
 legacy/                  # hackathon 原型（Java optimizer、Streamlit、旧静态页）
 ```
 
@@ -132,7 +133,7 @@ WHERE o.course_code = 'COMP SCI 400' AND b.section = 'major';
 | GET | `/api/search?q=` | 首页统一搜索；返回带 `type/label/results` 的实体分组，未来可追加 labs/events 而不改首页结构 |
 | GET | `/api/labs` · `/api/labs/{id}` | 实验室列表（可按 q / topic / professor / org / area 过滤）与详情（含相关课程及理由） |
 | GET | `/api/opportunities` | 全校范围的研究入口（如 URS，带核验日期）；各实验室的加入链接随 `/api/labs` 返回 |
-| GET | `/api/events?q=` | 按关键词实时查询 today.wisc.edu 活动；`status` 为 live / stale / unavailable |
+| GET | `/api/events?q=` | 按关键词实时查询 today.wisc.edu 活动；`status` 为 live / stale / unavailable；`ends_at` 只在日历公布了结束时间时才有值 |
 | GET | `/api/programs` · `/api/programs/{id}` | 专业列表 / 要求树 |
 | GET | `/api/programs/{id}/second-majors` | 双专业重合排名 |
 | GET | `/api/courses?q=&tag=` · `/api/courses/{code}` | 搜索 / 课程详情（成绩、教师、先修树、解锁课程、计入哪些专业） |
@@ -187,6 +188,8 @@ python scripts/validate_discovery.py                 # 结构、来源、日期�
 python scripts/validate_discovery.py --strict --max-age-days 60   # 把过期条目也当作错误
 ```
 
-还没有做的部分（收藏 Lab/Event、活动 `.ics` 导出、Student Jobs、研究机会的申请截止日期）见 [docs/UNIVERSAL_DISCOVERY_PLAN.md](docs/UNIVERSAL_DISCOVERY_PLAN.md) 的实施进度。当前版本不会展示没有真实数据的空入口。
+可以在 Lab 页和活动列表里收藏 Lab / 活动（Opportunities 页的 Saved 区集中查看，支持 Undo），并把活动导出成 `.ics` 加入日历。收藏只保存在本浏览器的 localStorage，导出计划 JSON 时会一起带上；活动保存的是快照，结束后第二天自动移除。
+
+还没有做的部分（Student Jobs、研究机会的申请截止日期）见 [docs/UNIVERSAL_DISCOVERY_PLAN.md](docs/UNIVERSAL_DISCOVERY_PLAN.md) 的实施进度。当前版本不会展示没有真实数据的空入口。
 
 更详细的审计与路线见 [docs/ANALYSIS.md](docs/ANALYSIS.md)。

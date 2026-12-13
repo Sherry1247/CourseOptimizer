@@ -40,6 +40,7 @@ def normalize(raw: dict) -> dict | None:
         title = html.unescape(str(raw["title"])).strip()
         began = datetime.fromtimestamp(start, MADISON)
         end = raw.get("endDateUnix")
+        published_end = datetime.fromtimestamp(int(end), MADISON).isoformat() if end else None
         if raw.get("allDayEvent") or not end:
             # No end time is published: keep it listed until that day is over.
             last_day = datetime.fromtimestamp(int(end), MADISON) if end else began
@@ -50,6 +51,8 @@ def normalize(raw: dict) -> dict | None:
         "id": event_id,
         "title": title,
         "starts_at": began.isoformat(),
+        # Only a real end time from the calendar; ends_unix below is padded to the end of the day.
+        "ends_at": published_end,
         "ends_unix": int(end),
         "all_day": bool(raw.get("allDayEvent")),
         "location": html.unescape(str(raw.get("location") or "")).strip(),

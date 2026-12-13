@@ -32,6 +32,12 @@ class LiveEventsTests(unittest.TestCase):
         self.assertEqual(result["results"][1]["url"], "https://today.wisc.edu/events/view/2")
         self.assertIn("/search/machine%20learning.json", self.urls[0])
 
+    def test_ends_at_is_only_a_published_end_time(self):
+        by_id = {r["id"]: r for r in self.events.search("machine learning")["results"]}
+        self.assertTrue(by_id[2]["ends_at"].startswith("2026-12-08"))
+        self.assertIsNone(by_id[3]["ends_at"])  # no end published: ends_unix is padded, ends_at is not
+        self.assertGreater(by_id[3]["ends_unix"], NOW)
+
     def test_caches_until_the_ttl_expires(self):
         self.events.search("robotics")
         self.events.search("Robotics ")

@@ -74,6 +74,9 @@
 | 学校和学院的本科研究页（research.wisc.edu、工程学院、WISCIENCE、统计系） | 列的是项目、方法和目录，**没有实验室名单**；统计系页面有一份“正在找本科生的教师”表格，但在 Google 表格里，没有读取 | 只作为指南的来源 |
 | 院系的 research groups 页面 | CS（15 个方向，大部分有官网链接）和 Physics（按领域列出各组及主页）有名单，两页都没有说明哪些组在招本科生 | **实验室数据的主来源**：逐个核对后加入，来源写在每条记录里，招募状态记为 unknown |
 | 教授个人网站 / 实验室官网 | 每个实验室自己的页面，格式各不相同 | 只记录链接，招募信息以实验室页面为准；以后可以按需逐个核对 |
-| ECE 研究页 | 打不开（返回错误） | 未使用 |
+| ECE 研究页（engineering.wisc.edu 的 ECE research 页） | 列出 8 个研究方向和 10 个研究中心及链接 | 取其中 5 个中心作为实验室条目（WEMPEC、PSERC、MOCVD 实验室、MRSEC、WCNT），WQI 加为 ECE 的第二领域 |
+| BME 的 Biomedical Imaging and Optics 页 | 列出 LOCI、MERI、Forward BIO 等机构及链接；教授只链到院系目录，没有各自的实验室网站 | 取 LOCI、MERI、Forward BIO；教授名字只在页面写明的地方使用（LOCI：Kevin Eliceiri） |
+| 统计系的 collaborative network 页 | 列出合作项目，没有本科实验室名单 | 只取 Data Science Institute 一条 |
+| 心理学系本科研究页 | 实验室名单是一份表格（哪些在招本科生、怎么申请），页面里读不到内容 | 只记链接，不录入实验室 |
 
-这一轮新增 13 个实验室（Physics 11 个，CS 2 个），都只写了官方页面上有的内容；教授名字页面上只有姓氏，所以 `professors` 留空，没有用记忆补全。
+这一轮新增 22 个实验室（Physics 11 个，CS 2 个，ECE 5 个，BME 3 个，Statistics 1 个），都只写了官方页面上有的内容；Physics 和 CS 页面上教授只有姓氏，所以 `professors` 留空，没有用记忆补全；只有 LOCI 的页面写明了全名，就填了这一个。

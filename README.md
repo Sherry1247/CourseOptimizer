@@ -108,7 +108,7 @@ web/static/              # 无构建步骤的前端（index.html / styles.css / 
   saved.js               # 收藏的 Lab / 活动：读写 localStorage、toggle、Undo、合并、过期清理，以及实验室联系状态（纯函数）
   opportunities.js       # Opportunities 页：加入实验室、其他途径、与你的计划相关的实验室、活动
   guides.js              # 四篇准备指南（找实验室 / 学生岗位含义 / 简历 / 面试）：左图右文，每步带 UW 官方来源，插图是内联 SVG
-tests/                   # 85 个 Python 单元 / 集成测试 + 58 个 JS 测试（CI 每次 push 运行）
+tests/                   # 86 个 Python 单元 / 集成测试 + 63 个 JS 测试（CI 每次 push 运行）
 legacy/                  # hackathon 原型（Java optimizer、Streamlit、旧静态页）
 ```
 
@@ -194,6 +194,14 @@ python scripts/validate_discovery.py --strict --max-age-days 60   # 把过期条
 ### 实验室联系记录
 
 已收藏的实验室在 Opportunities 页的 Saved 区有状态（Interested → Emailed → Followed up → Meeting set → Joined / Declined）和备注。改状态会记下当天（Madison 时区）的日期；状态是 Emailed 并且满 7 天没有变化时，会提示 “Follow up”，并排在最前面。备注只在输入完成时保存，不会打断输入。状态和备注存在本浏览器的 localStorage，随计划 JSON 导出导入（导入时已有的状态优先，只给还没有状态的实验室补上）。数据是简单的 `{id, status, updated, note}`，以后接 AI 助手（查教授论文、人脉）时可以直接读取。
+
+### 申请追踪表格
+
+`/opportunities/tracker` 把所有已收藏的实验室做成一张表（实验室、领域、状态、最近变化日期、距今天数、备注、官网），状态和备注直接在表里改，改完立即保存；同一浏览器的其他标签页会自动同步。收藏的实验室会自动出现在表里，不用另外导入；教授自己网站上的实验室可以在表下方手动添加（只接受 https 链接）。“Download CSV” 导出的文件可以用 Excel 或 Google Sheets 打开，以 `=`、`+`、`-`、`@` 开头的单元格会加前导撇号，避免被当成公式执行。数据只存在本浏览器里；表格不会自动同步到 Google Sheets，需要时重新导出 CSV。
+
+### 实验室领域
+
+每个实验室有一个主领域（`field`）。领域重叠时可以加 `also_fields`（其他领域的 id 列表），按任一领域筛选都能找到它，列表仍然只显示在主领域下。CS 不拆成多个大类，CS 内部的方向用 area 标签表示。目前领域：计算机、物理与天文、健康与医学影像、电子与计算机工程、生物医学工程、统计与数据科学。心理学系只有一份“哪些实验室在招本科生”的表格，没有可读取的实验室名单，所以只放了官方入口链接（Opportunities 页），没有逐个录入。
 
 ### 准备指南（学生岗位与研究机会）
 

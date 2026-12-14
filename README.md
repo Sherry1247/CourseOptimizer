@@ -107,7 +107,7 @@ web/static/              # 无构建步骤的前端（index.html / styles.css / 
   labs.js                # 实验室列表 / 详情 / 课程页“相关实验室”的纯函数模板（Node 可测试）
   saved.js               # 收藏的 Lab / 活动：读写 localStorage、toggle、Undo、合并、过期清理（纯函数）
   opportunities.js       # Opportunities 页：加入实验室、其他途径、与你的计划相关的实验室、活动
-tests/                   # 83 个 Python 单元 / 集成测试 + 36 个 JS 测试（CI 每次 push 运行）
+tests/                   # 83 个 Python 单元 / 集成测试 + 39 个 JS 测试（CI 每次 push 运行）
 legacy/                  # hackathon 原型（Java optimizer、Streamlit、旧静态页）
 ```
 

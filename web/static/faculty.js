@@ -27,7 +27,7 @@ export function facultyFilterOptions(people = [], programs = []) {
 }
 
 // Two always-visible rows: departments, then the chosen department's research areas. No hover needed.
-export function facultyMenuHtml(people = [], programs = [], program = "", tag = "", moreAreas = false) {
+export function facultyMenuHtml(people = [], programs = [], program = "", tag = "", moreAreas = false, themes = [], theme = "") {
   const btn = (cls, attrs, on, inner) => `<button type="button" class="${cls}${on ? " on" : ""}" ${attrs} aria-pressed="${!!on}">${inner}</button>`;
   const depts = [btn("dept-chip", 'data-faculty-program=""', !program, `All <span class="count">${people.length}</span>`),
     ...programs.map(pr => btn("dept-chip", `data-faculty-program="${esc(pr.id)}"`, program === pr.id,
@@ -46,7 +46,10 @@ export function facultyMenuHtml(people = [], programs = [], program = "", tag = 
       hidden > 0 ? `<button type="button" class="more-link" data-faculty-more="areas">More (${hidden})</button>` : ""}${
       moreAreas && all.length > AREA_LIMIT ? `<button type="button" class="more-link" data-faculty-more="areas">Fewer</button>` : ""}</div>`;
   }
-  return `<div class="dept-row" role="group" aria-label="Department">${depts}</div>${areas}`;
+  // Themes cut across departments. A person gets one only when their own page text contains its keywords.
+  const themeRow = themes.length ? `<div class="theme-row" role="group" aria-label="Themes across departments"><span class="row-label">Themes</span>${themes.map(t =>
+    btn("theme-chip", `data-faculty-theme="${esc(t.name)}"`, theme === t.name, `${esc(t.name)} <span class="count">${t.count}</span>`)).join("")}</div>` : "";
+  return `<div class="dept-row" role="group" aria-label="Department">${depts}</div>${areas}${themeRow}`;
 }
 
 // "Showing 12 of 190" plus the active filters, each removable.
@@ -55,6 +58,7 @@ export function facultyStatusHtml(shown, total, filters = {}) {
     filters.q ? ["q", `“${filters.q}”`] : null,
     filters.programName ? ["program", filters.programName] : null,
     filters.tag ? ["tag", filters.tag] : null,
+    filters.theme ? ["theme", filters.theme] : null,
   ].filter(Boolean);
   const text = chips.length ? `${shown} of ${total} people` : `${total} people`;
   return `<span class="status-count">${esc(text)}</span>${chips.map(([key, label]) =>

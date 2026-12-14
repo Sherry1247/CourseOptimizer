@@ -2,7 +2,8 @@
 import * as TX from "/static/transcript.js?v=20261206-p0-2";
 import * as SCH from "/static/schedule.js?v=20261213-saved";
 import * as LAB from "/static/labs.js?v=20261214-fields";
-import * as FAC from "/static/faculty.js?v=20261214-faculty3";
+import * as FAC from "/static/faculty.js?v=20261214-research";
+import * as RES from "/static/research.js?v=20261214-research";
 import * as OPP from "/static/opportunities.js?v=20261214-sheet";
 import * as GUIDE from "/static/guides.js?v=20261213-guides";
 import * as SAVED from "/static/saved.js?v=20261214-sheet";
@@ -1354,6 +1355,7 @@ function renderRoute() {
   else if (path === "/discover/professors") { view = "professors"; area = "discover"; runProfessorSearch(); }
   else if (path === "/discover/majors") { view = "majors"; area = "discover"; }
   else if (path === "/discover/labs") { view = "labs"; area = "discover"; renderLabList(); }
+  else if (path === "/discover/research") { view = "research"; area = "discover"; renderResearch(); }
   else if (path === "/discover/faculty") { view = "faculty"; area = "discover"; renderFaculty(); }
   else if (path === "/opportunities") { view = "opportunities"; area = "opportunities"; renderOpportunities(); }
   else if (path === "/opportunities/tracker") { view = "tracker"; area = "opportunities"; renderTracker(); }
@@ -1379,7 +1381,7 @@ function renderRoute() {
 }
 
 function routeTitle(view) {
-  return ({ home: "UW academic planning", plan: "Degree plan", audit: "Requirements", double: "Double major", schedule: "Next term schedule", dates: "Key dates", explore: "Explore courses", professors: "Professors", majors: "Majors", course: "Course", professor: "Professor", major: "Major", lab: "Lab", labs: "Research labs", faculty: "Faculty", opportunities: "Opportunities", tracker: "Application tracker", guide: guideTitle || "Guide" })[view] || "BadgerPlan";
+  return ({ home: "UW academic planning", plan: "Degree plan", audit: "Requirements", double: "Double major", schedule: "Next term schedule", dates: "Key dates", explore: "Explore courses", professors: "Professors", majors: "Majors", course: "Course", professor: "Professor", major: "Major", lab: "Lab", labs: "Research labs", research: "Start research", faculty: "Faculty", opportunities: "Opportunities", tracker: "Application tracker", guide: guideTitle || "Guide" })[view] || "BadgerPlan";
 }
 
 function showView(view) {
@@ -1920,6 +1922,16 @@ async function renderLabList() {
   } catch (error) { if (request === labRequest) target.innerHTML = `<p class="subtle">${esc(error.message)}</p>`; }
 }
 
+let researchRequest = 0;
+async function renderResearch() {
+  const request = ++researchRequest, target = $("#researchPage");
+  try {
+    const data = await api("/api/faculty");
+    if (request !== researchRequest) return;
+    target.innerHTML = RES.researchPageHtml({ programs: data.programs, people: data.people, themes: data.themes || [] });
+  } catch (error) { if (request === researchRequest) target.innerHTML = `<p class="subtle">${esc(error.message)}</p>`; }
+}
+
 let facultyRequest = 0, facultyBound = false, facultyMoreAreas = false;
 const facultyOpen = new Set();
 
@@ -1937,6 +1949,8 @@ function bindFaculty() {
   $("#facultySearch").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => go({ q: $("#facultySearch").value.trim() }), 220); });
   $("#facultyMenu").addEventListener("click", e => {
     if (e.target.closest("[data-faculty-more]")) { facultyMoreAreas = !facultyMoreAreas; renderFaculty(); return; }
+    const th = e.target.closest("[data-faculty-theme]");
+    if (th) { go({ theme: new URLSearchParams(location.search).get("theme") === th.dataset.facultyTheme ? "" : th.dataset.facultyTheme }); return; }
     const b = e.target.closest("[data-faculty-program]");
     if (!b) return;
     const current = new URLSearchParams(location.search);
@@ -1950,14 +1964,14 @@ function bindFaculty() {
     const b = e.target.closest("[data-faculty-clear]");
     if (!b) return;
     const what = b.dataset.facultyClear;
-    if (what === "all") { $("#facultySearch").value = ""; go({ q: "", program: "", tag: "" }); }
+    if (what === "all") { $("#facultySearch").value = ""; go({ q: "", program: "", tag: "", theme: "" }); }
     else if (what === "program") go({ program: "", tag: "" });
     else { if (what === "q") $("#facultySearch").value = ""; go({ [what]: "" }); }
   });
   $("#facultyResults").addEventListener("click", e => {
     const show = e.target.closest("[data-faculty-show]");
     if (show) { facultyOpen.add(show.dataset.facultyShow); renderFaculty(); return; }
-    if (e.target.closest("[data-faculty-clear]")) { $("#facultySearch").value = ""; go({ q: "", program: "", tag: "" }); return; }
+    if (e.target.closest("[data-faculty-clear]")) { $("#facultySearch").value = ""; go({ q: "", program: "", tag: "", theme: "" }); return; }
     const tag = e.target.closest("button[data-faculty-tag]");
     if (!tag) return;
     go({ program: tag.closest("[data-program]")?.dataset.program || "", tag: tag.dataset.facultyTag });
@@ -1971,15 +1985,15 @@ async function renderFaculty() {
   try {
     const everyone = await api("/api/faculty");
     const p = new URLSearchParams(location.search);
-    const [q, program, tag] = [p.get("q") || "", p.get("program") || "", p.get("tag") || ""];
+    const [q, program, tag, theme] = [p.get("q") || "", p.get("program") || "", p.get("tag") || "", p.get("theme") || ""];
     const search = $("#facultySearch");
     if (search !== document.activeElement) search.value = q;
     const result = location.search ? await api(`/api/faculty${location.search}`) : everyone;
     if (request !== facultyRequest) return;
-    const filtered = !!(q || program || tag);
-    $("#facultyMenu").innerHTML = FAC.facultyMenuHtml(everyone.people, everyone.programs, program, tag, facultyMoreAreas);
+    const filtered = !!(q || program || tag || theme);
+    $("#facultyMenu").innerHTML = FAC.facultyMenuHtml(everyone.people, everyone.programs, program, tag, facultyMoreAreas, everyone.themes || [], theme);
     $("#facultyStatus").innerHTML = FAC.facultyStatusHtml(result.people.length, everyone.people.length,
-      { q, tag, programName: everyone.programs.find(x => x.id === program)?.name || "" });
+      { q, tag, theme, programName: everyone.programs.find(x => x.id === program)?.name || "" });
     target.innerHTML = FAC.facultyListHtml(result.people, result.programs, { limit: filtered ? Infinity : FAC.SECTION_LIMIT, expanded: [...facultyOpen] });
   } catch (error) { if (request === facultyRequest) target.innerHTML = `<p class="subtle">${esc(error.message)}</p>`; }
 }

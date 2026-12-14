@@ -1,8 +1,8 @@
 // BadgerPlan front end — vanilla ES module, no build step.
 import * as TX from "/static/transcript.js?v=20261206-p0-2";
 import * as SCH from "/static/schedule.js?v=20261213-saved";
-import * as LAB from "/static/labs.js?v=20261213-saved";
-import * as OPP from "/static/opportunities.js?v=20261213-saved";
+import * as LAB from "/static/labs.js?v=20261213-checks";
+import * as OPP from "/static/opportunities.js?v=20261213-checks";
 import * as SAVED from "/static/saved.js?v=20261213-saved";
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];

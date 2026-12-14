@@ -64,3 +64,11 @@ test("the saved section lists labs and events, or says it is empty", () => {
   assert.ok(!html.includes("<b>Imaging") && !html.includes("<script>"));
   assert.ok(!html.includes("Nothing saved yet"));
 });
+
+test("an old join-page check is flagged, and events carry a cancellation warning", () => {
+  const join = last_verified_at => ({ url: "https://a.wisc.edu/join", note: "Form.", last_verified_at });
+  const now = new Date("2026-12-13T12:00:00Z");
+  assert.ok(!joinListHtml([{ id: "a", name: "A", join: join("2026-12-08") }], now).includes("Not recently verified"));
+  assert.match(joinListHtml([{ id: "a", name: "A", join: join("2026-06-01") }], now), /Not recently verified/);
+  assert.match(eventsHtml({ status: "live", results: [] }, "ai"), /does not flag cancelled or moved events/);
+});

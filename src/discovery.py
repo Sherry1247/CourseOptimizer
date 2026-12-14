@@ -186,7 +186,9 @@ class DiscoveryIndex:
                     matches.append({
                         "id": lab["id"], "name": lab["name"],
                         "department": self._resolve_lab(lab)["department"],
-                        "topics": lab.get("topics", []), **relation,
+                        "topics": lab.get("topics", []),
+                        "source_url": lab["source_url"], "source_name": lab.get("source_name") or lab["name"],
+                        "last_verified_at": lab["last_verified_at"], **relation,
                     })
         return deepcopy(sorted(matches, key=lambda row: row["name"]))
 

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { affiliationsHtml, courseStatus, labFilterOptions, labListHtml, labPageHtml, relatedLabsHtml } from "../../web/static/labs.js";
+import { affiliationsHtml, courseStatus, isStale, labFilterOptions, labListHtml, labPageHtml, relatedLabsHtml } from "../../web/static/labs.js";
 
 const affiliation = name => ({ name, url: "https://example.wisc.edu/", parents: [{ name: "Parent College" }] });
 
@@ -54,4 +54,27 @@ test("the lab page offers Save and reflects whether the lab is saved", () => {
   const lab = { id: "qiml", name: "Imaging <Lab>", summary: "s" };
   assert.match(labPageHtml(lab), /data-saved-act="save-lab" data-lab-id="qiml" data-lab-name="Imaging &lt;Lab&gt;" aria-pressed="false">Save</);
   assert.match(labPageHtml(lab, [], true), /aria-pressed="true">Saved</);
+});
+
+test("a course–lab link shows why it exists, where it comes from, and a related topic is not a prerequisite", () => {
+  const html = relatedLabsHtml([{ id: "madability", name: "madAbility", department: "CS", relationship_type: "related topic", confidence: "curated", rationale: "Covers HCI methods <b>used</b> here.", source_url: "https://madability.cs.wisc.edu/" }]);
+  assert.match(html, /Covers HCI methods &lt;b&gt;used&lt;\/b&gt; here\./);
+  assert.match(html, /href="https:\/\/madability\.cs\.wisc\.edu\/"[^>]*>Source ↗/);
+  assert.match(html, /related topic/);
+  assert.ok(!html.includes("<b>used"));
+  const page = labPageHtml({ id: "x", name: "X", summary: "s", source_url: "https://x.wisc.edu/", last_verified_at: "2026-12-08" },
+    [{ code: "COMP SCI 570", title: "HCI", relationship_type: "related topic", confidence: "curated", rationale: "HCI methods.", status: "Not in your plan" }]);
+  assert.match(page, /HCI methods\./);
+  assert.match(page, /A related topic is not a lab prerequisite/);
+});
+
+test("a lab page says when its check date is old, missing or fine", () => {
+  const now = new Date("2026-12-13T12:00:00Z");
+  const page = date => labPageHtml({ id: "x", name: "X", summary: "s", last_verified_at: date }, [], false, now);
+  assert.ok(!page("2026-12-08").includes("Not recently verified"));
+  assert.match(page("2026-08-01"), /Not recently verified/);
+  assert.match(page(undefined), /date unknown\. Not recently verified/);
+  assert.equal(isStale("2026-09-15", now), false); // 89.5 days
+  assert.equal(isStale("2026-09-13", now), true);  // 91.5 days
+  assert.equal(isStale("garbage", now), true);
 });

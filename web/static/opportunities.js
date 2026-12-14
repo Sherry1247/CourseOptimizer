@@ -3,11 +3,14 @@
 const esc = (v = "") => String(v ?? "").replace(/[&<>'"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[c]));
 const external = (url, label) => /^https?:\/\//.test(url || "") ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(label)}</a>` : "";
 
+// A check date that is missing, unreadable or older than 90 days counts as not recently verified.
+const stale = (checked, now) => { const t = Date.parse(checked || ""); return Number.isNaN(t) || (now.getTime() - t) / 864e5 > 90; };
+
 // Labs that publish a way in; the rest are counted, never guessed at.
-export function joinListHtml(labs = []) {
+export function joinListHtml(labs = [], now = new Date()) {
   const open = labs.filter(lab => lab.join);
   const rest = labs.length - open.length;
-  const rows = open.map(lab => `<div class="data-row lab-row"><span><strong><a href="/labs/${encodeURIComponent(lab.id)}" data-route>${esc(lab.name)}</a></strong><small>${esc(lab.join.note)} Checked ${esc(lab.join.last_verified_at)}.</small></span>${external(lab.join.url, "How to join ↗")}</div>`).join("");
+  const rows = open.map(lab => `<div class="data-row lab-row"><span><strong><a href="/labs/${encodeURIComponent(lab.id)}" data-route>${esc(lab.name)}</a></strong><small>${esc(lab.join.note)} Checked ${esc(lab.join.last_verified_at)}.${stale(lab.join.last_verified_at, now) ? " Not recently verified." : ""}</small></span>${external(lab.join.url, "How to join ↗")}</div>`).join("");
   const others = rest ? `<p class="source-note">${rest} other lab${rest === 1 ? " has" : "s have"} no join page recorded here. <a href="/discover/labs" data-route>See all labs</a>.</p>` : "";
   return `<section class="d-section"><h2>Join a lab</h2>${rows}${others}</section>`;
 }
@@ -36,7 +39,7 @@ export function eventsHtml(data, term, savedIds = new Set()) {
   const note = !data || data.status === "unavailable" ? "Live events are unavailable right now."
     : data.status === "stale" ? "The calendar could not be reached, so this list may be out of date."
       : rows ? "" : "No upcoming events match.";
-  return `<section class="d-section"><h2>Events matching “${esc(term)}”</h2>${rows}${note ? `<p class="source-note">${note}</p>` : ""}<p class="source-note">From ${external("https://today.wisc.edu/", "today.wisc.edu ↗")}</p></section>`;
+  return `<section class="d-section"><h2>Events matching “${esc(term)}”</h2>${rows}${note ? `<p class="source-note">${note}</p>` : ""}<p class="source-note">From ${external("https://today.wisc.edu/", "today.wisc.edu ↗")}. The calendar does not flag cancelled or moved events, so check the event page before you go.</p></section>`;
 }
 
 // What the student saved. Events are snapshots and drop out the day after they end.

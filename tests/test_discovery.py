@@ -51,6 +51,8 @@ class DiscoveryTests(unittest.TestCase):
         self.assertGreaterEqual(len(rows), 2)
         self.assertTrue(all(row["rationale"] and row["confidence"] == "curated" for row in rows))
         self.assertTrue(all("not a lab prerequisite" in row["rationale"] for row in rows))
+        # The course page shows why a lab is related and where that comes from.
+        self.assertTrue(all(row["source_url"].startswith("https://") and row["source_name"] and row["last_verified_at"] for row in rows))
 
     def test_search_group_contract_matches_home_search(self):
         groups = self.index.search_groups("robotics")

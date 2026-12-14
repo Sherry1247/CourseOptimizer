@@ -2,6 +2,7 @@
 import * as TX from "/static/transcript.js?v=20261206-p0-2";
 import * as SCH from "/static/schedule.js?v=20261213-saved";
 import * as LAB from "/static/labs.js?v=20261214-fields";
+import * as FAC from "/static/faculty.js?v=20261214-faculty";
 import * as OPP from "/static/opportunities.js?v=20261214-sheet";
 import * as GUIDE from "/static/guides.js?v=20261213-guides";
 import * as SAVED from "/static/saved.js?v=20261214-sheet";
@@ -1353,6 +1354,7 @@ function renderRoute() {
   else if (path === "/discover/professors") { view = "professors"; area = "discover"; runProfessorSearch(); }
   else if (path === "/discover/majors") { view = "majors"; area = "discover"; }
   else if (path === "/discover/labs") { view = "labs"; area = "discover"; renderLabList(); }
+  else if (path === "/discover/faculty") { view = "faculty"; area = "discover"; renderFaculty(); }
   else if (path === "/opportunities") { view = "opportunities"; area = "opportunities"; renderOpportunities(); }
   else if (path === "/opportunities/tracker") { view = "tracker"; area = "opportunities"; renderTracker(); }
   else if (path === "/opportunities/guides") { navigate("/opportunities", true); return; }
@@ -1377,7 +1379,7 @@ function renderRoute() {
 }
 
 function routeTitle(view) {
-  return ({ home: "UW academic planning", plan: "Degree plan", audit: "Requirements", double: "Double major", schedule: "Next term schedule", dates: "Key dates", explore: "Explore courses", professors: "Professors", majors: "Majors", course: "Course", professor: "Professor", major: "Major", lab: "Lab", labs: "Research labs", opportunities: "Opportunities", tracker: "Application tracker", guide: guideTitle || "Guide" })[view] || "BadgerPlan";
+  return ({ home: "UW academic planning", plan: "Degree plan", audit: "Requirements", double: "Double major", schedule: "Next term schedule", dates: "Key dates", explore: "Explore courses", professors: "Professors", majors: "Majors", course: "Course", professor: "Professor", major: "Major", lab: "Lab", labs: "Research labs", faculty: "Faculty", opportunities: "Opportunities", tracker: "Application tracker", guide: guideTitle || "Guide" })[view] || "BadgerPlan";
 }
 
 function showView(view) {
@@ -1916,6 +1918,47 @@ async function renderLabList() {
     const rows = await api(`/api/labs${location.search}`);
     if (request === labRequest) target.innerHTML = LAB.labListHtml(rows);
   } catch (error) { if (request === labRequest) target.innerHTML = `<p class="subtle">${esc(error.message)}</p>`; }
+}
+
+const FACULTY_FILTERS = { q: "facultySearch", program: "facultyProgram", tag: "facultyTag" };
+let facultyRequest = 0, facultyBound = false;
+
+function bindFaculty() {
+  if (facultyBound) return;
+  facultyBound = true;
+  let timer;
+  const update = () => {
+    const p = new URLSearchParams();
+    Object.entries(FACULTY_FILTERS).forEach(([key, id]) => { const v = $(`#${id}`).value.trim(); if (v) p.set(key, v); });
+    history.replaceState({}, "", `/discover/faculty${p.size ? `?${p}` : ""}`);
+    renderFaculty();
+  };
+  $("#facultyForm").addEventListener("submit", e => { e.preventDefault(); update(); });
+  $("#facultySearch").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(update, 220); });
+  ["facultyProgram", "facultyTag"].forEach(id => $(`#${id}`).addEventListener("change", update));
+  $("#facultyResults").addEventListener("click", e => {
+    const tag = e.target.closest("[data-faculty-tag]");
+    if (!tag) return;
+    $("#facultyTag").value = tag.dataset.facultyTag;
+    update();
+  });
+}
+
+async function renderFaculty() {
+  bindFaculty();
+  const request = ++facultyRequest, target = $("#facultyResults");
+  try {
+    const everyone = await api("/api/faculty");
+    if ($("#facultyTag").options.length === 1) {
+      const options = FAC.facultyFilterOptions(everyone.people, everyone.programs);
+      options.programs.forEach(o => $("#facultyProgram").add(new Option(o.name, o.id)));
+      options.tags.forEach(t => $("#facultyTag").add(new Option(`${t.name} (${t.count})`, t.name)));
+    }
+    const p = new URLSearchParams(location.search);
+    Object.entries(FACULTY_FILTERS).forEach(([key, id]) => { const control = $(`#${id}`); if (control !== document.activeElement) control.value = p.get(key) || ""; });
+    const result = location.search ? await api(`/api/faculty${location.search}`) : everyone;
+    if (request === facultyRequest) target.innerHTML = FAC.facultyListHtml(result.people, result.programs);
+  } catch (error) { if (request === facultyRequest) target.innerHTML = `<p class="subtle">${esc(error.message)}</p>`; }
 }
 
 let opportunityRequest = 0;

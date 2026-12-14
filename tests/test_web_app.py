@@ -73,7 +73,7 @@ class WebAppTests(unittest.TestCase):
 
     def test_faculty_api(self):
         body = self.client.get("/api/faculty").json()
-        self.assertEqual({p["id"] for p in body["programs"]}, {"computer-sciences", "ece", "genetics", "chemistry", "neuroscience", "animal-dairy", "psychology", "statistics", "physics", "bme", "food-science", "biochemistry"})
+        self.assertEqual({p["id"] for p in body["programs"]}, {"computer-sciences", "ece", "genetics", "chemistry", "neuroscience", "animal-dairy", "psychology", "statistics", "physics", "bme", "food-science", "biochemistry", "mathematics"})
         self.assertGreater(len(body["people"]), 500)
         filtered = self.client.get("/api/faculty?program=genetics&q=zebrafish").json()["people"]
         self.assertTrue(filtered and all(p["program"] == "genetics" for p in filtered))

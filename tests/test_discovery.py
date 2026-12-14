@@ -140,7 +140,7 @@ class DiscoveryDataQualityTests(unittest.TestCase):
             host = person["profile_url"].split("/")[2]
             self.assertIn(host, {"www.cs.wisc.edu", "engineering.wisc.edu", "genetics.wisc.edu", "chem.wisc.edu",
                                 "ntp.neuroscience.wisc.edu", "andysci.wisc.edu", "psych.wisc.edu", "stat.wisc.edu",
-                                "www.physics.wisc.edu", "directory.engr.wisc.edu", "fns.wisc.edu", "biochem.wisc.edu"}, person["id"])
+                                "www.physics.wisc.edu", "directory.engr.wisc.edu", "fns.wisc.edu", "biochem.wisc.edu", "www.math.wisc.edu"}, person["id"])
             self.assertEqual(person["program_name"], index.faculty_programs[person["program"]]["name"])
         ece = index.list_faculty(program="ece")
         self.assertTrue(ece and all(p["program"] == "ece" for p in ece))

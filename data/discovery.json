@@ -1634,7 +1634,7 @@
       "name": "Statistics",
       "source_url": "https://stat.wisc.edu/research-interests/",
       "last_verified_at": "2026-12-14",
-      "note": "Faculty who have a research-interest line on the department's Research Interests page. Tags are short phrases from that line. Current faculty without a line there are left out."
+      "note": "Faculty with a research-interest line on the department's Research Interests page or on their own profile page. Tags are short phrases from that text. Current faculty with no such text on either page are left out."
     },
     {
       "id": "physics",
@@ -1655,7 +1655,7 @@
       "name": "Food and Nutritional Sciences",
       "source_url": "https://fns.wisc.edu/research/research-faculty/",
       "last_verified_at": "2026-12-14",
-      "note": "Research faculty listed by the department, with the research line on each person's profile page. Tags are short phrases from that line; where the line is a paragraph, only the tags are shown. Student-admission notes on the profiles are not copied because they change each term."
+      "note": "Research faculty listed by the department, with the research line on each person's profile page. The first tag says whether the title is Food Science or Nutritional Sciences; the rest are short phrases from that line. Whether a lab is taking students changes each term, so check the profile."
     },
     {
       "id": "biochemistry",
@@ -1663,6 +1663,13 @@
       "source_url": "https://biochem.wisc.edu/faculty/",
       "last_verified_at": "2026-12-14",
       "note": "Faculty on the department's faculty page with the one-line research summary shown there. Tags are the department's 13 research areas; a person can be filed under several."
+    },
+    {
+      "id": "mathematics",
+      "name": "Mathematics",
+      "source_url": "https://www.math.wisc.edu/math-faculty/",
+      "last_verified_at": "2026-12-14",
+      "note": "Faculty on the department's faculty page whose own page lists a specialization; the tag is that specialization, and the page shows one per person. New faculty and affiliated professors with no specialization on their page are left out."
     }
   ],
   "faculty": [
@@ -6851,7 +6858,7 @@
       "program": "food-science",
       "department": "Food and Nutritional Sciences",
       "direction": "Food chemistry, sustainability, food bioactives, intestinal inflammation, dietary prevention of chronic disease",
-      "tags": ["Food chemistry", "Food bioactives", "Sustainability", "Intestinal inflammation"],
+      "tags": ["Food Science", "Food chemistry", "Food bioactives", "Sustainability", "Intestinal inflammation"],
       "profile_url": "https://fns.wisc.edu/directory/bradley-bolling/",
       "source_url": "https://fns.wisc.edu/research/research-faculty/",
       "last_verified_at": "2026-12-14"
@@ -6862,7 +6869,7 @@
       "program": "food-science",
       "department": "Food and Nutritional Sciences",
       "direction": "Cellular and genetic toxicology; iron; regulation of iron metabolism; synthesis of iron transport and storage proteins",
-      "tags": ["Iron metabolism", "Cellular and genetic toxicology"],
+      "tags": ["Nutritional Sciences", "Iron metabolism", "Cellular and genetic toxicology"],
       "profile_url": "https://fns.wisc.edu/directory/richard-eisenstein-ph-d/",
       "source_url": "https://fns.wisc.edu/research/research-faculty/",
       "last_verified_at": "2026-12-14"
@@ -6873,7 +6880,7 @@
       "program": "food-science",
       "department": "Food and Nutritional Sciences",
       "direction": "Protein chemistry to improve food quality, sustainability, and nutrition; protein-polyphenol interactions",
-      "tags": ["Protein chemistry", "Food quality", "Protein-polyphenol interactions"],
+      "tags": ["Food Science", "Protein chemistry", "Food quality", "Protein-polyphenol interactions"],
       "profile_url": "https://fns.wisc.edu/directory/audrey-girard/",
       "source_url": "https://fns.wisc.edu/research/research-faculty/",
       "last_verified_at": "2026-12-14"
@@ -6884,7 +6891,7 @@
       "program": "food-science",
       "department": "Food and Nutritional Sciences",
       "direction": "Phase transitions (crystallization, glass transition, drying) in foods, with a focus on confectionery and dairy",
-      "tags": ["Phase transitions in foods", "Confectionery", "Dairy"],
+      "tags": ["Food Science", "Phase transitions in foods", "Confectionery", "Dairy"],
       "profile_url": "https://fns.wisc.edu/directory/richard-hartel/",
       "source_url": "https://fns.wisc.edu/research/research-faculty/",
       "last_verified_at": "2026-12-14"
@@ -6895,7 +6902,7 @@
       "program": "food-science",
       "department": "Food and Nutritional Sciences",
       "direction": "Understanding the pathogenesis of gut bacterial pathogens and their interactions with the resident microbiota",
-      "tags": ["Gut bacterial pathogens", "Gut microbiota"],
+      "tags": ["Food Science", "Gut bacterial pathogens", "Gut microbiota"],
       "profile_url": "https://fns.wisc.edu/directory/tu-anh-huynh/",
       "source_url": "https://fns.wisc.edu/research/research-faculty/",
       "last_verified_at": "2026-12-14"
@@ -6906,7 +6913,7 @@
       "program": "food-science",
       "department": "Food and Nutritional Sciences",
       "direction": "Muscle and protein metabolism, nutritional management in clinical populations",
-      "tags": ["Muscle and protein metabolism", "Clinical nutrition"],
+      "tags": ["Nutritional Sciences", "Muscle and protein metabolism", "Clinical nutrition"],
       "profile_url": "https://fns.wisc.edu/directory/adam-kuchnia-phd-rdn/",
       "source_url": "https://fns.wisc.edu/research/research-faculty/",
       "last_verified_at": "2026-12-14"
@@ -6917,7 +6924,7 @@
       "program": "food-science",
       "department": "Food and Nutritional Sciences",
       "direction": "Precision nutrition in cystic fibrosis: clinical and epidemiological studies linking nutrition and disease outcomes",
-      "tags": ["Precision nutrition", "Cystic fibrosis", "Nutritional epidemiology"],
+      "tags": ["Nutritional Sciences", "Precision nutrition", "Cystic fibrosis", "Nutritional epidemiology"],
       "profile_url": "https://fns.wisc.edu/directory/huichuan-lai/",
       "source_url": "https://fns.wisc.edu/research/research-faculty/",
       "last_verified_at": "2026-12-14"
@@ -6927,8 +6934,8 @@
       "name": "John Lucey",
       "program": "food-science",
       "department": "Food and Nutritional Sciences",
-      "direction": "Dairy science, Milk proteins, Cheese, Rheology",
-      "tags": ["Dairy science", "Milk proteins", "Cheese", "Rheology"],
+      "direction": "Food Science, Dairy science, Milk proteins, Cheese, Rheology",
+      "tags": ["Food Science", "Dairy science", "Milk proteins", "Cheese", "Rheology"],
       "profile_url": "https://fns.wisc.edu/directory/john-lucey/",
       "source_url": "https://fns.wisc.edu/research/research-faculty/",
       "last_verified_at": "2026-12-14"
@@ -6939,7 +6946,7 @@
       "program": "food-science",
       "department": "Food and Nutritional Sciences",
       "direction": "Vitamin D metabolism, inflammatory disease, gene expression regulation, bioinformatics, genome-editing",
-      "tags": ["Vitamin D", "Inflammatory disease", "Gene expression regulation", "Bioinformatics", "Genome editing"],
+      "tags": ["Nutritional Sciences", "Vitamin D", "Inflammatory disease", "Gene expression regulation", "Bioinformatics", "Genome editing"],
       "profile_url": "https://fns.wisc.edu/directory/mark-meyer/",
       "source_url": "https://fns.wisc.edu/research/research-faculty/",
       "last_verified_at": "2026-12-14"
@@ -6950,7 +6957,7 @@
       "program": "food-science",
       "department": "Food and Nutritional Sciences",
       "direction": "Mechanisms of fat cell differentiation; regulation of gene expression by dietary and hormonal factors",
-      "tags": ["Fat cell differentiation", "Gene expression regulation"],
+      "tags": ["Nutritional Sciences", "Fat cell differentiation", "Gene expression regulation"],
       "profile_url": "https://fns.wisc.edu/directory/james-ntambi/",
       "source_url": "https://fns.wisc.edu/research/research-faculty/",
       "last_verified_at": "2026-12-14"
@@ -6961,7 +6968,7 @@
       "program": "food-science",
       "department": "Food and Nutritional Sciences",
       "direction": "Breastfeeding support for low-income and working women, improving infant feeding practices in low income families",
-      "tags": ["Breastfeeding", "Infant feeding"],
+      "tags": ["Nutritional Sciences", "Breastfeeding", "Infant feeding"],
       "profile_url": "https://fns.wisc.edu/directory/beth-olson/",
       "source_url": "https://fns.wisc.edu/research/research-faculty/",
       "last_verified_at": "2026-12-14"
@@ -6971,8 +6978,8 @@
       "name": "Gulustan Ozturk",
       "program": "food-science",
       "department": "Food and Nutritional Sciences",
-      "direction": "Milk bioactives, Separation processes, Personalized nutrition",
-      "tags": ["Milk bioactives", "Separation processes", "Personalized nutrition"],
+      "direction": "Food Science, Milk bioactives, Separation processes, Personalized nutrition",
+      "tags": ["Food Science", "Milk bioactives", "Separation processes", "Personalized nutrition"],
       "profile_url": "https://fns.wisc.edu/directory/gulustan-ozturk/",
       "source_url": "https://fns.wisc.edu/research/research-faculty/",
       "last_verified_at": "2026-12-14"
@@ -6983,7 +6990,7 @@
       "program": "food-science",
       "department": "Food and Nutritional Sciences",
       "direction": "Gene-diet interactions, obesity, diabetes, and systems genetics",
-      "tags": ["Gene-diet interactions", "Obesity", "Diabetes", "Systems genetics"],
+      "tags": ["Nutritional Sciences", "Gene-diet interactions", "Obesity", "Diabetes", "Systems genetics"],
       "profile_url": "https://fns.wisc.edu/directory/brian-parks/",
       "source_url": "https://fns.wisc.edu/research/research-faculty/",
       "last_verified_at": "2026-12-14"
@@ -6994,7 +7001,7 @@
       "program": "food-science",
       "department": "Food and Nutritional Sciences",
       "direction": "Research on the gut microbiome, nutrition, and intestinal physiology and disease",
-      "tags": ["Gut microbiome", "Intestinal physiology"],
+      "tags": ["Nutritional Sciences", "Gut microbiome", "Intestinal physiology"],
       "profile_url": "https://fns.wisc.edu/directory/joseph-pierre/",
       "source_url": "https://fns.wisc.edu/research/research-faculty/",
       "last_verified_at": "2026-12-14"
@@ -7004,8 +7011,8 @@
       "name": "Scott Rankin",
       "program": "food-science",
       "department": "Food and Nutritional Sciences",
-      "direction": "Dairy flavor, Sensory science",
-      "tags": ["Dairy flavor", "Sensory science"],
+      "direction": "Food Science, Dairy flavor, Sensory science",
+      "tags": ["Food Science", "Dairy flavor", "Sensory science"],
       "profile_url": "https://fns.wisc.edu/directory/scott-rankin/",
       "source_url": "https://fns.wisc.edu/research/research-faculty/",
       "last_verified_at": "2026-12-14"
@@ -7016,7 +7023,7 @@
       "program": "food-science",
       "department": "Food and Nutritional Sciences",
       "direction": "Caloric restriction, metabolism, biology of aging, systems biology, gene expression regulation",
-      "tags": ["Caloric restriction", "Metabolism", "Aging", "Systems biology"],
+      "tags": ["Nutritional Sciences", "Caloric restriction", "Metabolism", "Aging", "Systems biology"],
       "profile_url": "https://fns.wisc.edu/directory/timothy-rhoads/",
       "source_url": "https://fns.wisc.edu/research/research-faculty/",
       "last_verified_at": "2026-12-14"
@@ -7027,7 +7034,7 @@
       "program": "food-science",
       "department": "Food and Nutritional Sciences",
       "direction": "Vitamin A status assessment and provitamin A carotenoids as sources of vitamin A; vegetables and fruit intake to enhance health; global health",
-      "tags": ["Vitamin A", "Carotenoids", "Global health"],
+      "tags": ["Nutritional Sciences", "Vitamin A", "Carotenoids", "Global health"],
       "profile_url": "https://fns.wisc.edu/directory/sherry-tanumihardjo/",
       "source_url": "https://fns.wisc.edu/research/research-faculty/",
       "last_verified_at": "2026-12-14"
@@ -7038,7 +7045,7 @@
       "program": "food-science",
       "department": "Food and Nutritional Sciences",
       "direction": "Fermentation, renewable fuels and biochemicals, metabolic engineering/synthetic biology, bioprocess design, bioconversion of food wastes and agricultural residues to value-added products",
-      "tags": ["Fermentation", "Metabolic engineering", "Synthetic biology", "Bioprocess design"],
+      "tags": ["Food Science", "Fermentation", "Metabolic engineering", "Synthetic biology", "Bioprocess design"],
       "profile_url": "https://fns.wisc.edu/directory/victor-ujor/",
       "source_url": "https://fns.wisc.edu/research/research-faculty/",
       "last_verified_at": "2026-12-14"
@@ -7049,7 +7056,7 @@
       "program": "food-science",
       "department": "Food and Nutritional Sciences",
       "direction": "Diet-Microbe-Phage interactions in the gut ecosystem and development of microbial therapeutics",
-      "tags": ["Gut microbiome", "Phage", "Microbial therapeutics"],
+      "tags": ["Food Science", "Gut microbiome", "Phage", "Microbial therapeutics"],
       "profile_url": "https://fns.wisc.edu/directory/jan-peter-van-pijkeren/",
       "source_url": "https://fns.wisc.edu/research/research-faculty/",
       "last_verified_at": "2026-12-14"
@@ -7060,7 +7067,7 @@
       "program": "food-science",
       "department": "Food and Nutritional Sciences",
       "direction": "Intestine, assimilation of dietary fat, triacylglycerol synthesis, and energy balance",
-      "tags": ["Intestine", "Dietary fat", "Energy balance"],
+      "tags": ["Nutritional Sciences", "Intestine", "Dietary fat", "Energy balance"],
       "profile_url": "https://fns.wisc.edu/directory/eric-yen/",
       "source_url": "https://fns.wisc.edu/research/research-faculty/",
       "last_verified_at": "2026-12-14"
@@ -7360,6 +7367,633 @@
       "tags": ["Biomolecular Folding & Interactions", "Immunology & Virology", "Structural Biology"],
       "profile_url": "https://biochem.wisc.edu/people/xu-duo/",
       "source_url": "https://biochem.wisc.edu/faculty/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "stat-geoga-chris",
+      "name": "Chris Geoga",
+      "program": "statistics",
+      "department": "Statistics",
+      "direction": "Spatial and spatio-temporal statistics, Fast algorithms, Numerical analysis",
+      "tags": ["Spatial and spatio-temporal statistics", "Fast algorithms", "Numerical analysis"],
+      "profile_url": "https://stat.wisc.edu/staff/geoga-chris/",
+      "source_url": "https://stat.wisc.edu/staff/geoga-chris/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "stat-deshpande-sameer",
+      "name": "Sameer Deshpande",
+      "program": "statistics",
+      "department": "Statistics",
+      "direction": "Bayesian hierarchical modeling, Treed regression, Model selection, Causal inference",
+      "tags": ["Bayesian hierarchical modeling", "Treed regression", "Model selection", "Causal inference"],
+      "profile_url": "https://stat.wisc.edu/staff/deshpande-sameer/",
+      "source_url": "https://stat.wisc.edu/staff/deshpande-sameer/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "stat-lengerich-benjamin",
+      "name": "Benjamin Lengerich",
+      "program": "statistics",
+      "department": "Statistics",
+      "direction": "Context-adaptive models, Precision medicine",
+      "tags": ["Context-adaptive models", "Precision medicine"],
+      "profile_url": "https://stat.wisc.edu/staff/lengerich-benjamin/",
+      "source_url": "https://stat.wisc.edu/staff/lengerich-benjamin/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "stat-pati-debdeep",
+      "name": "Debdeep Pati",
+      "program": "statistics",
+      "department": "Statistics",
+      "direction": "Machine learning, Bayesian methods, Bayesian graphical models, Network analysis",
+      "tags": ["Machine learning", "Bayesian methods", "Bayesian graphical models", "Network analysis"],
+      "profile_url": "https://stat.wisc.edu/staff/pati-debdeep/",
+      "source_url": "https://stat.wisc.edu/staff/pati-debdeep/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "stat-quintos-alejandra",
+      "name": "Alejandra Quintos",
+      "program": "statistics",
+      "department": "Statistics",
+      "direction": "Applied probability, Stochastic processes, Credit and systemic risk",
+      "tags": ["Applied probability", "Stochastic processes", "Credit and systemic risk"],
+      "profile_url": "https://stat.wisc.edu/staff/quintos-alejandra/",
+      "source_url": "https://stat.wisc.edu/staff/quintos-alejandra/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "stat-sankaran-kris",
+      "name": "Kris Sankaran",
+      "program": "statistics",
+      "department": "Statistics",
+      "direction": "Latent variation, Microbiological data, Earth systems data",
+      "tags": ["Latent variation", "Microbiological data", "Earth systems data"],
+      "profile_url": "https://stat.wisc.edu/staff/sankaran-kris/",
+      "source_url": "https://stat.wisc.edu/staff/sankaran-kris/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "stat-waldron-maja",
+      "name": "Maja Waldron",
+      "program": "statistics",
+      "department": "Statistics",
+      "direction": "Uncertainty quantification, Conformal prediction, Generative models, Trustworthy AI",
+      "tags": ["Uncertainty quantification", "Conformal prediction", "Generative models", "Trustworthy AI"],
+      "profile_url": "https://stat.wisc.edu/staff/waldron-maja/",
+      "source_url": "https://stat.wisc.edu/staff/waldron-maja/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "stat-katzfuss-matthias",
+      "name": "Matthias Katzfuss",
+      "program": "statistics",
+      "department": "Statistics",
+      "direction": "Spatial and spatio-temporal statistics, Gaussian processes, Uncertainty quantification, Data assimilation",
+      "tags": ["Spatial and spatio-temporal statistics", "Gaussian processes", "Uncertainty quantification", "Data assimilation"],
+      "profile_url": "https://stat.wisc.edu/staff/katzfuss-matthias/",
+      "source_url": "https://stat.wisc.edu/staff/katzfuss-matthias/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "stat-guo-yongyi",
+      "name": "Yongyi Guo",
+      "program": "statistics",
+      "department": "Statistics",
+      "direction": "Statistical learning, Decision-making",
+      "tags": ["Statistical learning", "Decision-making"],
+      "profile_url": "https://stat.wisc.edu/staff/guo-yongyi/",
+      "source_url": "https://stat.wisc.edu/staff/guo-yongyi/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "math-albritton-dallas",
+      "name": "Dallas Albritton",
+      "program": "mathematics",
+      "department": "Mathematics",
+      "direction": "Partial Differential Equations",
+      "tags": ["Partial Differential Equations"],
+      "profile_url": "https://www.math.wisc.edu/staff/albritton-dallas/",
+      "source_url": "https://www.math.wisc.edu/math-faculty/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "math-anderson-david",
+      "name": "David Anderson",
+      "program": "mathematics",
+      "department": "Mathematics",
+      "direction": "Probability",
+      "tags": ["Probability"],
+      "profile_url": "https://www.math.wisc.edu/staff/anderson-david/",
+      "source_url": "https://www.math.wisc.edu/math-faculty/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "math-andrews-uri",
+      "name": "Uri Andrews",
+      "program": "mathematics",
+      "department": "Mathematics",
+      "direction": "Logic",
+      "tags": ["Logic"],
+      "profile_url": "https://www.math.wisc.edu/staff/andrews-uri/",
+      "source_url": "https://www.math.wisc.edu/math-faculty/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "math-arinkin-dima",
+      "name": "Dima Arinkin",
+      "program": "mathematics",
+      "department": "Mathematics",
+      "direction": "Algebraic Geometry",
+      "tags": ["Algebraic Geometry"],
+      "profile_url": "https://www.math.wisc.edu/staff/arinkin-dima/",
+      "source_url": "https://www.math.wisc.edu/math-faculty/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "math-caldararu-andrei",
+      "name": "Andrei Caldararu",
+      "program": "mathematics",
+      "department": "Mathematics",
+      "direction": "Algebraic Geometry",
+      "tags": ["Algebraic Geometry"],
+      "profile_url": "https://www.math.wisc.edu/staff/caldararu-andrei/",
+      "source_url": "https://www.math.wisc.edu/math-faculty/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "math-cochran-amy",
+      "name": "Amy Cochran",
+      "program": "mathematics",
+      "department": "Mathematics",
+      "direction": "Applied Mathematics",
+      "tags": ["Applied Mathematics"],
+      "profile_url": "https://www.math.wisc.edu/staff/cochran-amy/",
+      "source_url": "https://www.math.wisc.edu/math-faculty/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "math-craciun-gheorghe",
+      "name": "Gheorghe Craciun",
+      "program": "mathematics",
+      "department": "Mathematics",
+      "direction": "Applied Mathematics",
+      "tags": ["Applied Mathematics"],
+      "profile_url": "https://www.math.wisc.edu/staff/craciun-gheorghe/",
+      "source_url": "https://www.math.wisc.edu/math-faculty/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "math-denisov-sergey",
+      "name": "Sergey Denisov",
+      "program": "mathematics",
+      "department": "Mathematics",
+      "direction": "Partial Differential Equations",
+      "tags": ["Partial Differential Equations"],
+      "profile_url": "https://www.math.wisc.edu/staff/denisov-sergey/",
+      "source_url": "https://www.math.wisc.edu/math-faculty/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "math-dymarz-tullia",
+      "name": "Tullia Dymarz",
+      "program": "mathematics",
+      "department": "Mathematics",
+      "direction": "Geometry",
+      "tags": ["Geometry"],
+      "profile_url": "https://www.math.wisc.edu/staff/dymarz-tullia/",
+      "source_url": "https://www.math.wisc.edu/math-faculty/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "math-ellenberg-jordan",
+      "name": "Jordan Ellenberg",
+      "program": "mathematics",
+      "department": "Mathematics",
+      "direction": "Number Theory",
+      "tags": ["Number Theory"],
+      "profile_url": "https://www.math.wisc.edu/staff/ellenberg-jordan/",
+      "source_url": "https://www.math.wisc.edu/math-faculty/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "math-feldman-mikhail",
+      "name": "Mikhail Feldman",
+      "program": "mathematics",
+      "department": "Mathematics",
+      "direction": "Partial Differential Equations",
+      "tags": ["Partial Differential Equations"],
+      "profile_url": "https://www.math.wisc.edu/staff/feldman-mikhail/",
+      "source_url": "https://www.math.wisc.edu/math-faculty/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "math-gong-xianghong",
+      "name": "Xianghong Gong",
+      "program": "mathematics",
+      "department": "Mathematics",
+      "direction": "Analysis",
+      "tags": ["Analysis"],
+      "profile_url": "https://www.math.wisc.edu/staff/gong-xianghong/",
+      "source_url": "https://www.math.wisc.edu/math-faculty/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "math-gurevich-shamgar",
+      "name": "Shamgar Gurevich",
+      "program": "mathematics",
+      "department": "Mathematics",
+      "direction": "Applied Mathematics",
+      "tags": ["Applied Mathematics"],
+      "profile_url": "https://www.math.wisc.edu/staff/gurevich-shamgar/",
+      "source_url": "https://www.math.wisc.edu/math-faculty/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "math-ifrim-mihaela",
+      "name": "Mihaela Ifrim",
+      "program": "mathematics",
+      "department": "Mathematics",
+      "direction": "Partial Differential Equations",
+      "tags": ["Partial Differential Equations"],
+      "profile_url": "https://www.math.wisc.edu/staff/ifrim-mihaela/",
+      "source_url": "https://www.math.wisc.edu/math-faculty/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "math-kemeny-michael",
+      "name": "Michael Kemeny",
+      "program": "mathematics",
+      "department": "Mathematics",
+      "direction": "Algebraic Geometry",
+      "tags": ["Algebraic Geometry"],
+      "profile_url": "https://www.math.wisc.edu/staff/kemeny-michael/",
+      "source_url": "https://www.math.wisc.edu/math-faculty/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "math-kent-autumn",
+      "name": "Autumn Kent",
+      "program": "mathematics",
+      "department": "Mathematics",
+      "direction": "Topology",
+      "tags": ["Topology"],
+      "profile_url": "https://www.math.wisc.edu/staff/kent-autumn/",
+      "source_url": "https://www.math.wisc.edu/math-faculty/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "math-kim-chanwoo",
+      "name": "Chanwoo Kim",
+      "program": "mathematics",
+      "department": "Mathematics",
+      "direction": "Partial Differential Equations",
+      "tags": ["Partial Differential Equations"],
+      "profile_url": "https://www.math.wisc.edu/staff/kim-chanwoo/",
+      "source_url": "https://www.math.wisc.edu/math-faculty/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "math-li-qin",
+      "name": "Qin Li",
+      "program": "mathematics",
+      "department": "Mathematics",
+      "direction": "Partial Differential Equations",
+      "tags": ["Partial Differential Equations"],
+      "profile_url": "https://www.math.wisc.edu/staff/li-qin/",
+      "source_url": "https://www.math.wisc.edu/math-faculty/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "math-loving-marissa",
+      "name": "Marissa Loving",
+      "program": "mathematics",
+      "department": "Mathematics",
+      "direction": "Topology",
+      "tags": ["Topology"],
+      "profile_url": "https://www.math.wisc.edu/staff/loving-marissa/",
+      "source_url": "https://www.math.wisc.edu/math-faculty/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "math-yu-hanbaek",
+      "name": "Hanbaek Lyu",
+      "program": "mathematics",
+      "department": "Mathematics",
+      "direction": "Probability",
+      "tags": ["Probability"],
+      "profile_url": "https://www.math.wisc.edu/staff/yu-hanbaek/",
+      "source_url": "https://www.math.wisc.edu/math-faculty/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "math-mari-beffa-gloria",
+      "name": "Gloria Mari-Beffa",
+      "program": "mathematics",
+      "department": "Mathematics",
+      "direction": "Geometry",
+      "tags": ["Geometry"],
+      "profile_url": "https://www.math.wisc.edu/staff/mari-beffa-gloria/",
+      "source_url": "https://www.math.wisc.edu/math-faculty/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "math-maxim-laurentiu",
+      "name": "Laurentiu Maxim",
+      "program": "mathematics",
+      "department": "Mathematics",
+      "direction": "Topology",
+      "tags": ["Topology"],
+      "profile_url": "https://www.math.wisc.edu/staff/maxim-laurentiu/",
+      "source_url": "https://www.math.wisc.edu/math-faculty/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "math-miller-joseph",
+      "name": "Joseph Miller",
+      "program": "mathematics",
+      "department": "Mathematics",
+      "direction": "Logic",
+      "tags": ["Logic"],
+      "profile_url": "https://www.math.wisc.edu/staff/miller-joseph/",
+      "source_url": "https://www.math.wisc.edu/math-faculty/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "math-paul-sean",
+      "name": "Sean Paul",
+      "program": "mathematics",
+      "department": "Mathematics",
+      "direction": "Geometry",
+      "tags": ["Geometry"],
+      "profile_url": "https://www.math.wisc.edu/staff/paul-sean/",
+      "source_url": "https://www.math.wisc.edu/math-faculty/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "math-poltoratski-alexei",
+      "name": "Alexei Poltoratski",
+      "program": "mathematics",
+      "department": "Mathematics",
+      "direction": "Analysis",
+      "tags": ["Analysis"],
+      "profile_url": "https://www.math.wisc.edu/staff/poltoratski-alexei/",
+      "source_url": "https://www.math.wisc.edu/math-faculty/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "math-roch-sebastien",
+      "name": "Sebastien Roch",
+      "program": "mathematics",
+      "department": "Mathematics",
+      "direction": "Probability",
+      "tags": ["Probability"],
+      "profile_url": "https://www.math.wisc.edu/staff/roch-sebastien/",
+      "source_url": "https://www.math.wisc.edu/math-faculty/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "math-rodriguez-jose",
+      "name": "Jose Rodriguez",
+      "program": "mathematics",
+      "department": "Mathematics",
+      "direction": "Algebra",
+      "tags": ["Algebra"],
+      "profile_url": "https://www.math.wisc.edu/staff/rodriguez-jose/",
+      "source_url": "https://www.math.wisc.edu/math-faculty/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "math-rycroft-christopher",
+      "name": "Christopher Rycroft",
+      "program": "mathematics",
+      "department": "Mathematics",
+      "direction": "Mathematical Biology",
+      "tags": ["Mathematical Biology"],
+      "profile_url": "https://www.math.wisc.edu/staff/rycroft-christopher/",
+      "source_url": "https://www.math.wisc.edu/math-faculty/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "math-seeger-andreas",
+      "name": "Andreas Seeger",
+      "program": "mathematics",
+      "department": "Mathematics",
+      "direction": "Analysis",
+      "tags": ["Analysis"],
+      "profile_url": "https://www.math.wisc.edu/staff/seeger-andreas/",
+      "source_url": "https://www.math.wisc.edu/math-faculty/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "math-seppalainen-timo",
+      "name": "Timo Seppalainen",
+      "program": "mathematics",
+      "department": "Mathematics",
+      "direction": "Probability",
+      "tags": ["Probability"],
+      "profile_url": "https://www.math.wisc.edu/staff/seppalainen-timo/",
+      "source_url": "https://www.math.wisc.edu/math-faculty/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "math-shcherbyna-tatiana",
+      "name": "Tatyana Shcherbina",
+      "program": "mathematics",
+      "department": "Mathematics",
+      "direction": "Probability",
+      "tags": ["Probability"],
+      "profile_url": "https://www.math.wisc.edu/staff/shcherbyna-tatiana/",
+      "source_url": "https://www.math.wisc.edu/math-faculty/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "math-smith-leslie",
+      "name": "Leslie Smith",
+      "program": "mathematics",
+      "department": "Mathematics",
+      "direction": "Applied Mathematics",
+      "tags": ["Applied Mathematics"],
+      "profile_url": "https://www.math.wisc.edu/staff/smith-leslie/",
+      "source_url": "https://www.math.wisc.edu/math-faculty/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "math-soskova-mariya",
+      "name": "Mariya Soskova",
+      "program": "mathematics",
+      "department": "Mathematics",
+      "direction": "Logic",
+      "tags": ["Logic"],
+      "profile_url": "https://www.math.wisc.edu/staff/soskova-mariya/",
+      "source_url": "https://www.math.wisc.edu/math-faculty/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "math-spagnolie-saverio",
+      "name": "Saverio Spagnolie",
+      "program": "mathematics",
+      "department": "Mathematics",
+      "direction": "Partial Differential Equations",
+      "tags": ["Partial Differential Equations"],
+      "profile_url": "https://www.math.wisc.edu/staff/spagnolie-saverio/",
+      "source_url": "https://www.math.wisc.edu/math-faculty/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "math-stechmann-samuel",
+      "name": "Samuel Stechmann",
+      "program": "mathematics",
+      "department": "Mathematics",
+      "direction": "Partial Differential Equations",
+      "tags": ["Partial Differential Equations"],
+      "profile_url": "https://www.math.wisc.edu/staff/stechmann-samuel/",
+      "source_url": "https://www.math.wisc.edu/math-faculty/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "math-stovall-betsy",
+      "name": "Betsy Stovall",
+      "program": "mathematics",
+      "department": "Mathematics",
+      "direction": "Analysis",
+      "tags": ["Analysis"],
+      "profile_url": "https://www.math.wisc.edu/staff/stovall-betsy/",
+      "source_url": "https://www.math.wisc.edu/math-faculty/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "math-street-brian",
+      "name": "Brian Street",
+      "program": "mathematics",
+      "department": "Mathematics",
+      "direction": "Analysis",
+      "tags": ["Analysis"],
+      "profile_url": "https://www.math.wisc.edu/staff/street-brian/",
+      "source_url": "https://www.math.wisc.edu/math-faculty/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "math-terwilliger-paul",
+      "name": "Paul Terwilliger",
+      "program": "mathematics",
+      "department": "Mathematics",
+      "direction": "Combinatorics",
+      "tags": ["Combinatorics"],
+      "profile_url": "https://www.math.wisc.edu/staff/terwilliger-paul/",
+      "source_url": "https://www.math.wisc.edu/math-faculty/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "math-thiffeault-jean-luc",
+      "name": "Jean-Luc Thiffeault",
+      "program": "mathematics",
+      "department": "Mathematics",
+      "direction": "Partial Differential Equations",
+      "tags": ["Partial Differential Equations"],
+      "profile_url": "https://www.math.wisc.edu/staff/thiffeault-jean-luc/",
+      "source_url": "https://www.math.wisc.edu/math-faculty/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "math-tran-hung",
+      "name": "Hung Tran",
+      "program": "mathematics",
+      "department": "Mathematics",
+      "direction": "Partial Differential Equations",
+      "tags": ["Partial Differential Equations"],
+      "profile_url": "https://www.math.wisc.edu/staff/tran-hung/",
+      "source_url": "https://www.math.wisc.edu/math-faculty/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "math-uyanik-caglar",
+      "name": "Caglar Uyanik",
+      "program": "mathematics",
+      "department": "Mathematics",
+      "direction": "Dynamics",
+      "tags": ["Dynamics"],
+      "profile_url": "https://www.math.wisc.edu/staff/uyanik-caglar/",
+      "source_url": "https://www.math.wisc.edu/math-faculty/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "math-valko-benedek",
+      "name": "Benedek Valko",
+      "program": "mathematics",
+      "department": "Mathematics",
+      "direction": "Probability",
+      "tags": ["Probability"],
+      "profile_url": "https://www.math.wisc.edu/staff/valko-benedek/",
+      "source_url": "https://www.math.wisc.edu/math-faculty/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "math-waldron-alex",
+      "name": "Alex Waldron",
+      "program": "mathematics",
+      "department": "Mathematics",
+      "direction": "Geometry",
+      "tags": ["Geometry"],
+      "profile_url": "https://www.math.wisc.edu/staff/waldron-alex/",
+      "source_url": "https://www.math.wisc.edu/math-faculty/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "math-waleffe-fabian",
+      "name": "Fabian Waleffe",
+      "program": "mathematics",
+      "department": "Mathematics",
+      "direction": "Applied Mathematics",
+      "tags": ["Applied Mathematics"],
+      "profile_url": "https://www.math.wisc.edu/staff/waleffe-fabian/",
+      "source_url": "https://www.math.wisc.edu/math-faculty/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "math-wang-botong",
+      "name": "Botong Wang",
+      "program": "mathematics",
+      "department": "Mathematics",
+      "direction": "Geometry",
+      "tags": ["Geometry"],
+      "profile_url": "https://www.math.wisc.edu/staff/wang-botong/",
+      "source_url": "https://www.math.wisc.edu/math-faculty/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "math-wu-chenxi",
+      "name": "Chenxi Wu",
+      "program": "mathematics",
+      "department": "Mathematics",
+      "direction": "Dynamics",
+      "tags": ["Dynamics"],
+      "profile_url": "https://www.math.wisc.edu/staff/wu-chenxi/",
+      "source_url": "https://www.math.wisc.edu/math-faculty/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "math-yang-tonghai",
+      "name": "Tonghai Yang",
+      "program": "mathematics",
+      "department": "Mathematics",
+      "direction": "Number Theory",
+      "tags": ["Number Theory"],
+      "profile_url": "https://www.math.wisc.edu/staff/yang-tonghai/",
+      "source_url": "https://www.math.wisc.edu/math-faculty/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "math-zimmer-andrew",
+      "name": "Andrew Zimmer",
+      "program": "mathematics",
+      "department": "Mathematics",
+      "direction": "Dynamics",
+      "tags": ["Dynamics"],
+      "profile_url": "https://www.math.wisc.edu/staff/zimmer-andrew/",
+      "source_url": "https://www.math.wisc.edu/math-faculty/",
       "last_verified_at": "2026-12-14"
     }
   ]

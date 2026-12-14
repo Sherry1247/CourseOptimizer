@@ -4,7 +4,7 @@
 // The reasons and steps are paraphrased from WISCIENCE's Guide to Undergraduate Research (CC BY-NC 4.0)
 // and from the "Find a research lab" guide already in this app. Nothing here states a deadline, pay or an opening.
 
-import { artSvg } from "./guides.js?v=20261213-guides";
+import { artSvg } from "./guides.js?v=20261214-fields";
 
 const esc = (v = "") => String(v ?? "").replace(/[&<>'"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[c]));
 
@@ -28,8 +28,52 @@ export const HOW = [
   { art: "badge", title: "Agree on expectations", text: "Once you join, talk with your mentor about goals and weekly time. Some groups write this down as a mentor-mentee agreement, and it can be revisited as things change." },
 ];
 
+const L = (label, url) => ({ label, url });
+
+// Where to meet people. Every card links to the page it was read from; none states a date, deadline or opening.
+export const NETWORK = [
+  { icon: "people", title: "Professors and their groups", text: "Write to a few people whose work you have read about. If one cannot take an undergraduate, ask whether they can recommend a colleague who might.",
+    links: [L("Faculty list on this site", "/discover/faculty"), L("WISCIENCE: finding a research mentor", "https://wiscience.wisc.edu/resources/undergrad-resources/finding-a-mentor/")], source: "WISCIENCE: Finding a research mentor" },
+  { icon: "alumni", title: "Friends and peers who do research", text: "Students already in labs know which groups take undergraduates. WISCIENCE Research Peer Leaders are undergraduates with a year or more of research experience who help others get started.",
+    links: [L("WISCIENCE research page", "https://wiscience.wisc.edu/research"), L("Finding a research mentor: video series", "https://wiscience.wisc.edu/resources/undergrad-resources/finding-a-research-mentor-video-series/")], source: "WISCIENCE" },
+  { icon: "link", title: "LinkedIn", text: "Search UW–Madison alumni by employer or field. Keep the note short (connection notes are limited to 300 characters): who you are, your major, and that you would like advice.",
+    links: [L("UW–Madison alumni on LinkedIn", "https://www.linkedin.com/school/university-of-wisconsin-madison/people/"), L("Networking tips from UW advisors", "https://oss.wisc.edu/networking/")], source: "UW Academic and Career Advising: networking" },
+  { icon: "badge", title: "Badger Bridge", text: "The Wisconsin Alumni Association's networking site for UW–Madison graduates. Current students can join, and use it to ask alumni about their work.",
+    links: [L("Join Badger Bridge", "https://www.badgerbridge.com"), L("About the alumni directory", "https://www.uwalumni.com/directory")], source: "Wisconsin Alumni Association" },
+  { icon: "mail", title: "Email", text: "Introduce yourself in a few lines: your major, one thing you noticed in their work, and what you are asking for. For a career conversation, ask for about 30 minutes of advice, not a job or a referral, and send a thank-you within 48 hours.",
+    links: [L("Sample message and questions", "https://oss.wisc.edu/networking/"), L("SuccessWorks: how to reach out", "https://successworks.wisc.edu/networking/#reach-out")], source: "UW Academic and Career Advising; SuccessWorks" },
+  { icon: "talk", title: "Talks, seminars and events", text: "Departments list their seminars and colloquia on the UW events calendar, for example Statistics Seminar or Genetics Colloquium. Go to one in your area, then write to the speaker or host with a specific question about what you heard.",
+    links: [L("UW events: lectures", "https://today.wisc.edu/events/tag/lectures"), L("All UW events", "https://today.wisc.edu/events"), L("Undergraduate Symposium", "https://ugradsymposium.wisc.edu/"), L("Career and networking events", "https://successworks.wisc.edu/events/?event_category=networking")], source: "UW Today events; Undergraduate Symposium; SuccessWorks" },
+  { icon: "compass", title: "An advisor", text: "An academic or career advisor can help you plan who to contact and what to say.",
+    links: [L("Book a SuccessWorks appointment", "https://successworks.wisc.edu/make-an-appointment/")], source: "SuccessWorks" },
+];
+
+// Programs that put undergraduates together with faculty. Eligibility and dates are on each page and change.
+export const WAYS_IN = [
+  { icon: "spark", title: "Undergraduate research programs", text: "The campus research office lists credit, fellowship and summer programs for undergraduates, including Undergraduate Research Scholars for first- and second-year students.", links: [L("Information for undergraduates", "https://research.wisc.edu/information-for-undergraduate-students")] },
+  { icon: "coin", title: "Hilldale Undergraduate/Faculty Research Fellowship", text: "Supports a research project you design with a UW faculty or academic staff mentor. Check eligibility and dates on the page.", links: [L("Fellowship page", "https://awards.advising.wisc.edu/all-scholarships/hilldale-undergraduatefaculty-research-fellowship")] },
+  { icon: "tools", title: "Holstrom Environmental Scholarship", text: "Financial support for undergraduate research with an environmental focus.", links: [L("Scholarship page", "https://awards.advising.wisc.edu/holstrom-environmental-scholarship/")] },
+  { icon: "target", title: "Undergraduate Symposium", text: "An annual event where undergraduates present research, creative and community work. Good to attend before you start.", links: [L("Symposium site", "https://ugradsymposium.wisc.edu/")] },
+];
+
+export const EMAIL_STARTER = `Subject: Undergraduate interested in your work on [topic]
+
+Dear Professor [Last name],
+
+I am [your name], a [year] studying [major] at UW–Madison. I read [a paper or page of theirs] and was interested in [one specific thing]. I have [one relevant course, project or skill].
+
+Could your group, or a colleague's, take an undergraduate? If so, I would be glad to learn how to get involved. My resume is attached.
+
+Thank you for your time,
+[Your name]`;
+
 // Small line icons, 48x48, drawn with currentColor.
 const I = {
+  link: '<path d="M20 28a8 8 0 0 0 11 0l6-6a8 8 0 0 0-11-11l-2 2M28 20a8 8 0 0 0-11 0l-6 6a8 8 0 0 0 11 11l2-2"/>',
+  mail: '<rect x="6" y="11" width="36" height="26" rx="4"/><path d="M8 14l16 12 16-12"/>',
+  talk: '<rect x="6" y="8" width="36" height="22" rx="4"/><path d="M16 30v8l8-8M14 16h20M14 22h12"/>',
+  alumni: '<path d="M24 8L4 18l20 10 20-10z"/><path d="M12 23v9c0 3 5 6 12 6s12-3 12-6v-9"/>',
+  coin: '<circle cx="24" cy="24" r="17"/><path d="M24 14v20M29 18c-1-2-3-3-5-3-3 0-5 2-5 4s2 3 5 4 5 2 5 4-2 4-5 4c-2 0-4-1-5-3"/>',
   target: '<circle cx="24" cy="24" r="16"/><circle cx="24" cy="24" r="8"/><circle cx="24" cy="24" r="1.5"/>',
   spark: '<path d="M24 6l4 12 12 4-12 4-4 12-4-12-12-4 12-4z"/><path d="M38 34l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z"/>',
   people: '<circle cx="18" cy="16" r="6"/><path d="M6 40c0-8 5-13 12-13s12 5 12 13"/><circle cx="35" cy="19" r="4.5"/><path d="M33 28c6 0 10 4 10 10"/>',
@@ -81,11 +125,20 @@ const howHtml = () => `<section class="r-section" aria-labelledby="rHow"><h2 id=
   `<article class="guide-step"><div class="guide-art">${artSvg(s.art)}</div><div class="guide-text"><h3><span class="step-no">${i + 1}</span> ${esc(s.title)}</h3><p>${esc(s.text)}</p></div></article>`).join("")}</div>`
   + `<p class="guide-official"><a class="btn-like" href="/opportunities/guides/find-a-lab" data-route>Read the full “Find a research lab” guide</a> <a class="btn-like" href="${esc(WISCIENCE_GUIDE.url)}" target="_blank" rel="noopener">${esc(WISCIENCE_GUIDE.name)} ↗</a></p></section>`;
 
+const linkHtml = l => /^https:\/\//.test(l.url) ? `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>` : /^\/[^/]/.test(l.url) ? `<a href="${esc(l.url)}" data-route>${esc(l.label)}</a>` : "";
+const cardHtml = c => `<article class="link-card">${iconSvg(c.icon)}<div><h3>${esc(c.title)}</h3><p>${esc(c.text)}</p><p class="link-list">${c.links.map(linkHtml).filter(Boolean).join("")}</p>${c.source ? `<p class="source-note">Read from: ${esc(c.source)}</p>` : ""}</div></article>`;
+
+export const networkHtml = () => `<section class="r-section" aria-labelledby="rNet"><h2 id="rNet">Meet people</h2><p class="subtle">Most research positions come through a conversation. These are the usual ways to start one, each with a link to the official page.</p><div class="link-grid">${NETWORK.map(cardHtml).join("")}</div>`
+  + `<details class="email-box"><summary>An email starter you can adapt</summary><pre>${esc(EMAIL_STARTER)}</pre><p class="source-note">A skeleton only. Write it in your own words and keep it to about a paragraph; a copied template is easy to spot.</p></details></section>`;
+
+export const waysInHtml = () => `<section class="r-section" aria-labelledby="rWays"><h2 id="rWays">Programs and funding</h2><p class="subtle">Ways to get credit, support or a first project. Eligibility and dates change, so read the linked page.</p><div class="link-grid">${WAYS_IN.map(cardHtml).join("")}</div></section>`;
+
 export function directionsHtml(programs = [], people = []) {
   const tiles = programs.map(pr => {
     const n = people.filter(p => p.program === pr.id).length;
     const areas = topAreas(people, pr.id);
-    return `<a class="dir-tile" href="/discover/faculty?program=${encodeURIComponent(pr.id)}" data-route>${iconSvg(pr.id)}<span class="dir-name">${esc(pr.name)}</span><span class="dir-count">${n} people</span>${areas.length ? `<span class="dir-areas">${esc(areas.join(" · "))}</span>` : ""}</a>`;
+    const src = /^https:\/\//.test(pr.source_url || "") ? `<a class="dir-src" href="${esc(pr.source_url)}" target="_blank" rel="noopener">Department page ↗</a>` : "";
+    return `<div class="dir-tile"><a class="dir-main" href="/discover/faculty?program=${encodeURIComponent(pr.id)}" data-route>${iconSvg(pr.id)}<span class="dir-name">${esc(pr.name)}</span><span class="dir-count">${n} people</span>${areas.length ? `<span class="dir-areas">${esc(areas.join(" · "))}</span>` : ""}</a>${src}</div>`;
   }).join("");
   return `<section class="r-section" aria-labelledby="rDir"><h2 id="rDir">Directions you can browse</h2><p class="subtle">${programs.length} departments and programs, ${people.length} people. Each department's own research areas are the filters. Not everyone at UW–Madison is listed.</p><div class="dir-grid">${tiles}</div></section>`;
 }
@@ -98,7 +151,7 @@ export function themesHtml(themes = []) {
 export function researchPageHtml({ programs = [], people = [], themes = [] } = {}) {
   return `<div class="research-page">`
     + `<header class="r-hero"><div class="r-hero-text"><h1>Start research at UW–Madison</h1><p class="lead">A short orientation for undergraduates: why research is worth your time, how students usually find a lab, and which directions this site covers.</p><p class="r-actions"><a class="btn-like primary" href="/discover/faculty" data-route>Browse faculty by direction</a> <a class="btn-like" href="/discover/labs" data-route>See research labs</a> <a class="btn-like" href="/opportunities/tracker" data-route>Application tracker</a></p></div><div class="r-hero-art">${heroArt()}</div></header>`
-    + whyHtml() + howHtml() + directionsHtml(programs, people) + themesHtml(themes)
+    + whyHtml() + howHtml() + networkHtml() + directionsHtml(programs, people) + themesHtml(themes) + waysInHtml()
     + `<p class="source-note">The reasons and steps are paraphrased from ${`<a href="${esc(WISCIENCE_GUIDE.url)}" target="_blank" rel="noopener">${esc(WISCIENCE_GUIDE.name)} ↗</a>`} (CC BY-NC 4.0) and the “Find a research lab” guide. BadgerPlan does not list open positions: confirm everything on the linked official pages.</p>`
     + `</div>`;
 }

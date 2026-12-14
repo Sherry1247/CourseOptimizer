@@ -216,6 +216,8 @@ python scripts/validate_discovery.py --strict --max-age-days 60   # 把过期条
 
 `/discover/research`（导航里的 Start research）是给第一次接触科研的本科生看的入门页：为什么做科研（6 点）、怎么开始（6 步，左图右文）、按系浏览的方向（每个系一个图标卡，显示人数和最常见的 3 个研究领域）、按主题浏览。为什么做科研和开始的步骤是用自己的话改写的 [WISCIENCE Guide to Undergraduate Research](https://wiscience.wisc.edu/resources/undergrad-resources/guide-to-undergraduate-research/)（CC BY-NC 4.0）和已有的 “Find a research lab” 指南，页面里没有任何截止日期、薪资或职位，也不放人物照片；图标和插图都是原创的线条图。
 
+页面后来加了两部分带直达链接的内容：**Meet people**（教授、做科研的同学、LinkedIn、Badger Bridge、邮件、讲座和活动、顾问，另附一份可改写的邮件骨架）和 **Programs and funding**（本科科研项目、Hilldale、Holstrom、本科生研讨会）。每张卡的链接都来自读过的学校官方页面（UW Academic and Career Advising、SuccessWorks、WISCIENCE、research.wisc.edu、Wisconsin Alumni Association、UW 活动日历）；每个系的方向卡还链到该系官网名单。页面只给链接，不写日期、金额或空缺，资格和时间以官方页面为准。
+
 ### 准备指南（学生岗位与研究机会）
 
 BadgerPlan 不收录实验室招聘或学生岗位。Opportunities 页顶部的“Get ready to apply”链到官方 UW Student Jobs 列表，并提供四篇指南（`/opportunities/guides/<slug>`：`find-a-lab`、`student-jobs`、`resume`、`interview`）。内容在 `web/static/guides.js`，是对 UW 官方页面的转述（不是引文），每一步都带来源链接，页面底部写明最后核对日期；改内容时要同步更新 `GUIDES_CHECKED`，`tests/js/guides.test.mjs` 会检查每步有 https 来源、插图存在、站内链接可达。数据来源的核查结论见 `docs/P1_SOURCE_AUDIT.md`。

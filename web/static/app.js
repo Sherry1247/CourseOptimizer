@@ -2,8 +2,8 @@
 import * as TX from "/static/transcript.js?v=20261206-p0-2";
 import * as SCH from "/static/schedule.js?v=20261213-saved";
 import * as LAB from "/static/labs.js?v=20261214-fields";
-import * as FAC from "/static/faculty.js?v=20261214-research";
-import * as RES from "/static/research.js?v=20261214-research";
+import * as FAC from "/static/faculty.js?v=20261214-links";
+import * as RES from "/static/research.js?v=20261214-links";
 import * as OPP from "/static/opportunities.js?v=20261214-sheet";
 import * as GUIDE from "/static/guides.js?v=20261213-guides";
 import * as SAVED from "/static/saved.js?v=20261214-sheet";

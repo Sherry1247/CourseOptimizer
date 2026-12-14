@@ -2873,24 +2873,45 @@ dialog { overflow-x: hidden; }
 .sheet select { font: inherit; color: var(--color-ink); }
 .sheet-add { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-md); }
 
-/* Faculty cards: initials avatar, direction, tags, links. No photos. */
-.faculty-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 12px; margin-top: 8px; }
-.faculty-card { display: flex; gap: 12px; padding: 12px; border: 1px solid var(--line, #d9d9d9); border-radius: 10px; background: var(--panel, #fff); }
-.faculty-card .avatar { flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: #c5050c; color: #fff; }
+/* Faculty page. Colors follow the UW–Madison brand palette (brand.wisc.edu/web/colors):
+   Badger Red #c5050c, Dark Red #9b0000, Light Gray #e1e5e7, Black #121212, white. Red marks only the chosen filter and links. */
+.faculty-page { --f-red: #c5050c; --f-red-dark: #9b0000; --f-gray: #e1e5e7; --f-gray-soft: #f1f3f4; --f-ink: #121212; --f-sub: #5b6166;
+  color: var(--f-ink); background: #f7f8f8; border: 1px solid var(--f-gray); border-radius: 12px; padding: clamp(14px, 3vw, 28px); }
+.faculty-page h1 { margin-top: 0; }
+.faculty-page .subtle, .faculty-page .source-note { color: var(--f-sub); }
+.faculty-page a { color: var(--f-red); }
+.faculty-page a:hover { color: var(--f-red-dark); }
+.faculty-page :focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.about-list summary { cursor: pointer; color: var(--f-sub); font-size: .9rem; }
+.faculty-search { margin: 14px 0 10px; }
+.faculty-search input { width: 100%; max-width: 480px; min-height: 44px; padding: 8px 12px; border: 1px solid #b9c0c4; border-radius: 8px; background: #fff; color: var(--f-ink); font: inherit; }
+.dept-row, .area-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.area-row { padding: 10px; background: #fff; border: 1px solid var(--f-gray); border-radius: 10px; }
+.dept-chip, .area-chip { min-height: 44px; padding: 6px 16px; border: 1px solid #b9c0c4; border-radius: 999px; background: #fff; color: var(--f-ink); font: inherit; cursor: pointer; }
+.area-chip { min-height: 38px; padding: 4px 12px; font-size: .92rem; }
+.dept-chip:hover, .area-chip:hover { border-color: var(--f-red); }
+.dept-chip.on, .area-chip.on { background: var(--f-red); border-color: var(--f-red); color: #fff; }
+.count { opacity: .65; font-size: .85em; margin-left: 2px; }
+.more-link { min-height: 38px; padding: 4px 10px; border: 0; background: transparent; color: var(--f-red); font: inherit; font-size: .92rem; text-decoration: underline; cursor: pointer; }
+.more-link:hover { color: var(--f-red-dark); }
+.faculty-status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 40px; margin: 4px 0 2px; color: var(--f-sub); font-size: .92rem; }
+.filter-chip { padding: 3px 10px; border: 1px solid #b9c0c4; border-radius: 999px; background: #fff; color: var(--f-ink); font: inherit; font-size: .88rem; cursor: pointer; }
+.filter-chip:hover { border-color: var(--f-red); }
+.faculty-page .d-section h2 { margin-bottom: 2px; }
+.faculty-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; margin-top: 10px; }
+.faculty-card { display: flex; gap: 12px; padding: 14px; border: 1px solid var(--f-gray); border-radius: 10px; background: #fff; }
+.faculty-card .avatar { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: .95rem; background: var(--f-gray); color: var(--f-ink); }
 .faculty-body { min-width: 0; }
-.faculty-body h3 { margin: 0; font-size: 1rem; }
-.faculty-body p { margin: 4px 0; overflow-wrap: anywhere; }
-.faculty-card .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
-.faculty-card .tag { border: 1px solid var(--line, #d9d9d9); border-radius: 999px; padding: 2px 10px; background: transparent; color: inherit; font: inherit; font-size: .8rem; cursor: pointer; }
-.faculty-card .tag:hover, .faculty-card .tag:focus-visible { border-color: #c5050c; }
-.faculty-links { display: flex; flex-wrap: wrap; gap: 12px; font-size: .9rem; }
-.dept-menu { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; align-items: flex-start; }
-.dept-item { position: relative; }
-.dept-chip { border: 1px solid var(--line, #d9d9d9); border-radius: 999px; padding: 6px 14px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
-.dept-chip.on { background: #c5050c; border-color: #c5050c; color: #fff; }
-.dept-chip.on .subtle { color: inherit; opacity: .85; }
-.sub-menu { display: none; position: absolute; z-index: 5; top: 100%; left: 0; min-width: 260px; max-height: 60vh; overflow: auto; padding: 6px; margin-top: 2px; border: 1px solid var(--line, #d9d9d9); border-radius: 10px; background: var(--panel, #fff); box-shadow: 0 6px 18px rgba(0,0,0,.15); }
-.dept-item:hover .sub-menu, .dept-item:focus-within .sub-menu { display: block; }
-.sub-item { display: flex; justify-content: space-between; gap: 12px; width: 100%; text-align: left; padding: 6px 8px; border: 0; border-radius: 6px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
-.sub-item:hover, .sub-item:focus-visible { background: rgba(197,5,12,.1); }
-.sub-item.on { font-weight: 700; }
+.faculty-body h3 { margin: 0; font-size: 1.02rem; line-height: 1.3; }
+.faculty-body h3 a { color: var(--f-ink); text-decoration: none; }
+.faculty-body h3 a:hover { color: var(--f-red); text-decoration: underline; }
+.faculty-body p { margin: 2px 0; overflow-wrap: anywhere; }
+.faculty-body .dept { color: var(--f-sub); font-size: .88rem; }
+.faculty-body .direction { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: .92rem; }
+.faculty-card .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 2px; }
+.faculty-card .tag { padding: 2px 10px; border: 0; border-radius: 999px; background: var(--f-gray-soft); color: #2c3236; font: inherit; font-size: .8rem; cursor: pointer; }
+.faculty-card .tag:hover { background: var(--f-gray); color: var(--f-ink); }
+.faculty-card .tag.more { cursor: default; color: var(--f-sub); }
+.faculty-links { margin-top: 6px; font-size: .9rem; }
+.show-all { margin-top: 10px; }
+@media (prefers-reduced-motion: reduce) { .faculty-page * { transition: none !important; } }

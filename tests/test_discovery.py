@@ -96,6 +96,19 @@ class DiscoveryDataQualityTests(unittest.TestCase):
         self.assertRejected(lambda d: d["labs"][0]["affiliations"][0].pop("source_url"), "needs an https source_url")
         self.assertRejected(lambda d: d["labs"][0]["courses"][0].update(rationale=" "), "lacks rationale")
 
+    def test_every_lab_belongs_to_a_known_field(self):
+        self.assertRejected(lambda d: d["labs"][0].pop("field"), "not in the fields list")
+        self.assertRejected(lambda d: d["labs"][0].update(field="made-up"), "not in the fields list")
+
+    def test_labs_can_be_filtered_by_field(self):
+        index = self.load()
+        physics = index.list_labs(field="physics-astronomy")
+        self.assertTrue(physics)
+        self.assertTrue(all(row["field"] == "physics-astronomy" and row["field_name"] == "Physics and astronomy" for row in physics))
+        self.assertFalse({"hci-group", "qiml"} & {row["id"] for row in physics})
+        self.assertEqual({row["field"] for row in index.list_labs()}, set(index.fields))
+        self.assertEqual(index.list_labs(field="nope"), [])
+
     def test_duplicate_ids_are_rejected_instead_of_overwritten(self):
         self.assertRejected(lambda d: d["labs"].append(copy.deepcopy(d["labs"][0])), "duplicate labs id")
 

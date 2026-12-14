@@ -77,6 +77,15 @@
       "source_url": "https://www.medphysics.wisc.edu/",
       "last_verified_at": "2026-12-08",
       "parent_id": "smph"
+    },
+    {
+      "id": "physics",
+      "type": "department",
+      "name": "Physics",
+      "aliases": ["PHYSICS"],
+      "url": "https://www.physics.wisc.edu/",
+      "source_url": "https://www.physics.wisc.edu/research/",
+      "last_verified_at": "2026-12-14"
     }
   ],
   "labs": [
@@ -114,7 +123,8 @@
           "rationale": "Building and evaluating user interfaces is part of the group's research area; it is not a lab prerequisite.",
           "confidence": "curated"
         }
-      ]
+      ],
+      "field": "computer-science"
     },
     {
       "id": "madability",
@@ -145,7 +155,8 @@
           "rationale": "The course covers human-computer interaction methods relevant to accessibility research; it is not a lab prerequisite.",
           "confidence": "curated"
         }
-      ]
+      ],
+      "field": "computer-science"
     },
     {
       "id": "people-and-robots",
@@ -178,7 +189,8 @@
         }
       ],
       "parent_lab_id": "hci-group",
-      "parent_lab_source_url": "https://hci.cs.wisc.edu/"
+      "parent_lab_source_url": "https://hci.cs.wisc.edu/",
+      "field": "computer-science"
     },
     {
       "id": "qiml",
@@ -207,7 +219,8 @@
       "source_name": "Quantitative Imaging Methods Lab",
       "last_verified_at": "2026-12-08",
       "recruiting_status": "unknown",
-      "courses": []
+      "courses": [],
+      "field": "health-medical"
     },
     {
       "id": "database-group",
@@ -243,7 +256,8 @@
           "rationale": "Advanced database topics align with the group's research; it is not a lab prerequisite.",
           "confidence": "curated"
         }
-      ]
+      ],
+      "field": "computer-science"
     },
     {
       "id": "madnets",
@@ -273,7 +287,8 @@
           "rationale": "The course introduces the networking concepts the group studies; it is not a lab prerequisite.",
           "confidence": "curated"
         }
-      ]
+      ],
+      "field": "computer-science"
     },
     {
       "id": "madsystems",
@@ -303,7 +318,8 @@
           "rationale": "The course introduces operating systems, a central subject of the group; it is not a lab prerequisite.",
           "confidence": "curated"
         }
-      ]
+      ],
+      "field": "computer-science"
     },
     {
       "id": "madpl",
@@ -339,7 +355,8 @@
           "rationale": "The course covers the theory and design of programming languages; it is not a lab prerequisite.",
           "confidence": "curated"
         }
-      ]
+      ],
+      "field": "computer-science"
     },
     {
       "id": "madsp",
@@ -369,7 +386,8 @@
           "rationale": "The course introduces information security, the group's subject; it is not a lab prerequisite.",
           "confidence": "curated"
         }
-      ]
+      ],
+      "field": "computer-science"
     },
     {
       "id": "wision",
@@ -399,7 +417,8 @@
           "rationale": "The course introduces computer vision, the lab's subject; it is not a lab prerequisite.",
           "confidence": "curated"
         }
-      ]
+      ],
+      "field": "computer-science"
     },
     {
       "id": "ml-uw",
@@ -429,7 +448,8 @@
           "rationale": "The course introduces artificial intelligence and basic machine learning; it is not a lab prerequisite.",
           "confidence": "curated"
         }
-      ]
+      ],
+      "field": "computer-science"
     },
     {
       "id": "wid-optimization",
@@ -465,7 +485,8 @@
           "rationale": "The course introduces optimization, the group's subject; it is not a lab prerequisite.",
           "confidence": "curated"
         }
-      ]
+      ],
+      "field": "computer-science"
     },
     {
       "id": "reach",
@@ -488,7 +509,334 @@
       "source_name": "REACH Lab",
       "last_verified_at": "2026-12-08",
       "recruiting_status": "unknown",
+      "courses": [],
+      "field": "computer-science"
+    },
+    {
+      "id": "wippl",
+      "name": "Wisconsin Plasma Physics Laboratory",
+      "summary": "Experimental and theoretical plasma physics, including toroidal magnetically confined plasmas and fusion-related plasma theory.",
+      "field": "physics-astronomy",
+      "affiliations": [
+        {
+          "org_id": "physics",
+          "relation": "home",
+          "source_url": "https://www.physics.wisc.edu/research/",
+          "last_verified_at": "2026-12-14"
+        }
+      ],
+      "areas": ["Plasma physics"],
+      "topics": ["plasma physics", "fusion"],
+      "skills": [],
+      "professors": [],
+      "website_url": "https://wippl.wisc.edu/",
+      "source_url": "https://www.physics.wisc.edu/research/",
+      "source_name": "UW–Madison Physics: research",
+      "last_verified_at": "2026-12-14",
+      "recruiting_status": "unknown",
       "courses": []
+    },
+    {
+      "id": "wipac",
+      "name": "WIPAC",
+      "summary": "Neutrino and astroparticle physics, including IceCube-related work, radio neutrino detection and cosmic-ray research.",
+      "field": "physics-astronomy",
+      "affiliations": [
+        {
+          "org_id": "physics",
+          "relation": "home",
+          "source_url": "https://www.physics.wisc.edu/research/",
+          "last_verified_at": "2026-12-14"
+        }
+      ],
+      "areas": ["Astroparticle physics"],
+      "topics": ["neutrino astronomy", "astroparticle physics", "cosmic rays"],
+      "skills": [],
+      "professors": [],
+      "website_url": "https://wipac.wisc.edu/",
+      "source_url": "https://www.physics.wisc.edu/research/",
+      "source_name": "UW–Madison Physics: research",
+      "last_verified_at": "2026-12-14",
+      "recruiting_status": "unknown",
+      "courses": []
+    },
+    {
+      "id": "wqi",
+      "name": "Wisconsin Quantum Institute",
+      "summary": "A hub linking quantum computing and condensed matter groups: semiconductor qubits, superconducting circuits and neutral-atom systems.",
+      "field": "physics-astronomy",
+      "affiliations": [
+        {
+          "org_id": "physics",
+          "relation": "home",
+          "source_url": "https://www.physics.wisc.edu/research/",
+          "last_verified_at": "2026-12-14"
+        }
+      ],
+      "areas": ["Quantum computing"],
+      "topics": ["quantum computing", "quantum materials"],
+      "skills": [],
+      "professors": [],
+      "website_url": "https://wqi.wisc.edu/",
+      "source_url": "https://www.physics.wisc.edu/research/",
+      "source_name": "UW–Madison Physics: research",
+      "last_verified_at": "2026-12-14",
+      "recruiting_status": "unknown",
+      "courses": []
+    },
+    {
+      "id": "physics-ml-ai",
+      "name": "Machine Learning and AI Group (Physics)",
+      "summary": "Applies machine learning to collider data, cosmology and quantum devices.",
+      "field": "physics-astronomy",
+      "affiliations": [
+        {
+          "org_id": "physics",
+          "relation": "home",
+          "source_url": "https://www.physics.wisc.edu/research/",
+          "last_verified_at": "2026-12-14"
+        }
+      ],
+      "areas": ["Machine learning"],
+      "topics": ["machine learning", "particle physics", "cosmology"],
+      "skills": [],
+      "professors": [],
+      "website_url": "https://ai.physics.wisc.edu/",
+      "source_url": "https://www.physics.wisc.edu/research/",
+      "source_name": "UW–Madison Physics: research",
+      "last_verified_at": "2026-12-14",
+      "recruiting_status": "unknown",
+      "courses": []
+    },
+    {
+      "id": "hep-group",
+      "name": "High Energy Physics Group",
+      "summary": "Experimental particle physics, including work on the CMS and ATLAS detectors and neutrino beams.",
+      "field": "physics-astronomy",
+      "affiliations": [
+        {
+          "org_id": "physics",
+          "relation": "home",
+          "source_url": "https://www.physics.wisc.edu/research/",
+          "last_verified_at": "2026-12-14"
+        }
+      ],
+      "areas": ["High energy physics"],
+      "topics": ["particle physics", "neutrinos"],
+      "skills": [],
+      "professors": [],
+      "website_url": "https://www.hep.wisc.edu/",
+      "source_url": "https://www.physics.wisc.edu/research/",
+      "source_name": "UW–Madison Physics: research",
+      "last_verified_at": "2026-12-14",
+      "recruiting_status": "unknown",
+      "courses": []
+    },
+    {
+      "id": "bergmann-xray",
+      "name": "Bergmann group (X-ray imaging and spectroscopy)",
+      "summary": "X-ray methods for chemical reactions and for imaging objects such as manuscripts and fossils.",
+      "field": "physics-astronomy",
+      "affiliations": [
+        {
+          "org_id": "physics",
+          "relation": "home",
+          "source_url": "https://www.physics.wisc.edu/research/",
+          "last_verified_at": "2026-12-14"
+        }
+      ],
+      "areas": ["X-ray science"],
+      "topics": ["x-ray spectroscopy", "imaging"],
+      "skills": [],
+      "professors": [],
+      "website_url": "https://bergmann.physics.wisc.edu/",
+      "source_url": "https://www.physics.wisc.edu/research/",
+      "source_name": "UW–Madison Physics: research",
+      "last_verified_at": "2026-12-14",
+      "recruiting_status": "unknown",
+      "courses": []
+    },
+    {
+      "id": "gilbert-group",
+      "name": "Gilbert group",
+      "summary": "Biomineralization studied with synchrotron spectromicroscopy.",
+      "field": "physics-astronomy",
+      "affiliations": [
+        {
+          "org_id": "physics",
+          "relation": "home",
+          "source_url": "https://www.physics.wisc.edu/research/",
+          "last_verified_at": "2026-12-14"
+        }
+      ],
+      "areas": ["Biophysics"],
+      "topics": ["biomineralization", "spectromicroscopy"],
+      "skills": [],
+      "professors": [],
+      "website_url": "https://home.physics.wisc.edu/gilbert/",
+      "source_url": "https://www.physics.wisc.edu/research/",
+      "source_name": "UW–Madison Physics: research",
+      "last_verified_at": "2026-12-14",
+      "recruiting_status": "unknown",
+      "courses": []
+    },
+    {
+      "id": "mcdermott-group",
+      "name": "McDermott group",
+      "summary": "Superconducting quantum circuits.",
+      "field": "physics-astronomy",
+      "affiliations": [
+        {
+          "org_id": "physics",
+          "relation": "home",
+          "source_url": "https://www.physics.wisc.edu/research/",
+          "last_verified_at": "2026-12-14"
+        }
+      ],
+      "areas": ["Quantum computing"],
+      "topics": ["superconducting qubits"],
+      "skills": [],
+      "professors": [],
+      "website_url": "https://mcdermottgroup.physics.wisc.edu/",
+      "source_url": "https://www.physics.wisc.edu/research/",
+      "source_name": "UW–Madison Physics: research",
+      "last_verified_at": "2026-12-14",
+      "recruiting_status": "unknown",
+      "courses": []
+    },
+    {
+      "id": "eriksson-group",
+      "name": "Eriksson group",
+      "summary": "Quantum dot qubits in semiconductors.",
+      "field": "physics-astronomy",
+      "affiliations": [
+        {
+          "org_id": "physics",
+          "relation": "home",
+          "source_url": "https://www.physics.wisc.edu/research/",
+          "last_verified_at": "2026-12-14"
+        }
+      ],
+      "areas": ["Quantum computing"],
+      "topics": ["semiconductor qubits"],
+      "skills": [],
+      "professors": [],
+      "website_url": "https://eriksson.physics.wisc.edu/",
+      "source_url": "https://www.physics.wisc.edu/research/",
+      "source_name": "UW–Madison Physics: research",
+      "last_verified_at": "2026-12-14",
+      "recruiting_status": "unknown",
+      "courses": []
+    },
+    {
+      "id": "saffman-qpal",
+      "name": "Saffman group (QPAL)",
+      "summary": "Neutral-atom quantum computing.",
+      "field": "physics-astronomy",
+      "affiliations": [
+        {
+          "org_id": "physics",
+          "relation": "home",
+          "source_url": "https://www.physics.wisc.edu/research/",
+          "last_verified_at": "2026-12-14"
+        }
+      ],
+      "areas": ["Quantum computing"],
+      "topics": ["neutral atoms", "quantum computing"],
+      "skills": [],
+      "professors": [],
+      "website_url": "https://qpal.physics.wisc.edu/",
+      "source_url": "https://www.physics.wisc.edu/research/",
+      "source_name": "UW–Madison Physics: research",
+      "last_verified_at": "2026-12-14",
+      "recruiting_status": "unknown",
+      "courses": []
+    },
+    {
+      "id": "brar-lab",
+      "name": "Brar lab",
+      "summary": "Experimental condensed matter physics on materials and devices.",
+      "field": "physics-astronomy",
+      "affiliations": [
+        {
+          "org_id": "physics",
+          "relation": "home",
+          "source_url": "https://www.physics.wisc.edu/research/",
+          "last_verified_at": "2026-12-14"
+        }
+      ],
+      "areas": ["Condensed matter"],
+      "topics": ["materials", "devices"],
+      "skills": [],
+      "professors": [],
+      "website_url": "https://brarlab.physics.wisc.edu/",
+      "source_url": "https://www.physics.wisc.edu/research/",
+      "source_name": "UW–Madison Physics: research",
+      "last_verified_at": "2026-12-14",
+      "recruiting_status": "unknown",
+      "courses": []
+    },
+    {
+      "id": "graphics-group",
+      "name": "Graphics and Visual Computing",
+      "summary": "Computer animation, visualization, AR/VR and human-robot interaction.",
+      "field": "computer-science",
+      "affiliations": [
+        {
+          "org_id": "cs",
+          "relation": "home",
+          "source_url": "https://www.cs.wisc.edu/research/research-groups/",
+          "last_verified_at": "2026-12-14"
+        }
+      ],
+      "areas": ["Graphics"],
+      "topics": ["computer graphics", "visualization", "AR/VR"],
+      "skills": [],
+      "professors": [],
+      "website_url": "https://graphics.cs.wisc.edu/",
+      "source_url": "https://www.cs.wisc.edu/research/research-groups/",
+      "source_name": "UW–Madison Computer Sciences: research groups",
+      "last_verified_at": "2026-12-14",
+      "recruiting_status": "unknown",
+      "courses": []
+    },
+    {
+      "id": "collaborative-robotics-lab",
+      "name": "Collaborative Robotics Laboratory",
+      "summary": "One of the three robotics labs in the department's campus-wide robotics group.",
+      "field": "computer-science",
+      "affiliations": [
+        {
+          "org_id": "cs",
+          "relation": "home",
+          "source_url": "https://www.cs.wisc.edu/research/research-groups/",
+          "last_verified_at": "2026-12-14"
+        }
+      ],
+      "areas": ["Robotics"],
+      "topics": ["robotics"],
+      "skills": [],
+      "professors": [],
+      "website_url": "https://robotics.wisc.edu/collaborative-robotics-laboratory/",
+      "source_url": "https://www.cs.wisc.edu/research/research-groups/",
+      "source_name": "UW–Madison Computer Sciences: research groups",
+      "last_verified_at": "2026-12-14",
+      "recruiting_status": "unknown",
+      "courses": []
+    }
+  ],
+  "fields": [
+    {
+      "id": "computer-science",
+      "name": "Computer science"
+    },
+    {
+      "id": "physics-astronomy",
+      "name": "Physics and astronomy"
+    },
+    {
+      "id": "health-medical",
+      "name": "Health and medical imaging"
     }
   ]
 }

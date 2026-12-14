@@ -45,6 +45,7 @@ class DiscoveryIndex:
         self.orgs = {row["id"]: row for row in data.get("orgs", [])}
         self.labs = {row["id"]: row for row in data.get("labs", [])}
         self.routes = data.get("routes", [])
+        self.fields = {row["id"]: row for row in data.get("fields", [])}
         self._validate()
 
     def _validate(self) -> None:
@@ -64,6 +65,8 @@ class DiscoveryIndex:
                     raise ValueError(f'{lab["id"]}: invalid affiliation {link}')
             if not lab.get("areas"):
                 raise ValueError(f'{lab["id"]}: no research area')
+            if lab.get("field") not in self.fields:
+                raise ValueError(f'{lab["id"]}: field {lab.get("field")!r} is not in the fields list')
             if lab.get("parent_lab_id") and lab["parent_lab_id"] not in self.labs:
                 raise ValueError(f'{lab["id"]}: unknown parent lab')
             self._validate_provenance(lab)
@@ -133,6 +136,7 @@ class DiscoveryIndex:
         row["affiliations"] = affiliations
         # Short label for result rows; the full structure stays in `affiliations`.
         row["department"] = " · ".join(a["name"] for a in affiliations) or "UW–Madison"
+        row["field_name"] = self.fields[lab["field"]]["name"]
         parent = self.labs.get(lab.get("parent_lab_id"))
         row["parent_lab"] = {"id": parent["id"], "name": parent["name"]} if parent else None
         row["member_labs"] = [{"id": x["id"], "name": x["name"]} for x in self.labs.values()
@@ -157,7 +161,7 @@ class DiscoveryIndex:
                    for term in query.casefold().split())
 
     def list_labs(self, query: str = "", topic: str = "", professor: str = "",
-                  org: str = "", area: str = "") -> list[dict]:
+                  org: str = "", area: str = "", field: str = "") -> list[dict]:
         rows = list(self.labs.values())
         if query:
             rows = [row for row in rows if self._contains(self._search_row(row), query)]
@@ -171,6 +175,8 @@ class DiscoveryIndex:
                 o["id"] == org for link in row.get("affiliations", []) for o in self._org_chain(link["org_id"]))]
         if area:
             rows = [row for row in rows if area in row["areas"]]
+        if field:
+            rows = [row for row in rows if row["field"] == field]
         return [self._resolve_lab(row) for row in sorted(rows, key=lambda row: row["name"])]
 
     def lab(self, lab_id: str) -> dict | None:

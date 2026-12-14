@@ -180,6 +180,7 @@ async def labs(request: Request) -> JSONResponse:
         professor=request.query_params.get("professor", ""),
         org=request.query_params.get("org", ""),
         area=request.query_params.get("area", ""),
+        field=request.query_params.get("field", ""),
     ))
 
 

@@ -1,0 +1,58 @@
+# P1 数据来源审计（Student Jobs 与研究机会）
+
+日期：2026-12-13  
+对应计划：[UNIVERSAL_DISCOVERY_PLAN.md](UNIVERSAL_DISCOVERY_PLAN.md) 第 9 节“实施前应完成 source audit”
+
+## 方法与局限
+
+- 通过网页搜索和网页摘要读取各站点，**不是原始 HTML**。开发环境的网络白名单访问不到这些站点，所以没有写任何解析器，也没有验证过选择器。
+- 没有打开具体岗位的详情页：一次尝试打开岗位详情链接时，返回的仍是列表页，所以**详情页有哪些字段尚未验证**。
+- 下面“未发现”的意思是“在读到的页面里没有看到”，不是“站点一定没有”。
+
+## 1. Student Jobs（studentjobs.hr.wisc.edu，入口 studentjobs.wisc.edu）
+
+| 项目 | 结果 |
+|---|---|
+| robots.txt | 只有一个 `User-agent: *` 块，32 条 `Disallow`，全部是 admin、uat、staging、ci 等内部目录；没有 `Allow`、`Crawl-delay`、`Sitemap`。列表页本身没有被禁止 |
+| 列表页结构 | 两个表（Search results / Current opportunities），每行 6 个字段：Position（链到岗位页）、Division/Organization、Department、Salary/Wage Range、Job Type、Closes。第二个表多一行 summary |
+| 规模与分页 | 每页 20 条，“More Jobs 194”链到 `?page=2&page-items=20`；194 可能是总数，页面没有明说 |
+| 过滤器 | 远程性（All Remote / Not Remote / Partially Remote）、Job Type（5 种）、约 27 个类别、8 个 outcomes |
+| 数据接口 | 没有 RSS、JSON 或 API。只有邮件 Job Alerts（带 reCAPTCHA） |
+| 使用条款 | 页面没有针对列表数据的 terms-of-use；页脚只链接 UW 隐私声明 |
+
+字段可用性（按计划“缺失值不能推断”的规则）：
+
+| 字段 | 状态 |
+|---|---|
+| 标题、雇主、部门、薪资、岗位类型、截止日期 | 列表里有明确标签 |
+| 每周工时 | 只在部分岗位的自由文本里（如“10-20 hours”）。**多数岗位没有** → 显示 unknown |
+| Work-study | 岗位类型能区分（Local Work Study 等）；UW 官方 FAQ 另说明校内按小时计酬的 student help 岗位都符合 work-study。不要把别的类型推断成 work-study |
+| 地点 | 只在部分自由文本里 → unknown |
+| 资格 / 技能要求 | 列表页没有 → unknown，不能根据标题推断 |
+
+岗位类型含义（来自 UW 官方导航指南）：UW Student Jobs（校内学生小时工）、Local Student Jobs（校外）、UW Student Assistant（研究生岗位，如 TA/RA）、Local Work Study。**UW Student Assistant 是研究生岗位，不应出现在本科生的 Student Jobs 结果里，或至少要默认过滤**。
+
+未决问题：
+
+1. **授权**：站点没有声明数据可否被第三方抓取和再展示。计划要求“官方或获得授权的数据源”，官方来源是满足的，“获得授权”目前没有。
+2. **稳定性**：没有 API，页面结构变化会让解析器失效。
+3. 解析器必须用真实 HTML 开发和测试，目前做不到。
+
+## 2. 研究机会
+
+| 项目 | 官方页面读到的内容 | 当前周期截止日期 |
+|---|---|---|
+| Undergraduate Research Scholars（URS） | 2026–27 申请 2026-05-01 开放，优先截止 07-19，最终截止 08-21；面向一二年级；需要每周三 5:30–6:30pm 研讨课，每学期约 4–6 小时/周。报酬或学分页面未说明，页面也没有直接的申请链接 | 已过期；下一轮日期未公布 |
+| Hilldale / Holstrom / Sophomore Research Fellowships | 在 awards.advising.wisc.edu 和 research.wisc.edu 有项目页。研究总览页没有写截止日期和金额。搜到的日期都是往年的（如 2018、2020、2024、2025） | **未公布**（只有往年日期） |
+| Wisconsin Idea Fellowships | 年度奖项；总览页没有金额和截止日期 | 未公布 |
+| Summer Research Opportunity Program（SROP） | 研究生院页面写明 2026 年申请已关闭 | 已关闭 |
+| Undergraduate Research Opportunities in Science | WISCIENCE 的资源汇编，不是项目 | 不适用 |
+
+要点：这些项目按学年循环，**官方页面通常不给当前周期的机器可读截止日期**，常见的是往年日期或没有日期。
+
+## 3. 对 P1 的影响
+
+1. **截止日期筛选和 `.ics` 导出对研究机会几乎没有数据可用**。按计划规则，deadline 必须允许 `unknown`，不能猜；往年日期不能当作当前日期。
+2. 研究机会适合做成**少量人工维护的“项目”条目**：名称、资格、报酬（有就写）、申请入口、来源、核验日期、周期年份；deadline 默认 unknown，并写明“上一轮日期”。
+3. Student Jobs 才有真正的截止日期、薪资和类型，但前提是解决上面的授权和解析问题。
+4. 与数据无关、可先做的部分：Opportunity 的状态（Saved / Planning to apply / Applied）及其随计划 JSON 导出导入、带稳定 UID 和来源链接的截止日期 `.ics`、deadline 为 unknown 或已过期的显示规则。

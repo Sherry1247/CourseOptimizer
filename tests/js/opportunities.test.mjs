@@ -72,3 +72,33 @@ test("an old join-page check is flagged, and events carry a cancellation warning
   assert.match(joinListHtml([{ id: "a", name: "A", join: join("2026-06-01") }], now), /Not recently verified/);
   assert.match(eventsHtml({ status: "live", results: [] }, "ai"), /does not flag cancelled or moved events/);
 });
+
+test("saved labs show a status picker and note, and an email waiting a week is flagged first", () => {
+  const now = new Date("2026-12-10T18:00:00Z");
+  const base = { type: "lab", savedAt: "2026-12-01T00:00:00.000Z" };
+  const html = savedHtml([
+    { ...base, id: "joined-lab", title: "Joined Lab", track: { status: "joined", updated: "2026-12-02", note: "" } },
+    { ...base, id: "plain", title: "Plain Lab" },
+    { ...base, id: "waiting", title: "Waiting <Lab>", track: { status: "emailed", updated: "2026-12-01", note: 'Wrote to "Prof. X"' } },
+  ], now);
+  assert.ok(html.indexOf("Waiting") < html.indexOf("Joined Lab") && html.indexOf("Joined Lab") < html.indexOf("Plain Lab"), "due first, then furthest along");
+  assert.match(html, /<option value="emailed" selected>Emailed<\/option>/);
+  assert.match(html, /<option value="interested" selected>Interested<\/option>/, "no status counts as interested");
+  assert.match(html, /role="status">Follow up: emailed 9 days ago</);
+  assert.match(html, /data-saved-act="track-note" data-id="waiting" maxlength="300" value="Wrote to &quot;Prof\. X&quot;"/);
+  assert.match(html, /aria-label="Status of Waiting &lt;Lab&gt;"/);
+  assert.doesNotMatch(html, /<script|onerror/);
+  assert.equal((html.match(/Follow up:/g) || []).length, 1);
+  assert.match(html, /Emailed since|Joined since/);
+});
+
+test("an email under a week old is not flagged, and events get no status controls", () => {
+  const now = new Date("2026-12-04T18:00:00Z");
+  const html = savedHtml([
+    { type: "lab", id: "l", title: "L", track: { status: "emailed", updated: "2026-12-01", note: "" } },
+    { type: "event", id: "9", title: "Talk", starts_at: "2026-12-20T14:00:00-06:00", ends_at: null, all_day: false, location: "", url: "" },
+  ], now);
+  assert.doesNotMatch(html, /Follow up:/);
+  assert.equal((html.match(/data-saved-act="track-status"/g) || []).length, 1);
+  assert.match(html, /Emailed since 2026-12-01/);
+});

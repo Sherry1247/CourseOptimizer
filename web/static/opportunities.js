@@ -1,5 +1,7 @@
 // Opportunities page markup. Plain functions with no DOM access, so they can be tested in Node.
 
+import { TRACK_STATUSES, NOTE_MAX, trackStatus, trackLabel, daysSinceUpdate, followUpDue } from "./saved.js?v=20261214-track";
+
 const esc = (v = "") => String(v ?? "").replace(/[&<>'"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[c]));
 const external = (url, label) => /^https?:\/\//.test(url || "") ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(label)}</a>` : "";
 
@@ -42,16 +44,29 @@ export function eventsHtml(data, term, savedIds = new Set()) {
   return `<section class="d-section"><h2>Events matching “${esc(term)}”</h2>${rows}${note ? `<p class="source-note">${note}</p>` : ""}<p class="source-note">From ${external("https://today.wisc.edu/", "today.wisc.edu ↗")}. The calendar does not flag cancelled or moved events, so check the event page before you go.</p></section>`;
 }
 
+// Status picker and note for one saved lab, plus a nudge when an email has waited a week.
+function trackHtml(item, now) {
+  const status = trackStatus(item);
+  const options = TRACK_STATUSES.map(s => `<option value="${s.id}"${s.id === status ? " selected" : ""}>${esc(s.label)}</option>`).join("");
+  const days = daysSinceUpdate(item, now);
+  const due = followUpDue(item, now) ? `<span class="badge" role="status">Follow up: emailed ${days} days ago</span>` : "";
+  const since = item.track && !due ? `<small>${esc(trackLabel(item))} since ${esc(item.track.updated)}</small>` : "";
+  return `<span class="track-row"><label>Status<select data-saved-act="track-status" data-id="${esc(item.id)}" aria-label="Status of ${esc(item.title)}">${options}</select></label><label>Note<input type="text" data-saved-act="track-note" data-id="${esc(item.id)}" maxlength="${NOTE_MAX}" value="${esc(item.track?.note || "")}" placeholder="Who you wrote to, what they said"></label>${due}${since}</span>`;
+}
+
 // What the student saved. Events are snapshots and drop out the day after they end.
-export function savedHtml(list = []) {
-  const labs = list.filter(item => item.type === "lab");
+// Labs are listed by how far along the student is, so the ones needing action come first.
+export function savedHtml(list = [], now = new Date()) {
+  const order = id => TRACK_STATUSES.findIndex(s => s.id === id);
+  const labs = list.filter(item => item.type === "lab")
+    .sort((a, b) => (followUpDue(b, now) - followUpDue(a, now)) || (order(trackStatus(b)) - order(trackStatus(a))) || a.title.localeCompare(b.title));
   const events = list.filter(item => item.type === "event").sort((a, b) => a.starts_at.localeCompare(b.starts_at));
   const remove = item => `<button class="btn small" type="button" data-saved-act="unsave" data-type="${esc(item.type)}" data-id="${esc(item.id)}" aria-label="Remove ${esc(item.title)} from saved">Remove</button>`;
-  const labRows = labs.map(item => `<div class="data-row lab-row"><span><strong><a href="/labs/${encodeURIComponent(item.id)}" data-route>${esc(item.title)}</a></strong><small>Lab</small></span><span class="row-actions">${remove(item)}</span></div>`).join("");
+  const labRows = labs.map(item => `<div class="data-row lab-row"><span><strong><a href="/labs/${encodeURIComponent(item.id)}" data-route>${esc(item.title)}</a></strong><small>Lab</small>${trackHtml(item, now)}</span><span class="row-actions">${remove(item)}</span></div>`).join("");
   const eventRows = events.map(item => `<div class="data-row lab-row" data-event="${esc(eventData(item))}"><span><strong>${external(item.url, item.title) || esc(item.title)}</strong><small>${esc(eventTime(item))}${item.location ? ` · ${esc(item.location)}` : ""}</small></span><span class="row-actions">${calendarButton}${remove(item)}</span></div>`).join("");
   const body = labRows || eventRows ? labRows + eventRows
     : `<p class="subtle">Nothing saved yet. Use Save on a lab page or an event below.</p>`;
-  return `<section class="d-section" aria-labelledby="savedTitle"><h2 id="savedTitle">Saved</h2>${body}<p class="source-note">Saved items stay in this browser. Past events are removed the day after they end. Confirm event details on the linked page.</p></section>`;
+  return `<section class="d-section" aria-labelledby="savedTitle"><h2 id="savedTitle">Saved</h2>${body}<p class="source-note">Saved items and lab notes stay in this browser. Past events are removed the day after they end. Confirm event details on the linked page.</p></section>`;
 }
 
 const STATUS = { "Completed or credited": "you have credit for", "In progress": "you are taking", "In your plan": "your plan includes" };

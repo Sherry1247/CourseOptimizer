@@ -2,9 +2,9 @@
 import * as TX from "/static/transcript.js?v=20261206-p0-2";
 import * as SCH from "/static/schedule.js?v=20261213-saved";
 import * as LAB from "/static/labs.js?v=20261214-fields";
-import * as OPP from "/static/opportunities.js?v=20261213-guides";
+import * as OPP from "/static/opportunities.js?v=20261214-track";
 import * as GUIDE from "/static/guides.js?v=20261213-guides";
-import * as SAVED from "/static/saved.js?v=20261213-saved";
+import * as SAVED from "/static/saved.js?v=20261214-track";
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const esc = (v = "") => String(v).replace(/[&<>'"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[c]));
@@ -2027,6 +2027,23 @@ document.addEventListener("click", e => {
   else if (act === "unsave") {
     const item = savedItems.find(x => x.type === button.dataset.type && x.id === button.dataset.id);
     if (item) toggleSavedItem(item);
+  }
+});
+
+// Lab status and notes. A status change redraws the Saved list (it re-sorts) and keeps focus on the same control;
+// a note is written quietly, so typing is never interrupted.
+document.addEventListener("change", e => {
+  const control = e.target.closest?.("[data-saved-act^='track-']");
+  if (!control) return;
+  const id = control.dataset.id, act = control.dataset.savedAct;
+  if (act === "track-status") {
+    commitSaved(SAVED.setTrack(savedItems, id, { status: control.value }));
+    $(`[data-saved-act="track-status"][data-id="${CSS.escape(id)}"]`)?.focus();
+    const item = savedItems.find(x => x.type === "lab" && x.id === id);
+    if (item) toast(`${item.title}: ${SAVED.trackLabel(item)}.`);
+  } else {
+    savedItems = SAVED.setTrack(savedItems, id, { note: control.value });
+    if (!SAVED.writeSaved(browserStorage, savedItems)) toast("This browser would not keep your note.");
   }
 });
 

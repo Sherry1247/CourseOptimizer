@@ -60,3 +60,66 @@ test("past events drop out the day after they end; labs never do", () => {
   assert.deepEqual(dropPastEvents(list, NOW).map(i => i.id), ["qiml", "9", "11"]);
   assert.deepEqual(dropPastEvents(list, new Date("2026-12-30T18:00:00Z")).map(i => i.id), ["qiml"]);
 });
+
+// ---- lab outreach tracking
+import { TRACK_STATUSES, followUpDue, daysSinceUpdate, setTrack, trackLabel, trackStatus } from "../../web/static/saved.js";
+
+const day = (iso) => new Date(`${iso}T18:00:00Z`);
+const row = (id = "madpl") => ({ type: "lab", id, title: id, savedAt: "2026-12-01T00:00:00.000Z" });
+
+test("a saved lab with no status counts as interested", () => {
+  assert.equal(trackStatus(row()), "interested");
+  assert.equal(trackLabel(row()), "Interested");
+  assert.equal(followUpDue(row(), day("2026-12-30")), false);
+  assert.equal(daysSinceUpdate(row(), day("2026-12-30")), null);
+  assert.deepEqual(TRACK_STATUSES.map(s => s.id), ["interested", "emailed", "followed-up", "meeting", "joined", "declined"]);
+});
+
+test("setting a status stamps today's Madison day; a note alone keeps the date", () => {
+  let list = setTrack([row(), row("other")], "madpl", { status: "emailed" }, day("2026-12-01"));
+  assert.deepEqual(list[0].track, { status: "emailed", updated: "2026-12-01", note: "" });
+  assert.equal(list[1].track, undefined);
+  list = setTrack(list, "madpl", { note: "Wrote to Prof. Smith" }, day("2026-12-05"));
+  assert.deepEqual(list[0].track, { status: "emailed", updated: "2026-12-01", note: "Wrote to Prof. Smith" });
+  list = setTrack(list, "madpl", { status: "emailed" }, day("2026-12-06"));
+  assert.equal(list[0].track.updated, "2026-12-01", "choosing the same status again changes nothing");
+  list = setTrack(list, "madpl", { status: "followed-up" }, day("2026-12-08"));
+  assert.deepEqual(list[0].track, { status: "followed-up", updated: "2026-12-08", note: "Wrote to Prof. Smith" });
+});
+
+test("a late-evening change counts as that Madison day, not the UTC day", () => {
+  const lateTuesday = new Date("2026-12-09T05:30:00Z"); // 11:30pm Tuesday 8 December in Madison
+  assert.equal(setTrack([row()], "madpl", { status: "emailed" }, lateTuesday)[0].track.updated, "2026-12-08");
+});
+
+test("an unknown status or a missing lab changes nothing, and notes are capped", () => {
+  const list = [row()];
+  assert.deepEqual(setTrack(list, "madpl", { status: "ghosted" }, day("2026-12-01")), list);
+  assert.deepEqual(setTrack(list, "nope", { status: "emailed" }, day("2026-12-01")), list);
+  assert.equal(setTrack(list, "madpl", { note: "x".repeat(900) }, day("2026-12-01"))[0].track.note.length, 300);
+});
+
+test("only an email that has waited a week is due for a follow-up", () => {
+  const emailed = setTrack([row()], "madpl", { status: "emailed" }, day("2026-12-01"))[0];
+  assert.equal(followUpDue(emailed, day("2026-12-07")), false);
+  assert.equal(followUpDue(emailed, day("2026-12-08")), true);
+  assert.equal(daysSinceUpdate(emailed, day("2026-12-10")), 9);
+  const followed = setTrack([emailed], "madpl", { status: "followed-up" }, day("2026-12-09"))[0];
+  assert.equal(followUpDue(followed, day("2026-12-30")), false);
+  assert.equal(followUpDue({ type: "event", id: "1", title: "t", track: { status: "emailed", updated: "2026-01-01", note: "" } }, day("2026-12-30")), false);
+});
+
+test("stored statuses are checked and bad ones drop the entry", () => {
+  const ok = { ...row(), track: { status: "meeting", updated: "2026-12-02", note: "Friday 2pm" } };
+  const storage = { getItem: () => JSON.stringify([ok, { ...row("b"), track: { status: "nope", updated: "2026-12-02", note: "" } }, { ...row("c"), track: { status: "emailed", updated: "yesterday", note: "" } }, { ...row("d"), track: { status: "emailed", updated: "2026-12-02", note: "x".repeat(301) } }]) };
+  assert.deepEqual(readSaved(storage).map(i => i.id), ["madpl"]);
+});
+
+test("importing a plan keeps what is here, but gives a status to a lab that has none", () => {
+  const mine = [row("a"), { ...row("b"), track: { status: "joined", updated: "2026-12-03", note: "mine" } }];
+  const theirs = [{ ...row("a"), track: { status: "emailed", updated: "2026-12-01", note: "from file" } }, { ...row("b"), track: { status: "declined", updated: "2026-12-09", note: "file" } }, row("c")];
+  const merged = mergeSaved(mine, theirs);
+  assert.deepEqual(merged.map(i => i.id), ["a", "b", "c"]);
+  assert.equal(merged[0].track.note, "from file");
+  assert.equal(merged[1].track.status, "joined");
+});

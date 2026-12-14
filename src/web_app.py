@@ -184,6 +184,17 @@ async def labs(request: Request) -> JSONResponse:
     ))
 
 
+async def faculty(request: Request) -> JSONResponse:
+    s = state()
+    return JSONResponse({
+        "programs": list(s.discovery.faculty_programs.values()),
+        "people": s.discovery.list_faculty(
+            query=request.query_params.get("q", ""),
+            program=request.query_params.get("program", ""),
+            tag=request.query_params.get("tag", "")),
+    })
+
+
 async def opportunities(request: Request) -> JSONResponse:
     # Lab join links travel with /api/labs; these are the campus-wide routes.
     return JSONResponse({"routes": state().discovery.routes})
@@ -504,6 +515,7 @@ routes = [
     Route("/api/meta", meta),
     Route("/api/search", universal_search),
     Route("/api/labs", labs),
+    Route("/api/faculty", faculty),
     Route("/api/opportunities", opportunities),
     Route("/api/labs/{lab_id}", lab_detail),
     Route("/api/events", events),

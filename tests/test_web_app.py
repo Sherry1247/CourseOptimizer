@@ -66,10 +66,18 @@ class WebAppTests(unittest.TestCase):
         self.assertIn("unique_requirements", comparison)
 
     def test_spa_deep_links(self):
-        for path in ("/plan", "/discover/courses", "/discover/labs", "/opportunities", "/opportunities/guides/resume", "/opportunities/tracker", "/explore/courses", "/courses/COMP%20SCI%20400"):
+        for path in ("/plan", "/discover/courses", "/discover/labs", "/discover/faculty", "/opportunities", "/opportunities/guides/resume", "/opportunities/tracker", "/explore/courses", "/courses/COMP%20SCI%20400"):
             response = self.client.get(path)
             self.assertEqual(response.status_code, 200)
             self.assertIn("BadgerPlan", response.text)
+
+    def test_faculty_api(self):
+        body = self.client.get("/api/faculty").json()
+        self.assertEqual({p["id"] for p in body["programs"]}, {"computer-sciences", "ece", "genetics"})
+        self.assertGreater(len(body["people"]), 150)
+        filtered = self.client.get("/api/faculty?program=genetics&q=zebrafish").json()["people"]
+        self.assertTrue(filtered and all(p["program"] == "genetics" for p in filtered))
+        self.assertEqual(self.client.get("/api/faculty?tag=no-such-tag").json()["people"], [])
 
     def test_transcript_review_is_conservative(self):
         response = self.client.post("/api/transcript/parse", json={

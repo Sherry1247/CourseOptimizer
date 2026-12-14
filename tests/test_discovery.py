@@ -119,6 +119,36 @@ class DiscoveryDataQualityTests(unittest.TestCase):
         self.assertRejected(lambda d: d["labs"][0].update(also_fields=["made-up"]), "also_fields")
         self.assertRejected(lambda d: d["labs"][0].update(also_fields=[d["labs"][0]["field"]]), "also_fields")
 
+    def test_faculty_cards_need_a_program_tags_an_https_profile_and_a_date(self):
+        self.assertRejected(lambda d: d["faculty"][0].update(program="made-up"), "faculty_programs")
+        self.assertRejected(lambda d: d["faculty"][0].update(tags=[]), "1 to 6 tags")
+        self.assertRejected(lambda d: d["faculty"][0].update(profile_url="http://example.edu/x"), "profile_url")
+        self.assertRejected(lambda d: d["faculty"][0].update(website_url="http://example.edu/x"), "website_url")
+        self.assertRejected(lambda d: d["faculty"][0].update(direction=" "), "missing direction")
+        self.assertRejected(lambda d: d["faculty"][0].update(last_verified_at="2999-01-01"), "future")
+        self.assertRejected(lambda d: d["faculty"].append(copy.deepcopy(d["faculty"][0])), "duplicate faculty id")
+
+    def test_faculty_cards_never_store_photos(self):
+        for key in ("photo", "photo_url", "image", "image_url"):
+            self.assertRejected(lambda d, key=key: d["faculty"][0].update({key: "https://example.edu/a.jpg"}), "photos are not stored")
+
+    def test_faculty_list_and_filters(self):
+        index = self.load()
+        everyone = index.list_faculty()
+        self.assertEqual({p["program"] for p in everyone}, set(index.faculty_programs))
+        for person in everyone:
+            host = person["profile_url"].split("/")[2]
+            self.assertIn(host, {"www.cs.wisc.edu", "engineering.wisc.edu", "genetics.wisc.edu"}, person["id"])
+            self.assertEqual(person["program_name"], index.faculty_programs[person["program"]]["name"])
+        ece = index.list_faculty(program="ece")
+        self.assertTrue(ece and all(p["program"] == "ece" for p in ece))
+        tagged = index.list_faculty(tag="machine learning")
+        self.assertTrue(tagged and all("Machine Learning" in p["tags"] for p in tagged))
+        self.assertTrue(any(p["name"] == "Sharon Li" for p in tagged))
+        self.assertEqual([p["name"] for p in index.list_faculty(query="Sharon Li")], ["Sharon Li"])
+        self.assertTrue(index.list_faculty(query="zebrafish"))
+        self.assertEqual(index.list_faculty(query="zzzz-no-such-topic"), [])
+
     def test_duplicate_ids_are_rejected_instead_of_overwritten(self):
         self.assertRejected(lambda d: d["labs"].append(copy.deepcopy(d["labs"][0])), "duplicate labs id")
 

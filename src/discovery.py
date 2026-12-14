@@ -46,6 +46,11 @@ class DiscoveryIndex:
         self.labs = {row["id"]: row for row in data.get("labs", [])}
         self.routes = data.get("routes", [])
         self.fields = {row["id"]: row for row in data.get("fields", [])}
+        self.faculty_programs = {row["id"]: row for row in data.get("faculty_programs", [])}
+        ids = [row.get("id") for row in data.get("faculty", [])]
+        if len(set(ids)) != len(ids):
+            raise ValueError("duplicate faculty id")
+        self.faculty = {row["id"]: row for row in data.get("faculty", [])}
         self._validate()
 
     def _validate(self) -> None:
@@ -74,11 +79,41 @@ class DiscoveryIndex:
                 raise ValueError(f'{lab["id"]}: unknown parent lab')
             self._validate_provenance(lab)
 
+        for program in self.faculty_programs.values():
+            self._validate_faculty_source(program["id"], program)
+        for person in self.faculty.values():
+            self._validate_person(person)
+
         # A way to apply is only shown with an official link and the date it was checked.
         entries = self.routes + [lab["join"] for lab in self.labs.values() if lab.get("join")]
         for entry in entries:
             if not str(entry.get("url", "")).startswith("https://") or not entry.get("last_verified_at"):
                 raise ValueError(f"opportunity link needs an https URL and a checked date: {entry}")
+
+    @staticmethod
+    def _validate_faculty_source(where: str, row: dict) -> None:
+        if not str(row.get("source_url", "")).startswith("https://"):
+            raise ValueError(f"{where}: source_url must be an https URL")
+        _checked_date(row.get("last_verified_at"), where)
+
+    def _validate_person(self, person: dict) -> None:
+        """A faculty card names a department page, a source and a check date. It never carries a photo."""
+        pid = person["id"]
+        for field in ("name", "department", "direction"):
+            if not str(person.get(field) or "").strip():
+                raise ValueError(f"{pid}: missing {field}")
+        if person.get("program") not in self.faculty_programs:
+            raise ValueError(f'{pid}: program {person.get("program")!r} is not in faculty_programs')
+        tags = person.get("tags")
+        if not isinstance(tags, list) or not 1 <= len(tags) <= 6 or not all(str(t).strip() for t in tags):
+            raise ValueError(f"{pid}: needs 1 to 6 tags")
+        if not str(person.get("profile_url", "")).startswith("https://"):
+            raise ValueError(f"{pid}: profile_url must be an https URL")
+        if person.get("website_url") and not person["website_url"].startswith("https://"):
+            raise ValueError(f"{pid}: website_url must be an https URL")
+        if any(key in person for key in ("photo", "photo_url", "image", "image_url")):
+            raise ValueError(f"{pid}: photos are not stored; link to the department profile instead")
+        self._validate_faculty_source(pid, person)
 
     @staticmethod
     def _validate_provenance(lab: dict) -> None:
@@ -183,6 +218,22 @@ class DiscoveryIndex:
             # A lab shows under its own field, and also when a field it shares with is chosen.
             rows = [row for row in rows if field == row["field"] or field in row.get("also_fields", [])]
         return [self._resolve_lab(row) for row in sorted(rows, key=lambda row: row["name"])]
+
+    def list_faculty(self, query: str = "", program: str = "", tag: str = "") -> list[dict]:
+        rows = list(self.faculty.values())
+        if program:
+            rows = [row for row in rows if row["program"] == program]
+        if tag:
+            rows = [row for row in rows if tag.casefold() in {t.casefold() for t in row["tags"]}]
+        if query:
+            rows = [row for row in rows if self._contains(
+                {"name": row["name"], "department": row["department"], "summary": row["direction"], "areas": row["tags"]}, query)]
+        out = []
+        for row in sorted(rows, key=lambda r: (r["program"], r["name"].split()[-1].casefold(), r["name"])):
+            item = deepcopy(row)
+            item["program_name"] = self.faculty_programs[row["program"]]["name"]
+            out.append(item)
+        return out
 
     def lab(self, lab_id: str) -> dict | None:
         row = self.labs.get(lab_id)

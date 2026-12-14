@@ -34,7 +34,7 @@ def main() -> int:
     except ValueError as error:
         print(f"ERROR {error}")
         return 1
-    print(f"{len(index.labs)} labs, {len(index.orgs)} organizations, {len(index.routes)} routes: structure OK")
+    print(f"{len(index.labs)} labs, {len(index.orgs)} organizations, {len(index.routes)} routes, {len(index.faculty)} faculty cards: structure OK")
 
     failed = False
     if args.db.exists():

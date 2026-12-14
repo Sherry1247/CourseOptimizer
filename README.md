@@ -210,6 +210,12 @@ python scripts/validate_discovery.py --strict --max-age-days 60   # 把过期条
 
 **不存放教授的照片**，也不链接照片地址：卡片用首字母头像，照片、论文和联系方式在系里的个人页，点链接就能看到。数据校验会拒绝 `photo`、`image` 一类的字段。个人或实验室网站只在 https 且来自官方页面时才加（现在还没有加）。同一个人在两个系都有名单时（如 Kassem Fawaz）会出现两张卡片。
 
+### 主题标签和“Start research”入门页
+
+教师卡片有两层分类：第一层是系里自己的研究方向，第二层是跨系的 8 个主题（ML and AI、Neuroscience、Imaging and Optics、Computational Biology、Quantum、Microbes、Health and Medicine、Sustainability and Energy）。主题不存进 `discovery.json`，也不是人工判断：`src/discovery.py` 里的 `FACULTY_THEMES` 是一组关键词，只有当这个人自己的标签或研究方向文字里出现关键词时才算（和遗传学的关键词规则同一思路），所以每个主题都能追溯到系里页面上的原话。`/api/faculty` 多了 `theme` 参数，返回的每个人带 `themes`，响应里还有各主题人数。教师页在系和研究领域下面多了一行主题筛选，可以和系、领域、搜索叠加。
+
+`/discover/research`（导航里的 Start research）是给第一次接触科研的本科生看的入门页：为什么做科研（6 点）、怎么开始（6 步，左图右文）、按系浏览的方向（每个系一个图标卡，显示人数和最常见的 3 个研究领域）、按主题浏览。为什么做科研和开始的步骤是用自己的话改写的 [WISCIENCE Guide to Undergraduate Research](https://wiscience.wisc.edu/resources/undergrad-resources/guide-to-undergraduate-research/)（CC BY-NC 4.0）和已有的 “Find a research lab” 指南，页面里没有任何截止日期、薪资或职位，也不放人物照片；图标和插图都是原创的线条图。
+
 ### 准备指南（学生岗位与研究机会）
 
 BadgerPlan 不收录实验室招聘或学生岗位。Opportunities 页顶部的“Get ready to apply”链到官方 UW Student Jobs 列表，并提供四篇指南（`/opportunities/guides/<slug>`：`find-a-lab`、`student-jobs`、`resume`、`interview`）。内容在 `web/static/guides.js`，是对 UW 官方页面的转述（不是引文），每一步都带来源链接，页面底部写明最后核对日期；改内容时要同步更新 `GUIDES_CHECKED`，`tests/js/guides.test.mjs` 会检查每步有 https 来源、插图存在、站内链接可达。数据来源的核查结论见 `docs/P1_SOURCE_AUDIT.md`。

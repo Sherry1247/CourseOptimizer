@@ -105,10 +105,10 @@ web/static/              # 无构建步骤的前端（index.html / styles.css / 
   transcript.js          # 浏览器内读取成绩单（PDF 用 vendor/pdfjs），只把课号发给服务器
   schedule.js            # 下学期课表求解 + .ics 导出
   labs.js                # 实验室列表 / 详情 / 课程页“相关实验室”的纯函数模板（Node 可测试）
-  saved.js               # 收藏的 Lab / 活动：读写 localStorage、toggle、Undo、合并、过期清理（纯函数）
+  saved.js               # 收藏的 Lab / 活动：读写 localStorage、toggle、Undo、合并、过期清理，以及实验室联系状态（纯函数）
   opportunities.js       # Opportunities 页：加入实验室、其他途径、与你的计划相关的实验室、活动
   guides.js              # 四篇准备指南（找实验室 / 学生岗位含义 / 简历 / 面试）：左图右文，每步带 UW 官方来源，插图是内联 SVG
-tests/                   # 83 个 Python 单元 / 集成测试 + 49 个 JS 测试（CI 每次 push 运行）
+tests/                   # 85 个 Python 单元 / 集成测试 + 58 个 JS 测试（CI 每次 push 运行）
 legacy/                  # hackathon 原型（Java optimizer、Streamlit、旧静态页）
 ```
 
@@ -182,7 +182,7 @@ python scripts/build_campus_map.py     # → web/static/campus-map.json（首页
 
 首页搜索消费统一的 `groups[]` 结果：课程、教授、专业、实验室（`src/discovery.py`）和实时活动（`src/live_events.py`）。课程页会显示相关实验室，实验室页会列出相关课程及理由；这些关系只是“相关主题”，不是先修要求。
 
-实验室数据放在 `data/discovery.json`，每个 lab 必须有简介、官方来源链接和核验日期，每条课程关系必须有理由。修改后运行：
+实验室数据放在 `data/discovery.json`，每个 lab 必须有简介、官方来源链接、核验日期和一个领域（`field`，取自文件顶部的 `fields` 列表，Labs 页按领域分组并可筛选），每条课程关系必须有理由。新增实验室的来源是院系官方的 research groups 页面（目前读过 CS 和 Physics），招募状态一律是 unknown，除非官方页面写明。修改后运行：
 
 ```bash
 python scripts/validate_discovery.py                 # 结构、来源、日期、课程代码
@@ -190,6 +190,10 @@ python scripts/validate_discovery.py --strict --max-age-days 60   # 把过期条
 ```
 
 可以在 Lab 页和活动列表里收藏 Lab / 活动（Opportunities 页的 Saved 区集中查看，支持 Undo），并把活动导出成 `.ics` 加入日历。收藏只保存在本浏览器的 localStorage，导出计划 JSON 时会一起带上；活动保存的是快照，结束后第二天自动移除。
+
+### 实验室联系记录
+
+已收藏的实验室在 Opportunities 页的 Saved 区有状态（Interested → Emailed → Followed up → Meeting set → Joined / Declined）和备注。改状态会记下当天（Madison 时区）的日期；状态是 Emailed 并且满 7 天没有变化时，会提示 “Follow up”，并排在最前面。备注只在输入完成时保存，不会打断输入。状态和备注存在本浏览器的 localStorage，随计划 JSON 导出导入（导入时已有的状态优先，只给还没有状态的实验室补上）。数据是简单的 `{id, status, updated, note}`，以后接 AI 助手（查教授论文、人脉）时可以直接读取。
 
 ### 准备指南（学生岗位与研究机会）
 

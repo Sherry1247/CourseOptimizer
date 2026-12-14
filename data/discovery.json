@@ -188,6 +188,16 @@
       "source_url": "https://foodsci.wisc.edu/sensory-lab/",
       "last_verified_at": "2026-12-14",
       "parent_id": "cals"
+    },
+    {
+      "id": "biochem",
+      "type": "department",
+      "name": "Biochemistry",
+      "aliases": ["BIOCHEM"],
+      "url": "https://biochem.wisc.edu/",
+      "source_url": "https://biochem.wisc.edu/faculty/",
+      "last_verified_at": "2026-12-14",
+      "parent_id": "cals"
     }
   ],
   "labs": [
@@ -1217,6 +1227,318 @@
       "last_verified_at": "2026-12-14",
       "recruiting_status": "unknown",
       "courses": []
+    },
+    {
+      "id": "biochem-chaudhari",
+      "name": "Chaudhari Lab",
+      "summary": "Studies how the gut microbiome interacts with the host and how the intestine handles metabolism in health and disease.",
+      "field": "biochemistry",
+      "affiliations": [
+        {
+          "org_id": "biochem",
+          "relation": "home",
+          "source_url": "https://biochem.wisc.edu/people/chaudhari/",
+          "last_verified_at": "2026-12-14"
+        }
+      ],
+      "areas": ["Gut microbiome and metabolism"],
+      "topics": ["gut microbiome", "intestinal metabolism"],
+      "skills": [],
+      "professors": ["Snehal N. Chaudhari"],
+      "website_url": "https://chaudharilab.com/",
+      "source_url": "https://biochem.wisc.edu/people/chaudhari/",
+      "source_name": "UW–Madison Biochemistry: Snehal N. Chaudhari",
+      "last_verified_at": "2026-12-14",
+      "recruiting_status": "unknown",
+      "courses": []
+    },
+    {
+      "id": "biochem-coyle",
+      "name": "Coyle Lab",
+      "summary": "Works to understand and engineer microscale molecular and cellular machines.",
+      "field": "biochemistry",
+      "affiliations": [
+        {
+          "org_id": "biochem",
+          "relation": "home",
+          "source_url": "https://biochem.wisc.edu/people/coyle/",
+          "last_verified_at": "2026-12-14"
+        }
+      ],
+      "areas": ["Synthetic and systems biology"],
+      "topics": ["molecular machines", "cell engineering"],
+      "skills": [],
+      "professors": ["Scott M. Coyle"],
+      "website_url": "https://www.coylelab.org/",
+      "source_url": "https://biochem.wisc.edu/people/coyle/",
+      "source_name": "UW–Madison Biochemistry: Scott M. Coyle",
+      "last_verified_at": "2026-12-14",
+      "recruiting_status": "unknown",
+      "courses": []
+    },
+    {
+      "id": "biochem-gisriel",
+      "name": "Gisriel Lab",
+      "summary": "Studies the molecular basis of the bioenergetic systems involved in photosynthesis.",
+      "field": "biochemistry",
+      "affiliations": [
+        {
+          "org_id": "biochem",
+          "relation": "home",
+          "source_url": "https://biochem.wisc.edu/people/gisriel/",
+          "last_verified_at": "2026-12-14"
+        }
+      ],
+      "areas": ["Structural biology"],
+      "topics": ["photosynthesis", "bioenergetics"],
+      "skills": [],
+      "professors": ["Christopher J. Gisriel"],
+      "website_url": "https://www.gisriellab.com/",
+      "source_url": "https://biochem.wisc.edu/people/gisriel/",
+      "source_name": "UW–Madison Biochemistry: Christopher J. Gisriel",
+      "last_verified_at": "2026-12-14",
+      "recruiting_status": "unknown",
+      "courses": []
+    },
+    {
+      "id": "biochem-kirchdoerfer",
+      "name": "Kirchdoerfer Lab",
+      "summary": "Explores, structurally and biochemically, how RNA viruses enter cells and replicate.",
+      "field": "biochemistry",
+      "affiliations": [
+        {
+          "org_id": "biochem",
+          "relation": "home",
+          "source_url": "https://biochem.wisc.edu/people/kirchdoerfer/",
+          "last_verified_at": "2026-12-14"
+        }
+      ],
+      "areas": ["Virology and structural biology"],
+      "topics": ["RNA viruses", "viral replication"],
+      "skills": [],
+      "professors": ["Robert N. Kirchdoerfer"],
+      "website_url": "https://kirchdoerferlab.wisc.edu/",
+      "source_url": "https://biochem.wisc.edu/people/kirchdoerfer/",
+      "source_name": "UW–Madison Biochemistry: Robert N. Kirchdoerfer",
+      "last_verified_at": "2026-12-14",
+      "recruiting_status": "unknown",
+      "courses": []
+    },
+    {
+      "id": "biochem-landick",
+      "name": "Landick Lab",
+      "summary": "Studies RNA polymerase structure and function and how transcript elongation is regulated in bacteria and humans.",
+      "field": "biochemistry",
+      "affiliations": [
+        {
+          "org_id": "biochem",
+          "relation": "home",
+          "source_url": "https://biochem.wisc.edu/people/landick/",
+          "last_verified_at": "2026-12-14"
+        }
+      ],
+      "areas": ["Gene expression"],
+      "topics": ["RNA polymerase", "transcription"],
+      "skills": [],
+      "professors": ["Robert Landick"],
+      "website_url": "https://landick.wisc.edu/",
+      "source_url": "https://biochem.wisc.edu/people/landick/",
+      "source_name": "UW–Madison Biochemistry: Robert Landick",
+      "last_verified_at": "2026-12-14",
+      "recruiting_status": "unknown",
+      "courses": []
+    },
+    {
+      "id": "biochem-lim",
+      "name": "Lim Lab",
+      "summary": "Studies how human telomeres are replicated and maintained.",
+      "field": "biochemistry",
+      "affiliations": [
+        {
+          "org_id": "biochem",
+          "relation": "home",
+          "source_url": "https://biochem.wisc.edu/people/lim/",
+          "last_verified_at": "2026-12-14"
+        }
+      ],
+      "areas": ["DNA metabolism and genome maintenance"],
+      "topics": ["telomeres"],
+      "skills": [],
+      "professors": ["Ci Ji Lim"],
+      "website_url": "https://www.limlab.org/",
+      "source_url": "https://biochem.wisc.edu/people/lim/",
+      "source_name": "UW–Madison Biochemistry: Ci Ji Lim",
+      "last_verified_at": "2026-12-14",
+      "recruiting_status": "unknown",
+      "courses": []
+    },
+    {
+      "id": "biochem-raman",
+      "name": "Raman Lab",
+      "summary": "Aims to understand and design biomolecular systems using high-throughput functional assays.",
+      "field": "biochemistry",
+      "affiliations": [
+        {
+          "org_id": "biochem",
+          "relation": "home",
+          "source_url": "https://biochem.wisc.edu/people/raman/",
+          "last_verified_at": "2026-12-14"
+        }
+      ],
+      "areas": ["Synthetic biology and protein design"],
+      "topics": ["protein design", "high-throughput assays"],
+      "skills": [],
+      "professors": ["Srivatsan Raman"],
+      "website_url": "https://www.ramanlaboratory.org/",
+      "source_url": "https://biochem.wisc.edu/people/raman/",
+      "source_name": "UW–Madison Biochemistry: Srivatsan Raman",
+      "last_verified_at": "2026-12-14",
+      "recruiting_status": "unknown",
+      "courses": []
+    },
+    {
+      "id": "biochem-senes",
+      "name": "Senes Lab",
+      "summary": "Combines biochemical and computational studies of how membrane proteins interact.",
+      "field": "biochemistry",
+      "affiliations": [
+        {
+          "org_id": "biochem",
+          "relation": "home",
+          "source_url": "https://biochem.wisc.edu/people/senes/",
+          "last_verified_at": "2026-12-14"
+        }
+      ],
+      "areas": ["Membrane proteins"],
+      "topics": ["membrane proteins", "computational biochemistry"],
+      "skills": [],
+      "professors": ["Alessandro Senes"],
+      "website_url": "https://biochem.wisc.edu/people/senes/",
+      "source_url": "https://biochem.wisc.edu/people/senes/",
+      "source_name": "UW–Madison Biochemistry: Alessandro Senes",
+      "last_verified_at": "2026-12-14",
+      "recruiting_status": "unknown",
+      "courses": []
+    },
+    {
+      "id": "biochem-wayment-steele",
+      "name": "Wayment-Steele Lab",
+      "summary": "Predicts biomolecular dynamics and studies the role of dynamics in function, evolution and design.",
+      "field": "biochemistry",
+      "affiliations": [
+        {
+          "org_id": "biochem",
+          "relation": "home",
+          "source_url": "https://biochem.wisc.edu/people/wayment-steele/",
+          "last_verified_at": "2026-12-14"
+        }
+      ],
+      "areas": ["Quantitative biology"],
+      "topics": ["biomolecular dynamics", "protein design"],
+      "skills": [],
+      "professors": ["Hannah K. Wayment-Steele"],
+      "website_url": "https://waymentsteelelab.org/",
+      "source_url": "https://biochem.wisc.edu/people/wayment-steele/",
+      "source_name": "UW–Madison Biochemistry: Hannah K. Wayment-Steele",
+      "last_verified_at": "2026-12-14",
+      "recruiting_status": "unknown",
+      "courses": []
+    },
+    {
+      "id": "biochem-weeks",
+      "name": "Weeks Lab",
+      "summary": "Maps post-translational modifications in space, and works on protein engineering and chemoproteomics.",
+      "field": "biochemistry",
+      "affiliations": [
+        {
+          "org_id": "biochem",
+          "relation": "home",
+          "source_url": "https://biochem.wisc.edu/people/weeks/",
+          "last_verified_at": "2026-12-14"
+        }
+      ],
+      "areas": ["Chemical biology"],
+      "topics": ["chemoproteomics", "protein engineering"],
+      "skills": [],
+      "professors": ["Amy M. Weeks"],
+      "website_url": "https://www.weekslaboratory.org/",
+      "source_url": "https://biochem.wisc.edu/people/weeks/",
+      "source_name": "UW–Madison Biochemistry: Amy M. Weeks",
+      "last_verified_at": "2026-12-14",
+      "recruiting_status": "unknown",
+      "courses": []
+    },
+    {
+      "id": "biochem-wei",
+      "name": "Wei Lab",
+      "summary": "Works to identify the biochemical pathways that regulate nutrient metabolism in mammals.",
+      "field": "biochemistry",
+      "affiliations": [
+        {
+          "org_id": "biochem",
+          "relation": "home",
+          "source_url": "https://biochem.wisc.edu/people/wei-wei/",
+          "last_verified_at": "2026-12-14"
+        }
+      ],
+      "areas": ["Metabolism"],
+      "topics": ["nutrient metabolism"],
+      "skills": [],
+      "professors": ["Wei Wei"],
+      "website_url": "https://www.weilabuw-madison.org/",
+      "source_url": "https://biochem.wisc.edu/people/wei-wei/",
+      "source_name": "UW–Madison Biochemistry: Wei Wei",
+      "last_verified_at": "2026-12-14",
+      "recruiting_status": "unknown",
+      "courses": []
+    },
+    {
+      "id": "biochem-wright",
+      "name": "Wright Lab",
+      "summary": "Uses cryo-electron microscopy to determine the 3D structure of viruses, bacteria and mammalian cells.",
+      "field": "biochemistry",
+      "affiliations": [
+        {
+          "org_id": "biochem",
+          "relation": "home",
+          "source_url": "https://biochem.wisc.edu/people/wright/",
+          "last_verified_at": "2026-12-14"
+        }
+      ],
+      "areas": ["Structural biology"],
+      "topics": ["cryo-EM", "viruses"],
+      "skills": [],
+      "professors": ["Elizabeth R. Wright"],
+      "website_url": "https://wrightlab.wisc.edu/",
+      "source_url": "https://biochem.wisc.edu/people/wright/",
+      "source_name": "UW–Madison Biochemistry: Elizabeth R. Wright",
+      "last_verified_at": "2026-12-14",
+      "recruiting_status": "unknown",
+      "courses": []
+    },
+    {
+      "id": "biochem-xu",
+      "name": "Xu Lab",
+      "summary": "Studies protein-protein interactions at the host-pathogen interface.",
+      "field": "biochemistry",
+      "affiliations": [
+        {
+          "org_id": "biochem",
+          "relation": "home",
+          "source_url": "https://biochem.wisc.edu/people/xu-duo/",
+          "last_verified_at": "2026-12-14"
+        }
+      ],
+      "areas": ["Host-pathogen interactions"],
+      "topics": ["protein interactions", "vaccine design"],
+      "skills": [],
+      "professors": ["Duo Xu"],
+      "website_url": "https://www.nano-vax-design.org/",
+      "source_url": "https://biochem.wisc.edu/people/xu-duo/",
+      "source_name": "UW–Madison Biochemistry: Duo Xu",
+      "last_verified_at": "2026-12-14",
+      "recruiting_status": "unknown",
+      "courses": []
     }
   ],
   "fields": [
@@ -1251,6 +1573,10 @@
     {
       "id": "food-science",
       "name": "Food science"
+    },
+    {
+      "id": "biochemistry",
+      "name": "Biochemistry"
     }
   ]
 }

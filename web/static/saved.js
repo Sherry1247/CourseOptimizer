@@ -26,6 +26,8 @@ const https = url => typeof url === "string" && url.startsWith("https://");
 export function isValid(item) {
   if (!item || !TYPES.includes(item.type) || !text(item.id) || !text(item.title)) return false;
   if (item.type === "event") return text(item.starts_at) && !Number.isNaN(Date.parse(item.starts_at));
+  if (item.url !== undefined && !(https(item.url) && item.url.length <= 300)) return false;
+  if (item.custom && !item.id.startsWith("custom-")) return false;
   return item.track === undefined || validTrack(item.track);
 }
 
@@ -37,6 +39,15 @@ function validTrack(t) {
 
 export function labItem(lab, now = new Date()) {
   return { type: "lab", id: String(lab.id), title: lab.name, savedAt: now.toISOString() };
+}
+
+// A lab that is not in the catalog, such as a professor's own group. It gets a status like any other.
+export function customLabItem({ title, url = "", status = "interested" }, now = new Date()) {
+  const name = String(title || "").trim().slice(0, 120);
+  if (!name) return null;
+  const item = { type: "lab", id: `custom-${now.getTime().toString(36)}${Math.random().toString(36).slice(2, 6)}`, title: name, custom: true, savedAt: now.toISOString() };
+  if (https(String(url || "").trim())) item.url = String(url).trim().slice(0, 300);
+  return setTrack([item], item.id, { status }, now)[0];
 }
 
 export function eventItem(event, now = new Date()) {

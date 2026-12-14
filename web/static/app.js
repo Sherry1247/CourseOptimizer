@@ -2,9 +2,10 @@
 import * as TX from "/static/transcript.js?v=20261206-p0-2";
 import * as SCH from "/static/schedule.js?v=20261213-saved";
 import * as LAB from "/static/labs.js?v=20261214-fields";
-import * as OPP from "/static/opportunities.js?v=20261214-track";
+import * as OPP from "/static/opportunities.js?v=20261214-sheet";
 import * as GUIDE from "/static/guides.js?v=20261213-guides";
-import * as SAVED from "/static/saved.js?v=20261214-track";
+import * as SAVED from "/static/saved.js?v=20261214-sheet";
+import * as TRK from "/static/tracker.js?v=20261214-sheet";
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const esc = (v = "") => String(v).replace(/[&<>'"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[c]));
@@ -1353,6 +1354,7 @@ function renderRoute() {
   else if (path === "/discover/majors") { view = "majors"; area = "discover"; }
   else if (path === "/discover/labs") { view = "labs"; area = "discover"; renderLabList(); }
   else if (path === "/opportunities") { view = "opportunities"; area = "opportunities"; renderOpportunities(); }
+  else if (path === "/opportunities/tracker") { view = "tracker"; area = "opportunities"; renderTracker(); }
   else if (path === "/opportunities/guides") { navigate("/opportunities", true); return; }
   else if (path.startsWith("/opportunities/guides/")) { view = "guide"; area = "opportunities"; renderGuidePage(decodeURIComponent(path.slice(22))); }
   else if (path.startsWith("/courses/")) { view = "course"; area = "discover"; renderCoursePage(decodeURIComponent(path.slice(9))); }
@@ -1375,7 +1377,7 @@ function renderRoute() {
 }
 
 function routeTitle(view) {
-  return ({ home: "UW academic planning", plan: "Degree plan", audit: "Requirements", double: "Double major", schedule: "Next term schedule", dates: "Key dates", explore: "Explore courses", professors: "Professors", majors: "Majors", course: "Course", professor: "Professor", major: "Major", lab: "Lab", labs: "Research labs", opportunities: "Opportunities", guide: guideTitle || "Guide" })[view] || "BadgerPlan";
+  return ({ home: "UW academic planning", plan: "Degree plan", audit: "Requirements", double: "Double major", schedule: "Next term schedule", dates: "Key dates", explore: "Explore courses", professors: "Professors", majors: "Majors", course: "Course", professor: "Professor", major: "Major", lab: "Lab", labs: "Research labs", opportunities: "Opportunities", tracker: "Application tracker", guide: guideTitle || "Guide" })[view] || "BadgerPlan";
 }
 
 function showView(view) {
@@ -1987,7 +1989,43 @@ function commitSaved(list) {
   savedItems = list;
   if (!SAVED.writeSaved(browserStorage, list)) toast("This browser would not keep your saved items.");
   renderSavedSection();
+  if (document.body.dataset.view === "tracker") renderTracker();
 }
+
+// ------------------------------------------------------------------ application tracker (a sheet of the saved labs)
+let trackerStatus = "";
+async function renderTracker() {
+  const labs = await loadLabs().catch(() => []);
+  if (document.body.dataset.view !== "tracker") return;
+  $("#trackerPage").innerHTML = TRK.trackerHtml(TRK.trackerRows(savedItems, labs), trackerStatus);
+}
+const trackerRowsNow = async () => TRK.trackerRows(savedItems, await loadLabs().catch(() => []));
+
+document.addEventListener("click", async e => {
+  if (e.target.closest("[data-tracker-act='csv']")) {
+    downloadFile("lab-tracker.csv", TRK.trackerCsv(await trackerRowsNow()), "text/csv;charset=utf-8");
+    toast("Downloaded lab-tracker.csv. It opens in Excel or Google Sheets.");
+  }
+});
+document.addEventListener("change", e => {
+  if (e.target.id === "trackerFilter") { trackerStatus = e.target.value; renderTracker(); }
+});
+document.addEventListener("submit", e => {
+  if (e.target.id !== "trackerAdd") return;
+  e.preventDefault();
+  const form = new FormData(e.target);
+  const item = SAVED.customLabItem({ title: form.get("title"), url: form.get("url"), status: form.get("status") });
+  if (!item) return;
+  commitSaved([...savedItems, item]);
+  toast(`Added ${item.title}.`);
+});
+// Another tab changed the list: pick it up so the sheet is always current.
+window.addEventListener("storage", e => {
+  if (e.key !== SAVED.SAVED_KEY) return;
+  savedItems = SAVED.readSaved(browserStorage);
+  renderSavedSection();
+  if (document.body.dataset.view === "tracker") renderTracker();
+});
 
 // Buttons for one item on the page, so a toggle needs no re-render (and no new calendar request).
 function syncSaveButtons(item, saved) {
@@ -2038,7 +2076,7 @@ document.addEventListener("change", e => {
   const id = control.dataset.id, act = control.dataset.savedAct;
   if (act === "track-status") {
     commitSaved(SAVED.setTrack(savedItems, id, { status: control.value }));
-    $(`[data-saved-act="track-status"][data-id="${CSS.escape(id)}"]`)?.focus();
+    $(`.view.active [data-saved-act="track-status"][data-id="${CSS.escape(id)}"]`)?.focus();
     const item = savedItems.find(x => x.type === "lab" && x.id === id);
     if (item) toast(`${item.title}: ${SAVED.trackLabel(item)}.`);
   } else {

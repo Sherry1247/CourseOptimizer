@@ -1,6 +1,6 @@
 // Opportunities page markup. Plain functions with no DOM access, so they can be tested in Node.
 
-import { TRACK_STATUSES, NOTE_MAX, trackStatus, trackLabel, daysSinceUpdate, followUpDue } from "./saved.js?v=20261214-track";
+import { TRACK_STATUSES, NOTE_MAX, trackStatus, trackLabel, daysSinceUpdate, followUpDue } from "./saved.js?v=20261214-sheet";
 
 const esc = (v = "") => String(v ?? "").replace(/[&<>'"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[c]));
 const external = (url, label) => /^https?:\/\//.test(url || "") ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(label)}</a>` : "";
@@ -62,11 +62,11 @@ export function savedHtml(list = [], now = new Date()) {
     .sort((a, b) => (followUpDue(b, now) - followUpDue(a, now)) || (order(trackStatus(b)) - order(trackStatus(a))) || a.title.localeCompare(b.title));
   const events = list.filter(item => item.type === "event").sort((a, b) => a.starts_at.localeCompare(b.starts_at));
   const remove = item => `<button class="btn small" type="button" data-saved-act="unsave" data-type="${esc(item.type)}" data-id="${esc(item.id)}" aria-label="Remove ${esc(item.title)} from saved">Remove</button>`;
-  const labRows = labs.map(item => `<div class="data-row lab-row"><span><strong><a href="/labs/${encodeURIComponent(item.id)}" data-route>${esc(item.title)}</a></strong><small>Lab</small>${trackHtml(item, now)}</span><span class="row-actions">${remove(item)}</span></div>`).join("");
+  const labRows = labs.map(item => `<div class="data-row lab-row"><span><strong>${item.custom ? esc(item.title) : `<a href="/labs/${encodeURIComponent(item.id)}" data-route>${esc(item.title)}</a>`}</strong><small>${item.custom ? "Lab you added" : "Lab"}</small>${trackHtml(item, now)}</span><span class="row-actions">${remove(item)}</span></div>`).join("");
   const eventRows = events.map(item => `<div class="data-row lab-row" data-event="${esc(eventData(item))}"><span><strong>${external(item.url, item.title) || esc(item.title)}</strong><small>${esc(eventTime(item))}${item.location ? ` · ${esc(item.location)}` : ""}</small></span><span class="row-actions">${calendarButton}${remove(item)}</span></div>`).join("");
   const body = labRows || eventRows ? labRows + eventRows
     : `<p class="subtle">Nothing saved yet. Use Save on a lab page or an event below.</p>`;
-  return `<section class="d-section" aria-labelledby="savedTitle"><h2 id="savedTitle">Saved</h2>${body}<p class="source-note">Saved items and lab notes stay in this browser. Past events are removed the day after they end. Confirm event details on the linked page.</p></section>`;
+  return `<section class="d-section" aria-labelledby="savedTitle"><h2 id="savedTitle">Saved</h2>${labs.length ? `<p><a href="/opportunities/tracker" data-route>Open the lab tracker as a sheet →</a></p>` : ""}${body}<p class="source-note">Saved items and lab notes stay in this browser. Past events are removed the day after they end. Confirm event details on the linked page.</p></section>`;
 }
 
 const STATUS = { "Completed or credited": "you have credit for", "In progress": "you are taking", "In your plan": "your plan includes" };

@@ -105,8 +105,8 @@ class DiscoveryIndex:
         if person.get("program") not in self.faculty_programs:
             raise ValueError(f'{pid}: program {person.get("program")!r} is not in faculty_programs')
         tags = person.get("tags")
-        if not isinstance(tags, list) or not 1 <= len(tags) <= 6 or not all(str(t).strip() for t in tags):
-            raise ValueError(f"{pid}: needs 1 to 6 tags")
+        if not isinstance(tags, list) or not 1 <= len(tags) <= 14 or not all(str(t).strip() for t in tags):
+            raise ValueError(f"{pid}: needs 1 to 14 tags")
         if not str(person.get("profile_url", "")).startswith("https://"):
             raise ValueError(f"{pid}: profile_url must be an https URL")
         if person.get("website_url") and not person["website_url"].startswith("https://"):

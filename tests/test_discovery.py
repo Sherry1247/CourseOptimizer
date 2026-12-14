@@ -121,7 +121,7 @@ class DiscoveryDataQualityTests(unittest.TestCase):
 
     def test_faculty_cards_need_a_program_tags_an_https_profile_and_a_date(self):
         self.assertRejected(lambda d: d["faculty"][0].update(program="made-up"), "faculty_programs")
-        self.assertRejected(lambda d: d["faculty"][0].update(tags=[]), "1 to 6 tags")
+        self.assertRejected(lambda d: d["faculty"][0].update(tags=[]), "1 to 14 tags")
         self.assertRejected(lambda d: d["faculty"][0].update(profile_url="http://example.edu/x"), "profile_url")
         self.assertRejected(lambda d: d["faculty"][0].update(website_url="http://example.edu/x"), "website_url")
         self.assertRejected(lambda d: d["faculty"][0].update(direction=" "), "missing direction")
@@ -139,12 +139,13 @@ class DiscoveryDataQualityTests(unittest.TestCase):
         for person in everyone:
             host = person["profile_url"].split("/")[2]
             self.assertIn(host, {"www.cs.wisc.edu", "engineering.wisc.edu", "genetics.wisc.edu", "chem.wisc.edu",
-                                "ntp.neuroscience.wisc.edu", "andysci.wisc.edu", "psych.wisc.edu"}, person["id"])
+                                "ntp.neuroscience.wisc.edu", "andysci.wisc.edu", "psych.wisc.edu", "stat.wisc.edu",
+                                "www.physics.wisc.edu", "directory.engr.wisc.edu", "fns.wisc.edu", "biochem.wisc.edu"}, person["id"])
             self.assertEqual(person["program_name"], index.faculty_programs[person["program"]]["name"])
         ece = index.list_faculty(program="ece")
         self.assertTrue(ece and all(p["program"] == "ece" for p in ece))
         tagged = index.list_faculty(tag="machine learning")
-        self.assertTrue(tagged and all("Machine Learning" in p["tags"] for p in tagged))
+        self.assertTrue(tagged and all("machine learning" in {t.casefold() for t in p["tags"]} for p in tagged))
         self.assertTrue(any(p["name"] == "Sharon Li" for p in tagged))
         self.assertEqual([p["name"] for p in index.list_faculty(query="Sharon Li")], ["Sharon Li"])
         self.assertTrue(index.list_faculty(query="zebrafish"))

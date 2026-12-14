@@ -66,7 +66,7 @@ class WebAppTests(unittest.TestCase):
         self.assertIn("unique_requirements", comparison)
 
     def test_spa_deep_links(self):
-        for path in ("/plan", "/discover/courses", "/discover/labs", "/opportunities", "/explore/courses", "/courses/COMP%20SCI%20400"):
+        for path in ("/plan", "/discover/courses", "/discover/labs", "/opportunities", "/opportunities/guides/resume", "/explore/courses", "/courses/COMP%20SCI%20400"):
             response = self.client.get(path)
             self.assertEqual(response.status_code, 200)
             self.assertIn("BadgerPlan", response.text)

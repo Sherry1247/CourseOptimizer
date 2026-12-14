@@ -2,7 +2,8 @@
 import * as TX from "/static/transcript.js?v=20261206-p0-2";
 import * as SCH from "/static/schedule.js?v=20261213-saved";
 import * as LAB from "/static/labs.js?v=20261213-checks";
-import * as OPP from "/static/opportunities.js?v=20261213-checks";
+import * as OPP from "/static/opportunities.js?v=20261213-guides";
+import * as GUIDE from "/static/guides.js?v=20261213-guides";
 import * as SAVED from "/static/saved.js?v=20261213-saved";
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -1352,6 +1353,8 @@ function renderRoute() {
   else if (path === "/discover/majors") { view = "majors"; area = "discover"; }
   else if (path === "/discover/labs") { view = "labs"; area = "discover"; renderLabList(); }
   else if (path === "/opportunities") { view = "opportunities"; area = "opportunities"; renderOpportunities(); }
+  else if (path === "/opportunities/guides") { navigate("/opportunities", true); return; }
+  else if (path.startsWith("/opportunities/guides/")) { view = "guide"; area = "opportunities"; renderGuidePage(decodeURIComponent(path.slice(22))); }
   else if (path.startsWith("/courses/")) { view = "course"; area = "discover"; renderCoursePage(decodeURIComponent(path.slice(9))); }
   else if (path.startsWith("/professors/")) { view = "professor"; area = "discover"; renderProfessorPage(decodeURIComponent(path.slice(12))); }
   else if (path.startsWith("/labs/")) { view = "lab"; area = "discover"; renderLabPage(decodeURIComponent(path.slice(6))); }
@@ -1372,7 +1375,7 @@ function renderRoute() {
 }
 
 function routeTitle(view) {
-  return ({ home: "UW academic planning", plan: "Degree plan", audit: "Requirements", double: "Double major", schedule: "Next term schedule", dates: "Key dates", explore: "Explore courses", professors: "Professors", majors: "Majors", course: "Course", professor: "Professor", major: "Major", lab: "Lab", labs: "Research labs", opportunities: "Opportunities" })[view] || "BadgerPlan";
+  return ({ home: "UW academic planning", plan: "Degree plan", audit: "Requirements", double: "Double major", schedule: "Next term schedule", dates: "Key dates", explore: "Explore courses", professors: "Professors", majors: "Majors", course: "Course", professor: "Professor", major: "Major", lab: "Lab", labs: "Research labs", opportunities: "Opportunities", guide: guideTitle || "Guide" })[view] || "BadgerPlan";
 }
 
 function showView(view) {
@@ -1942,7 +1945,15 @@ async function renderForYourPlan(labs, current) {
   }
 }
 
+let guideTitle = "";
+function renderGuidePage(slug) {
+  const guide = GUIDE.findGuide(slug);
+  guideTitle = guide ? guide.title : "Guide";
+  $("#guidePage").innerHTML = guide ? GUIDE.guidePageHtml(guide) : GUIDE.guideNotFoundHtml();
+}
+
 async function renderOpportunities() {
+  $("#opportunityGuides").innerHTML = GUIDE.guideIndexHtml();
   renderSavedSection();
   const request = ++opportunityRequest;
   const current = () => request === opportunityRequest;

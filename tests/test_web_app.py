@@ -88,8 +88,9 @@ class WebAppTests(unittest.TestCase):
         self.assertEqual([row["id"] for row in labs], ["madability"])
         self.assertEqual(self.client.get("/api/labs/madability").json()["name"], "madAbility")
         by_field = self.client.get("/api/labs", params={"field": "health-medical"}).json()
-        self.assertEqual([row["id"] for row in by_field], ["qiml"])
-        self.assertEqual(by_field[0]["field_name"], "Health and medical imaging")
+        # qiml is primarily health; LOCI and MERI list it as a second field, so they appear too.
+        self.assertEqual([row["id"] for row in by_field], ["loci", "meri", "qiml"])
+        self.assertEqual({row["field_name"] for row in by_field}, {"Health and medical imaging", "Biomedical engineering"})
         self.assertEqual(self.client.get("/api/labs/nope").status_code, 404)
         routes = self.client.get("/api/opportunities").json()["routes"]
         self.assertTrue(routes and all(r["url"].startswith("https://") and r["last_verified_at"] for r in routes))

@@ -67,6 +67,9 @@ class DiscoveryIndex:
                 raise ValueError(f'{lab["id"]}: no research area')
             if lab.get("field") not in self.fields:
                 raise ValueError(f'{lab["id"]}: field {lab.get("field")!r} is not in the fields list')
+            also = lab.get("also_fields", [])
+            if any(f not in self.fields or f == lab["field"] for f in also) or len(set(also)) != len(also):
+                raise ValueError(f'{lab["id"]}: also_fields must be other, known, distinct fields')
             if lab.get("parent_lab_id") and lab["parent_lab_id"] not in self.labs:
                 raise ValueError(f'{lab["id"]}: unknown parent lab')
             self._validate_provenance(lab)
@@ -137,6 +140,7 @@ class DiscoveryIndex:
         # Short label for result rows; the full structure stays in `affiliations`.
         row["department"] = " · ".join(a["name"] for a in affiliations) or "UW–Madison"
         row["field_name"] = self.fields[lab["field"]]["name"]
+        row["also_field_names"] = [self.fields[f]["name"] for f in lab.get("also_fields", [])]
         parent = self.labs.get(lab.get("parent_lab_id"))
         row["parent_lab"] = {"id": parent["id"], "name": parent["name"]} if parent else None
         row["member_labs"] = [{"id": x["id"], "name": x["name"]} for x in self.labs.values()
@@ -176,7 +180,8 @@ class DiscoveryIndex:
         if area:
             rows = [row for row in rows if area in row["areas"]]
         if field:
-            rows = [row for row in rows if row["field"] == field]
+            # A lab shows under its own field, and also when a field it shares with is chosen.
+            rows = [row for row in rows if field == row["field"] or field in row.get("also_fields", [])]
         return [self._resolve_lab(row) for row in sorted(rows, key=lambda row: row["name"])]
 
     def lab(self, lab_id: str) -> dict | None:

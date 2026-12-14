@@ -106,8 +106,18 @@ class DiscoveryDataQualityTests(unittest.TestCase):
         self.assertTrue(physics)
         self.assertTrue(all(row["field"] == "physics-astronomy" and row["field_name"] == "Physics and astronomy" for row in physics))
         self.assertFalse({"hci-group", "qiml"} & {row["id"] for row in physics})
+        # A lab with a second field shows under both, but keeps one primary field.
+        ece = {row["id"]: row for row in index.list_labs(field="ece")}
+        self.assertIn("wqi", ece)
+        self.assertEqual(ece["wqi"]["field"], "physics-astronomy")
+        self.assertEqual(ece["wqi"]["also_field_names"], ["Electrical and computer engineering"])
+        self.assertIn("wqi", {row["id"] for row in physics})
         self.assertEqual({row["field"] for row in index.list_labs()}, set(index.fields))
         self.assertEqual(index.list_labs(field="nope"), [])
+
+    def test_also_fields_must_be_other_known_fields(self):
+        self.assertRejected(lambda d: d["labs"][0].update(also_fields=["made-up"]), "also_fields")
+        self.assertRejected(lambda d: d["labs"][0].update(also_fields=[d["labs"][0]["field"]]), "also_fields")
 
     def test_duplicate_ids_are_rejected_instead_of_overwritten(self):
         self.assertRejected(lambda d: d["labs"].append(copy.deepcopy(d["labs"][0])), "duplicate labs id")

@@ -18,6 +18,12 @@
       "summary": "The campus job board. Paid undergraduate lab positions are listed among other student jobs.",
       "url": "https://studentjobs.wisc.edu/",
       "last_verified_at": "2026-12-08"
+    },
+    {
+      "title": "Psychology undergraduate research",
+      "summary": "The department keeps a sheet of Psychology and affiliated labs that says which are taking Psychology undergraduates and how to join, plus application tips. Students find labs through its six research areas.",
+      "url": "https://psych.wisc.edu/undergraduate-program/undergraduate-research-opportunities/",
+      "last_verified_at": "2026-12-14"
     }
   ],
   "orgs": [
@@ -85,6 +91,44 @@
       "aliases": ["PHYSICS"],
       "url": "https://www.physics.wisc.edu/",
       "source_url": "https://www.physics.wisc.edu/research/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "coe",
+      "type": "college",
+      "name": "College of Engineering",
+      "aliases": ["COE"],
+      "url": "https://engineering.wisc.edu/",
+      "source_url": "https://engineering.wisc.edu/departments/electrical-computer-engineering/research",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "ece",
+      "type": "department",
+      "name": "Electrical & Computer Engineering",
+      "aliases": ["ECE"],
+      "url": "https://engineering.wisc.edu/departments/electrical-computer-engineering/",
+      "source_url": "https://engineering.wisc.edu/departments/electrical-computer-engineering/research",
+      "last_verified_at": "2026-12-14",
+      "parent_id": "coe"
+    },
+    {
+      "id": "bme",
+      "type": "department",
+      "name": "Biomedical Engineering",
+      "aliases": ["BME"],
+      "url": "https://engineering.wisc.edu/departments/biomedical-engineering/",
+      "source_url": "https://engineering.wisc.edu/departments/biomedical-engineering/research/biomedical-imaging-and-optics/",
+      "last_verified_at": "2026-12-14",
+      "parent_id": "coe"
+    },
+    {
+      "id": "stat",
+      "type": "department",
+      "name": "Statistics",
+      "aliases": ["STAT"],
+      "url": "https://stat.wisc.edu/",
+      "source_url": "https://stat.wisc.edu/collaborative-network/",
       "last_verified_at": "2026-12-14"
     }
   ],
@@ -582,7 +626,8 @@
       "source_name": "UW–Madison Physics: research",
       "last_verified_at": "2026-12-14",
       "recruiting_status": "unknown",
-      "courses": []
+      "courses": [],
+      "also_fields": ["ece"]
     },
     {
       "id": "physics-ml-ai",
@@ -823,6 +868,225 @@
       "last_verified_at": "2026-12-14",
       "recruiting_status": "unknown",
       "courses": []
+    },
+    {
+      "id": "wempec",
+      "name": "Wisconsin Electric Machines and Power Electronics Consortium (WEMPEC)",
+      "summary": "A research consortium on electric machines and power electronics, listed among the ECE department's centers.",
+      "field": "ece",
+      "affiliations": [
+        {
+          "org_id": "ece",
+          "relation": "home",
+          "source_url": "https://engineering.wisc.edu/departments/electrical-computer-engineering/research",
+          "last_verified_at": "2026-12-14"
+        }
+      ],
+      "areas": ["Energy systems"],
+      "topics": ["electric machines", "power electronics"],
+      "skills": [],
+      "professors": [],
+      "website_url": "https://wempec.wisc.edu/",
+      "source_url": "https://engineering.wisc.edu/departments/electrical-computer-engineering/research",
+      "source_name": "UW–Madison Electrical & Computer Engineering: research",
+      "last_verified_at": "2026-12-14",
+      "recruiting_status": "unknown",
+      "courses": []
+    },
+    {
+      "id": "pserc",
+      "name": "Power Systems Engineering Research Center (PSERC)",
+      "summary": "A research center on power systems engineering, listed among the ECE department's centers.",
+      "field": "ece",
+      "affiliations": [
+        {
+          "org_id": "ece",
+          "relation": "home",
+          "source_url": "https://engineering.wisc.edu/departments/electrical-computer-engineering/research",
+          "last_verified_at": "2026-12-14"
+        }
+      ],
+      "areas": ["Energy systems"],
+      "topics": ["power systems"],
+      "skills": [],
+      "professors": [],
+      "website_url": "https://pserc.wisc.edu/",
+      "source_url": "https://engineering.wisc.edu/departments/electrical-computer-engineering/research",
+      "source_name": "UW–Madison Electrical & Computer Engineering: research",
+      "last_verified_at": "2026-12-14",
+      "recruiting_status": "unknown",
+      "courses": []
+    },
+    {
+      "id": "mocvd-lab",
+      "name": "Wide- and Ultra-Wide-Bandgap Semiconductor MOCVD Deposition Laboratory",
+      "summary": "A semiconductor materials laboratory for MOCVD deposition, listed among the ECE department's centers.",
+      "field": "ece",
+      "affiliations": [
+        {
+          "org_id": "ece",
+          "relation": "home",
+          "source_url": "https://engineering.wisc.edu/departments/electrical-computer-engineering/research",
+          "last_verified_at": "2026-12-14"
+        }
+      ],
+      "areas": ["Solid-state electronics"],
+      "topics": ["semiconductors", "MOCVD"],
+      "skills": [],
+      "professors": [],
+      "website_url": "https://wbgmaterdevices.wiscweb.wisc.edu/",
+      "source_url": "https://engineering.wisc.edu/departments/electrical-computer-engineering/research",
+      "source_name": "UW–Madison Electrical & Computer Engineering: research",
+      "last_verified_at": "2026-12-14",
+      "recruiting_status": "unknown",
+      "courses": []
+    },
+    {
+      "id": "mrsec",
+      "name": "Materials Research Science and Engineering Center (MRSEC)",
+      "summary": "A materials research center, listed among the ECE department's centers.",
+      "field": "ece",
+      "affiliations": [
+        {
+          "org_id": "ece",
+          "relation": "home",
+          "source_url": "https://engineering.wisc.edu/departments/electrical-computer-engineering/research",
+          "last_verified_at": "2026-12-14"
+        }
+      ],
+      "areas": ["Solid-state electronics"],
+      "topics": ["materials science"],
+      "skills": [],
+      "professors": [],
+      "website_url": "https://mrsec.wisc.edu/",
+      "source_url": "https://engineering.wisc.edu/departments/electrical-computer-engineering/research",
+      "source_name": "UW–Madison Electrical & Computer Engineering: research",
+      "last_verified_at": "2026-12-14",
+      "recruiting_status": "unknown",
+      "courses": []
+    },
+    {
+      "id": "wcnt",
+      "name": "Wisconsin Centers for Nanoscale Technology (WCNT)",
+      "summary": "A set of nanoscale technology centers, listed among the ECE department's research centers.",
+      "field": "ece",
+      "affiliations": [
+        {
+          "org_id": "ece",
+          "relation": "home",
+          "source_url": "https://visit.ece.wisc.edu/research-facilities/",
+          "last_verified_at": "2026-12-14"
+        }
+      ],
+      "areas": ["Solid-state electronics"],
+      "topics": ["nanotechnology"],
+      "skills": [],
+      "professors": [],
+      "website_url": "https://wcnt.wisc.edu/",
+      "source_url": "https://engineering.wisc.edu/departments/electrical-computer-engineering/research",
+      "source_name": "UW–Madison Electrical & Computer Engineering: research",
+      "last_verified_at": "2026-12-14",
+      "recruiting_status": "unknown",
+      "courses": []
+    },
+    {
+      "id": "loci",
+      "name": "Laboratory for Optical and Computational Instrumentation (LOCI)",
+      "summary": "Builds optical and computational tools for imaging and manipulating living specimens.",
+      "field": "bme",
+      "also_fields": ["health-medical"],
+      "affiliations": [
+        {
+          "org_id": "bme",
+          "relation": "home",
+          "source_url": "https://engineering.wisc.edu/departments/biomedical-engineering/research/biomedical-imaging-and-optics/",
+          "last_verified_at": "2026-12-14"
+        }
+      ],
+      "areas": ["Biomedical imaging"],
+      "topics": ["optical imaging", "computational instrumentation"],
+      "skills": [],
+      "professors": ["Kevin Eliceiri"],
+      "website_url": "https://eliceirilab.org/",
+      "source_url": "https://engineering.wisc.edu/departments/biomedical-engineering/research/biomedical-imaging-and-optics/",
+      "source_name": "UW–Madison Biomedical Engineering: biomedical imaging and optics",
+      "last_verified_at": "2026-12-14",
+      "recruiting_status": "unknown",
+      "courses": []
+    },
+    {
+      "id": "meri",
+      "name": "McPherson Eye Research Institute (MERI)",
+      "summary": "A multidisciplinary vision research center focused on preventing blindness.",
+      "field": "bme",
+      "also_fields": ["health-medical"],
+      "affiliations": [
+        {
+          "org_id": "bme",
+          "relation": "home",
+          "source_url": "https://engineering.wisc.edu/departments/biomedical-engineering/research/biomedical-imaging-and-optics/",
+          "last_verified_at": "2026-12-14"
+        }
+      ],
+      "areas": ["Vision research"],
+      "topics": ["vision", "eye research"],
+      "skills": [],
+      "professors": [],
+      "website_url": "https://vision.wisc.edu/",
+      "source_url": "https://engineering.wisc.edu/departments/biomedical-engineering/research/biomedical-imaging-and-optics/",
+      "source_name": "UW–Madison Biomedical Engineering: biomedical imaging and optics",
+      "last_verified_at": "2026-12-14",
+      "recruiting_status": "unknown",
+      "courses": []
+    },
+    {
+      "id": "forward-bio",
+      "name": "Forward BIO Institute",
+      "summary": "Supports biomanufacturing research, entrepreneurship and workforce development, and helps move new technologies into industry.",
+      "field": "bme",
+      "affiliations": [
+        {
+          "org_id": "bme",
+          "relation": "home",
+          "source_url": "https://engineering.wisc.edu/departments/biomedical-engineering/research/biomedical-imaging-and-optics/",
+          "last_verified_at": "2026-12-14"
+        }
+      ],
+      "areas": ["Biomanufacturing"],
+      "topics": ["biomanufacturing"],
+      "skills": [],
+      "professors": [],
+      "website_url": "https://forwardbio.wisc.edu/",
+      "source_url": "https://engineering.wisc.edu/departments/biomedical-engineering/research/biomedical-imaging-and-optics/",
+      "source_name": "UW–Madison Biomedical Engineering: biomedical imaging and optics",
+      "last_verified_at": "2026-12-14",
+      "recruiting_status": "unknown",
+      "courses": []
+    },
+    {
+      "id": "dsi",
+      "name": "American Family Insurance Data Science Institute",
+      "summary": "A data science institute, listed among the ECE department's research centers and the Statistics department's affiliated programs.",
+      "field": "statistics",
+      "also_fields": ["computer-science"],
+      "affiliations": [
+        {
+          "org_id": "stat",
+          "relation": "home",
+          "source_url": "https://stat.wisc.edu/collaborative-network/",
+          "last_verified_at": "2026-12-14"
+        }
+      ],
+      "areas": ["Data science"],
+      "topics": ["data science"],
+      "skills": [],
+      "professors": [],
+      "website_url": "https://dsi.wisc.edu/",
+      "source_url": "https://stat.wisc.edu/collaborative-network/",
+      "source_name": "UW–Madison Statistics: affiliated programs",
+      "last_verified_at": "2026-12-14",
+      "recruiting_status": "unknown",
+      "courses": []
     }
   ],
   "fields": [
@@ -837,6 +1101,18 @@
     {
       "id": "health-medical",
       "name": "Health and medical imaging"
+    },
+    {
+      "id": "ece",
+      "name": "Electrical and computer engineering"
+    },
+    {
+      "id": "bme",
+      "name": "Biomedical engineering"
+    },
+    {
+      "id": "statistics",
+      "name": "Statistics and data science"
     }
   ]
 }

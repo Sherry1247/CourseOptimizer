@@ -49,19 +49,21 @@ export function labFilterOptions(rows = []) {
   return {
     orgs: [...orgs].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name)),
     areas: [...new Set(rows.flatMap(lab => lab.areas || []))].sort((a, b) => a.localeCompare(b)),
+    fields: [...new Map(rows.filter(lab => lab.field).map(lab => [lab.field, lab.field_name || lab.field]))]
+      .map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name)),
   };
 }
 
-// Compact rows under a college heading. A lab in two colleges appears under both.
+// Compact rows under a field heading (Computer science, Physics and astronomy ...). Each lab has one field.
 export function labListHtml(rows = []) {
   if (!rows.length) return `<div class="empty-state inline"><h2>No matching labs</h2><p>This list is small and does not cover every lab at UW–Madison.</p></div>`;
   const groups = new Map();
   rows.forEach(lab => {
-    const colleges = new Set((lab.affiliations || []).map(a => ([...(a.parents || [])].pop() || a).name));
-    (colleges.size ? [...colleges] : ["Other"]).forEach(name => groups.set(name, [...(groups.get(name) || []), lab]));
+    const name = lab.field_name || "Other";
+    groups.set(name, [...(groups.get(name) || []), lab]);
   });
-  return [...groups].sort(([a], [b]) => a.localeCompare(b)).map(([college, labs]) =>
-    `<section class="d-section"><h2>${esc(college)}</h2>${labs.map(lab => `<a class="data-row lab-row" href="/labs/${encodeURIComponent(lab.id)}" data-route><span><strong>${esc(lab.name)}</strong><small>${esc(lab.department)}</small></span><span class="subtle">${esc((lab.areas || []).join(" · "))}</span></a>`).join("")}</section>`).join("");
+  return [...groups].sort(([a], [b]) => a.localeCompare(b)).map(([field, labs]) =>
+    `<section class="d-section"><h2>${esc(field)} <span class="subtle">· ${labs.length}</span></h2>${labs.map(lab => `<a class="data-row lab-row" href="/labs/${encodeURIComponent(lab.id)}" data-route><span><strong>${esc(lab.name)}</strong><small>${esc(lab.department)}</small></span><span class="subtle">${esc((lab.areas || []).join(" · "))}</span></a>`).join("")}</section>`).join("");
 }
 
 // "Related labs" block on a course page; empty when nothing is linked.

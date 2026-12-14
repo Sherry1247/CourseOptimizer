@@ -1,7 +1,7 @@
 // BadgerPlan front end — vanilla ES module, no build step.
 import * as TX from "/static/transcript.js?v=20261206-p0-2";
 import * as SCH from "/static/schedule.js?v=20261213-saved";
-import * as LAB from "/static/labs.js?v=20261213-checks";
+import * as LAB from "/static/labs.js?v=20261214-fields";
 import * as OPP from "/static/opportunities.js?v=20261213-guides";
 import * as GUIDE from "/static/guides.js?v=20261213-guides";
 import * as SAVED from "/static/saved.js?v=20261213-saved";
@@ -1883,7 +1883,7 @@ async function renderCoursePage(code) {
   } catch (error) { target.innerHTML = `<div class="empty-state"><h1>Course not found</h1><p>${esc(error.message)}</p></div>`; }
 }
 
-const LAB_FILTERS = { q: "labSearch", org: "labOrg", area: "labArea" };
+const LAB_FILTERS = { q: "labSearch", org: "labOrg", field: "labField", area: "labArea" };
 function bindLabSearch() {
   let timer;
   const update = () => {
@@ -1894,7 +1894,7 @@ function bindLabSearch() {
   };
   $("#labForm").addEventListener("submit", e => { e.preventDefault(); update(); });
   $("#labSearch").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(update, 220); });
-  ["labOrg", "labArea"].forEach(id => $(`#${id}`).addEventListener("change", update));
+  ["labOrg", "labField", "labArea"].forEach(id => $(`#${id}`).addEventListener("change", update));
 }
 
 let allLabs, labRequest = 0;
@@ -1906,6 +1906,7 @@ async function renderLabList() {
     const options = LAB.labFilterOptions(await loadLabs());
     if ($("#labArea").options.length === 1) {
       options.orgs.forEach(o => $("#labOrg").add(new Option(o.name, o.id)));
+      options.fields.forEach(f => $("#labField").add(new Option(f.name, f.id)));
       options.areas.forEach(name => $("#labArea").add(new Option(name, name)));
     }
     const p = new URLSearchParams(location.search);

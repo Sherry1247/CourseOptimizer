@@ -1,6 +1,6 @@
 # BadgerPlan 统一发现与学术机会规划
 
-状态：P0 已完成并逐条核对（见“实施进度”），P1 / P2 尚未开始  
+状态：P0 已完成并逐条核对（见“实施进度”）；P1 已确定“链接官方来源 + 准备指南”的路线并完成指南部分，Student Jobs / Research Opportunity 的数据实体仍未开始；P2 尚未开始  
 更新日期：2026-12-13（P0 验收标准已逐条核对）
 
 ## 实施进度（2026-12-13）
@@ -454,6 +454,8 @@ P0 验收标准：
 | FRONTEND CHANGE | Research 与 Job 列表/详情；deadline 加入日历；Saved 视图按状态分组 |
 | BACKEND CHANGE | Research Opportunity 与 Student Job API、deadline/status 过滤、失效规则 |
 | DATA CHANGE | 结构化机会与工作、资格、技能、工时、薪资、申请 URL、截止日期与来源 |
+
+P1 路线调整（2026-12-13，依据 [P1_SOURCE_AUDIT.md](P1_SOURCE_AUDIT.md)）：Student Jobs 官方站没有 API 或数据使用条款，研究项目的当前周期截止日期通常不公布，所以 P1 先不抓取、不再展示岗位，改为跳转官方页面并配四篇准备指南（找实验室、学生岗位含义、简历、面试；已实现，见 `web/static/guides.js`）。下面的验收标准里依赖岗位数据的几项（岗位筛选、已截止隐藏、截止日期 `.ics`）暂缓，直到取得授权或有可用数据；与数据无关的“申请状态”可以先做。
 
 P1 验收标准：
 

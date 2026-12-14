@@ -107,7 +107,8 @@ web/static/              # 无构建步骤的前端（index.html / styles.css / 
   labs.js                # 实验室列表 / 详情 / 课程页“相关实验室”的纯函数模板（Node 可测试）
   saved.js               # 收藏的 Lab / 活动：读写 localStorage、toggle、Undo、合并、过期清理（纯函数）
   opportunities.js       # Opportunities 页：加入实验室、其他途径、与你的计划相关的实验室、活动
-tests/                   # 83 个 Python 单元 / 集成测试 + 39 个 JS 测试（CI 每次 push 运行）
+  guides.js              # 四篇准备指南（找实验室 / 学生岗位含义 / 简历 / 面试）：左图右文，每步带 UW 官方来源，插图是内联 SVG
+tests/                   # 83 个 Python 单元 / 集成测试 + 49 个 JS 测试（CI 每次 push 运行）
 legacy/                  # hackathon 原型（Java optimizer、Streamlit、旧静态页）
 ```
 
@@ -189,6 +190,10 @@ python scripts/validate_discovery.py --strict --max-age-days 60   # 把过期条
 ```
 
 可以在 Lab 页和活动列表里收藏 Lab / 活动（Opportunities 页的 Saved 区集中查看，支持 Undo），并把活动导出成 `.ics` 加入日历。收藏只保存在本浏览器的 localStorage，导出计划 JSON 时会一起带上；活动保存的是快照，结束后第二天自动移除。
+
+### 准备指南（学生岗位与研究机会）
+
+BadgerPlan 不收录实验室招聘或学生岗位。Opportunities 页顶部的“Get ready to apply”链到官方 UW Student Jobs 列表，并提供四篇指南（`/opportunities/guides/<slug>`：`find-a-lab`、`student-jobs`、`resume`、`interview`）。内容在 `web/static/guides.js`，是对 UW 官方页面的转述（不是引文），每一步都带来源链接，页面底部写明最后核对日期；改内容时要同步更新 `GUIDES_CHECKED`，`tests/js/guides.test.mjs` 会检查每步有 https 来源、插图存在、站内链接可达。数据来源的核查结论见 `docs/P1_SOURCE_AUDIT.md`。
 
 还没有做的部分（Student Jobs、研究机会的申请截止日期）见 [docs/UNIVERSAL_DISCOVERY_PLAN.md](docs/UNIVERSAL_DISCOVERY_PLAN.md) 的实施进度。当前版本不会展示没有真实数据的空入口。
 

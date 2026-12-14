@@ -108,7 +108,7 @@ web/static/              # 无构建步骤的前端（index.html / styles.css / 
   saved.js               # 收藏的 Lab / 活动：读写 localStorage、toggle、Undo、合并、过期清理，以及实验室联系状态（纯函数）
   opportunities.js       # Opportunities 页：加入实验室、其他途径、与你的计划相关的实验室、活动
   guides.js              # 四篇准备指南（找实验室 / 学生岗位含义 / 简历 / 面试）：左图右文，每步带 UW 官方来源，插图是内联 SVG
-tests/                   # 86 个 Python 单元 / 集成测试 + 63 个 JS 测试（CI 每次 push 运行）
+tests/                   # 90 个 Python 单元 / 集成测试 + 68 个 JS 测试（CI 每次 push 运行）
 legacy/                  # hackathon 原型（Java optimizer、Streamlit、旧静态页）
 ```
 
@@ -133,6 +133,7 @@ WHERE o.course_code = 'COMP SCI 400' AND b.section = 'major';
 | GET | `/api/meta` | 目录年份、统计、数据来源、标签名称 |
 | GET | `/api/search?q=` | 首页统一搜索；返回带 `type/label/results` 的实体分组，未来可追加 labs/events 而不改首页结构 |
 | GET | `/api/labs` · `/api/labs/{id}` | 实验室列表（可按 q / topic / professor / org / area 过滤）与详情（含相关课程及理由） |
+| GET | `/api/faculty` | 教师卡片（可按 q / program / tag 过滤）；返回 `programs`（各名单的来源与核验日期）和 `people` |
 | GET | `/api/opportunities` | 全校范围的研究入口（如 URS，带核验日期）；各实验室的加入链接随 `/api/labs` 返回 |
 | GET | `/api/events?q=` | 按关键词实时查询 today.wisc.edu 活动；`status` 为 live / stale / unavailable；`ends_at` 只在日历公布了结束时间时才有值 |
 | GET | `/api/programs` · `/api/programs/{id}` | 专业列表 / 要求树 |
@@ -202,6 +203,12 @@ python scripts/validate_discovery.py --strict --max-age-days 60   # 把过期条
 ### 实验室领域
 
 每个实验室有一个主领域（`field`）。领域重叠时可以加 `also_fields`（其他领域的 id 列表），按任一领域筛选都能找到它，列表仍然只显示在主领域下。CS 不拆成多个大类，CS 内部的方向用 area 标签表示。目前领域：计算机、物理与天文、健康与医学影像、电子与计算机工程、生物医学工程、统计与数据科学、数学、食品科学、生物化学。化学、遗传学、神经科学、动物与乳品科学、心理学的官方页面只有“怎么找实验室”的说明，没有可读取的实验室名单，所以只在 Opportunities 页放了入口链接。心理学系只有一份“哪些实验室在招本科生”的表格，没有可读取的实验室名单，所以只放了官方入口链接（Opportunities 页），没有逐个录入。
+
+### 教师卡片
+
+`/discover/faculty` 列出 CS、ECE、遗传学三个名单里的教师（共 190 位），每张卡片有首字母头像、所在系、研究方向、标签，以及指向系里个人主页的链接；点标签即可筛选，也可按系和关键词搜索。数据来自各系官方页面，用内置浏览器读取：CS 来自 research groups 页（人名和所属研究组），ECE 来自 8 个研究方向页的 faculty advisors，遗传学来自 PhD mentors 页（人名、所在系、一行研究方向）。标签只来自这些页面本身：CS 和 ECE 用研究组或方向名；遗传学用关键词规则从那一行研究方向里匹配（例如含 “plant” 记为 Plants），匹配不到时用所在系名。研究方向文字不是自己写的，页面上没有的就不写。
+
+**不存放教授的照片**，也不链接照片地址：卡片用首字母头像，照片、论文和联系方式在系里的个人页，点链接就能看到。数据校验会拒绝 `photo`、`image` 一类的字段。个人或实验室网站只在 https 且来自官方页面时才加（现在还没有加）。同一个人在两个系都有名单时（如 Kassem Fawaz）会出现两张卡片。
 
 ### 准备指南（学生岗位与研究机会）
 

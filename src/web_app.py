@@ -191,7 +191,9 @@ async def faculty(request: Request) -> JSONResponse:
         "people": s.discovery.list_faculty(
             query=request.query_params.get("q", ""),
             program=request.query_params.get("program", ""),
-            tag=request.query_params.get("tag", "")),
+            tag=request.query_params.get("tag", ""),
+            theme=request.query_params.get("theme", "")),
+        "themes": s.discovery.faculty_theme_counts(),
     })
 
 

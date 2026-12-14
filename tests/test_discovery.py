@@ -151,6 +151,26 @@ class DiscoveryDataQualityTests(unittest.TestCase):
         self.assertTrue(index.list_faculty(query="zebrafish"))
         self.assertEqual(index.list_faculty(query="zzzz-no-such-topic"), [])
 
+    def test_themes_come_only_from_words_on_the_person_own_card(self):
+        index = self.load()
+        for person in index.list_faculty():
+            text = " ".join([*person["tags"], person["direction"]]).casefold()
+            for theme in person["themes"]:
+                self.assertTrue(any(word in text for word in {
+                    "ML and AI": ("machine learning", "artificial intelligence", "ai ", "deep learning", "neural", "generative", "data mining", "statistical learning"),
+                    "Neuroscience": ("neuro", "brain", "cognit", "synap", "cortex"),
+                    "Imaging and Optics": ("imaging", "optic", "photon", "microscop", "cryo", "x-ray", "tomograph", "mri", "spectroscop"),
+                    "Computational Biology": ("computational biolog", "bioinformatic", "genomic", "systems biology", "phylogen", "statistical genetics", "gene expression"),
+                    "Quantum": ("quantum",), "Microbes": ("microb", "bacteri", "virus", "viral", "pathogen", "phage", "fung", "yeast"),
+                    "Health and Medicine": ("clinical", "medicine", "medical", "disease", "cancer", "diabet", "patholog", "therapeutic", "epidemiolog", "public health", "precision nutrition"),
+                    "Sustainability and Energy": ("sustainab", "renewable", "energy systems", "power systems", "climate", "environment", "solar", "battery"),
+                }[theme]), f'{person["id"]}: {theme}')
+        quantum = index.list_faculty(theme="quantum")
+        self.assertTrue(quantum and {p["program"] for p in quantum} >= {"physics", "ece", "computer-sciences"})
+        self.assertEqual(index.list_faculty(theme="no-such-theme"), [])
+        counts = {t["name"]: t["count"] for t in index.faculty_theme_counts()}
+        self.assertEqual(counts["Quantum"], len(quantum))
+
     def test_duplicate_ids_are_rejected_instead_of_overwritten(self):
         self.assertRejected(lambda d: d["labs"].append(copy.deepcopy(d["labs"][0])), "duplicate labs id")
 

@@ -33,6 +33,27 @@ def _checked_date(value, where: str) -> date:
     return checked
 
 
+# Cross-department themes for faculty cards. A theme is never stored in the data and never judged by hand:
+# it is assigned only when the person's own tags or research line (as the department wrote them) contain
+# one of these words, so every theme on a card can be traced to text on the department's page.
+FACULTY_THEMES = (
+    ("ML and AI", r"machine learning|artificial intelligence|\bAI\b|deep learning|neural network|generative|data mining|statistical learning"),
+    ("Neuroscience", r"neuro|brain|cognit|synap|cortex"),
+    ("Imaging and Optics", r"imaging|optic|photon|microscop|cryo-?em|x-ray|tomograph|\bMRI\b|spectroscop"),
+    ("Computational Biology", r"computational biolog|bioinformatic|genomic|systems biology|phylogen|statistical genetics|gene expression"),
+    ("Quantum", r"quantum"),
+    ("Microbes", r"microb|bacteri|virus|viral|pathogen|phage|fung|yeast"),
+    ("Health and Medicine", r"clinical|medicine|medical|disease|cancer|diabet|patholog|therapeutic|epidemiolog|public health|precision nutrition"),
+    ("Sustainability and Energy", r"sustainab|renewable|energy systems|power systems|climate|environment|solar|battery"),
+)
+_THEME_RX = tuple((name, re.compile(rx, re.I)) for name, rx in FACULTY_THEMES)
+
+
+def faculty_themes(row: dict) -> list[str]:
+    text = " ".join([*row.get("tags", []), row.get("direction", "")])
+    return [name for name, rx in _THEME_RX if rx.search(text)]
+
+
 class DiscoveryIndex:
     def __init__(self, path: str | Path = DEFAULT_PATH):
         data = json.loads(Path(path).read_text(encoding="utf-8"))
@@ -219,12 +240,14 @@ class DiscoveryIndex:
             rows = [row for row in rows if field == row["field"] or field in row.get("also_fields", [])]
         return [self._resolve_lab(row) for row in sorted(rows, key=lambda row: row["name"])]
 
-    def list_faculty(self, query: str = "", program: str = "", tag: str = "") -> list[dict]:
+    def list_faculty(self, query: str = "", program: str = "", tag: str = "", theme: str = "") -> list[dict]:
         rows = list(self.faculty.values())
         if program:
             rows = [row for row in rows if row["program"] == program]
         if tag:
             rows = [row for row in rows if tag.casefold() in {t.casefold() for t in row["tags"]}]
+        if theme:
+            rows = [row for row in rows if theme.casefold() in {t.casefold() for t in faculty_themes(row)}]
         if query:
             rows = [row for row in rows if self._contains(
                 {"name": row["name"], "department": row["department"], "summary": row["direction"], "areas": row["tags"]}, query)]
@@ -232,8 +255,16 @@ class DiscoveryIndex:
         for row in sorted(rows, key=lambda r: (r["program"], r["name"].split()[-1].casefold(), r["name"])):
             item = deepcopy(row)
             item["program_name"] = self.faculty_programs[row["program"]]["name"]
+            item["themes"] = faculty_themes(row)
             out.append(item)
         return out
+
+    def faculty_theme_counts(self) -> list[dict]:
+        counts = {name: 0 for name, _ in FACULTY_THEMES}
+        for row in self.faculty.values():
+            for name in faculty_themes(row):
+                counts[name] += 1
+        return [{"name": name, "count": counts[name]} for name, _ in FACULTY_THEMES]
 
     def lab(self, lab_id: str) -> dict | None:
         row = self.labs.get(lab_id)

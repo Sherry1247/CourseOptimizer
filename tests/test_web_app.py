@@ -66,7 +66,7 @@ class WebAppTests(unittest.TestCase):
         self.assertIn("unique_requirements", comparison)
 
     def test_spa_deep_links(self):
-        for path in ("/plan", "/discover/courses", "/discover/labs", "/discover/faculty", "/opportunities", "/opportunities/guides/resume", "/opportunities/tracker", "/explore/courses", "/courses/COMP%20SCI%20400"):
+        for path in ("/plan", "/discover/courses", "/discover/labs", "/discover/faculty", "/discover/research", "/opportunities", "/opportunities/guides/resume", "/opportunities/tracker", "/explore/courses", "/courses/COMP%20SCI%20400"):
             response = self.client.get(path)
             self.assertEqual(response.status_code, 200)
             self.assertIn("BadgerPlan", response.text)
@@ -78,6 +78,10 @@ class WebAppTests(unittest.TestCase):
         filtered = self.client.get("/api/faculty?program=genetics&q=zebrafish").json()["people"]
         self.assertTrue(filtered and all(p["program"] == "genetics" for p in filtered))
         self.assertEqual(self.client.get("/api/faculty?tag=no-such-tag").json()["people"], [])
+        themed = self.client.get("/api/faculty?theme=Quantum").json()
+        self.assertTrue(themed["people"] and all("Quantum" in p["themes"] for p in themed["people"]))
+        self.assertEqual({t["name"] for t in themed["themes"]}, {"ML and AI", "Neuroscience", "Imaging and Optics", "Computational Biology", "Quantum", "Microbes", "Health and Medicine", "Sustainability and Energy"})
+        self.assertEqual(self.client.get("/api/faculty?theme=no-such-theme").json()["people"], [])
 
     def test_transcript_review_is_conservative(self):
         response = self.client.post("/api/transcript/parse", json={

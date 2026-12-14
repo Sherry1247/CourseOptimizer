@@ -2884,3 +2884,13 @@ dialog { overflow-x: hidden; }
 .faculty-card .tag { border: 1px solid var(--line, #d9d9d9); border-radius: 999px; padding: 2px 10px; background: transparent; color: inherit; font: inherit; font-size: .8rem; cursor: pointer; }
 .faculty-card .tag:hover, .faculty-card .tag:focus-visible { border-color: #c5050c; }
 .faculty-links { display: flex; flex-wrap: wrap; gap: 12px; font-size: .9rem; }
+.dept-menu { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; align-items: flex-start; }
+.dept-item { position: relative; }
+.dept-chip { border: 1px solid var(--line, #d9d9d9); border-radius: 999px; padding: 6px 14px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.dept-chip.on { background: #c5050c; border-color: #c5050c; color: #fff; }
+.dept-chip.on .subtle { color: inherit; opacity: .85; }
+.sub-menu { display: none; position: absolute; z-index: 5; top: 100%; left: 0; min-width: 260px; max-height: 60vh; overflow: auto; padding: 6px; margin-top: 2px; border: 1px solid var(--line, #d9d9d9); border-radius: 10px; background: var(--panel, #fff); box-shadow: 0 6px 18px rgba(0,0,0,.15); }
+.dept-item:hover .sub-menu, .dept-item:focus-within .sub-menu { display: block; }
+.sub-item { display: flex; justify-content: space-between; gap: 12px; width: 100%; text-align: left; padding: 6px 8px; border: 0; border-radius: 6px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.sub-item:hover, .sub-item:focus-visible { background: rgba(197,5,12,.1); }
+.sub-item.on { font-weight: 700; }

@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { initials, facultyFilterOptions, facultyCardHtml, facultyListHtml } from "../../web/static/faculty.js";
+import { initials, facultyFilterOptions, facultyCardHtml, facultyListHtml, facultyMenuHtml } from "../../web/static/faculty.js";
 
 const programs = [{ id: "cs", name: "Computer Sciences", note: "Listed groups.", source_url: "https://www.cs.wisc.edu/research/research-groups/", last_verified_at: "2026-12-14" },
   { id: "gen", name: "Genetics", note: "Mentors.", source_url: "https://genetics.wisc.edu/faculty-and-trainers/", last_verified_at: "2026-12-14" }];
-const person = (over = {}) => ({ id: "cs-x", name: "Sharon Li", program: "cs", department: "Computer Sciences", direction: "Listed in <groups>.", tags: ["Machine Learning", "Theory"],
+const person = (over = {}) => ({ id: "cs-x", name: "Sharon Li", program: "cs", department: "Computer Sciences", direction: "Machine Learning, Theory", tags: ["Machine Learning", "Theory"],
   profile_url: "https://www.cs.wisc.edu/staff/li-sharon/", ...over });
 
 test("initials use the first and last word and skip nicknames", () => {
@@ -21,7 +21,8 @@ test("a card shows an initials avatar, links to the profile, and never an image"
   assert.match(html, /href="https:\/\/www\.cs\.wisc\.edu\/staff\/li-sharon\/"/);
   assert.match(html, /data-faculty-tag="Machine Learning"/);
   assert.doesNotMatch(html, /<img/i);
-  assert.match(html, /&lt;groups&gt;/);
+  assert.doesNotMatch(html, /<p>Machine Learning, Theory<\/p>/, "department-listed areas are shown only as tags");
+  assert.match(facultyCardHtml(person({ direction: "Plant <b>biology</b>" })), /<p>Plant &lt;b&gt;biology&lt;\/b&gt;<\/p>/);
   assert.doesNotMatch(html, /Lab or personal site/);
 });
 
@@ -44,4 +45,15 @@ test("the list groups people under their program with its source and check date"
   assert.match(html, /Checked 2026-12-14/);
   assert.match(facultyListHtml([], programs), /No matching faculty/);
   assert.doesNotMatch(facultyListHtml([person()], programs), /Genetics <span/);
+});
+
+test("the menu lists each department with its own research areas, counted, and marks the selection", () => {
+  const people = [person(), person({ id: "b", tags: ["Theory"] }), person({ id: "g", program: "gen", tags: ["Plants"] })];
+  const html = facultyMenuHtml(people, programs, "cs", "Theory");
+  assert.match(html, /data-faculty-program="cs"[^>]*>Computer Sciences/);
+  assert.match(html, /class="sub-item on" data-faculty-program="cs" data-faculty-tag="Theory">Theory <span class="subtle">2<\/span>/);
+  assert.match(html, /data-faculty-program="gen" data-faculty-tag="Plants"/);
+  assert.doesNotMatch(html, /data-faculty-program="gen" data-faculty-tag="Theory"/);
+  assert.match(html, /class="dept-chip" data-faculty-program="" aria-pressed="false">All|class="dept-chip" data-faculty-program=""/);
+  assert.match(facultyMenuHtml(people, programs), /dept-chip on" data-faculty-program="" aria-pressed="true"/);
 });

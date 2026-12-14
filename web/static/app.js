@@ -2,7 +2,7 @@
 import * as TX from "/static/transcript.js?v=20261206-p0-2";
 import * as SCH from "/static/schedule.js?v=20261213-saved";
 import * as LAB from "/static/labs.js?v=20261214-fields";
-import * as FAC from "/static/faculty.js?v=20261214-faculty";
+import * as FAC from "/static/faculty.js?v=20261214-faculty2";
 import * as OPP from "/static/opportunities.js?v=20261214-sheet";
 import * as GUIDE from "/static/guides.js?v=20261213-guides";
 import * as SAVED from "/static/saved.js?v=20261214-sheet";
@@ -1920,27 +1920,34 @@ async function renderLabList() {
   } catch (error) { if (request === labRequest) target.innerHTML = `<p class="subtle">${esc(error.message)}</p>`; }
 }
 
-const FACULTY_FILTERS = { q: "facultySearch", program: "facultyProgram", tag: "facultyTag" };
+const FACULTY_PARAMS = ["q", "program", "tag"];
 let facultyRequest = 0, facultyBound = false;
 
 function bindFaculty() {
   if (facultyBound) return;
   facultyBound = true;
   let timer;
-  const update = () => {
-    const p = new URLSearchParams();
-    Object.entries(FACULTY_FILTERS).forEach(([key, id]) => { const v = $(`#${id}`).value.trim(); if (v) p.set(key, v); });
+  const go = changes => {
+    const p = new URLSearchParams(location.search);
+    Object.entries(changes).forEach(([key, value]) => value ? p.set(key, value) : p.delete(key));
     history.replaceState({}, "", `/discover/faculty${p.size ? `?${p}` : ""}`);
     renderFaculty();
   };
-  $("#facultyForm").addEventListener("submit", e => { e.preventDefault(); update(); });
-  $("#facultySearch").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(update, 220); });
-  ["facultyProgram", "facultyTag"].forEach(id => $(`#${id}`).addEventListener("change", update));
+  $("#facultyForm").addEventListener("submit", e => e.preventDefault());
+  $("#facultySearch").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => go({ q: $("#facultySearch").value.trim() }), 220); });
+  const pick = e => {
+    const b = e.target.closest("[data-faculty-program],[data-faculty-tag]");
+    if (!b) return;
+    go({ program: b.dataset.facultyProgram ?? new URLSearchParams(location.search).get("program") ?? "", tag: b.dataset.facultyTag ?? "" });
+    document.activeElement?.blur?.();
+  };
+  $("#facultyMenu").addEventListener("click", pick);
   $("#facultyResults").addEventListener("click", e => {
     const tag = e.target.closest("[data-faculty-tag]");
     if (!tag) return;
-    $("#facultyTag").value = tag.dataset.facultyTag;
-    update();
+    const card = tag.closest("[data-program]");
+    go({ program: card?.dataset.program || "", tag: tag.dataset.facultyTag });
+    scrollTo?.(0, 0);
   });
 }
 
@@ -1949,15 +1956,13 @@ async function renderFaculty() {
   const request = ++facultyRequest, target = $("#facultyResults");
   try {
     const everyone = await api("/api/faculty");
-    if ($("#facultyTag").options.length === 1) {
-      const options = FAC.facultyFilterOptions(everyone.people, everyone.programs);
-      options.programs.forEach(o => $("#facultyProgram").add(new Option(o.name, o.id)));
-      options.tags.forEach(t => $("#facultyTag").add(new Option(`${t.name} (${t.count})`, t.name)));
-    }
     const p = new URLSearchParams(location.search);
-    Object.entries(FACULTY_FILTERS).forEach(([key, id]) => { const control = $(`#${id}`); if (control !== document.activeElement) control.value = p.get(key) || ""; });
+    const search = $("#facultySearch");
+    if (search !== document.activeElement) search.value = p.get("q") || "";
     const result = location.search ? await api(`/api/faculty${location.search}`) : everyone;
-    if (request === facultyRequest) target.innerHTML = FAC.facultyListHtml(result.people, result.programs);
+    if (request !== facultyRequest) return;
+    $("#facultyMenu").innerHTML = FAC.facultyMenuHtml(everyone.people, everyone.programs, p.get("program") || "", p.get("tag") || "");
+    target.innerHTML = FAC.facultyListHtml(result.people, result.programs);
   } catch (error) { if (request === facultyRequest) target.innerHTML = `<p class="subtle">${esc(error.message)}</p>`; }
 }
 

@@ -77,6 +77,9 @@
 | ECE 研究页（engineering.wisc.edu 的 ECE research 页） | 列出 8 个研究方向和 10 个研究中心及链接 | 取其中 5 个中心作为实验室条目（WEMPEC、PSERC、MOCVD 实验室、MRSEC、WCNT），WQI 加为 ECE 的第二领域 |
 | BME 的 Biomedical Imaging and Optics 页 | 列出 LOCI、MERI、Forward BIO 等机构及链接；教授只链到院系目录，没有各自的实验室网站 | 取 LOCI、MERI、Forward BIO；教授名字只在页面写明的地方使用（LOCI：Kevin Eliceiri） |
 | 统计系的 collaborative network 页 | 列出合作项目，没有本科实验室名单 | 只取 Data Science Institute 一条 |
+| 数学系 research-for-students 页和 MXM 本科生页 | 点名了 MXM（每学期的本科生研究项目）和 Madison Applied Mathematics Laboratory | 两个都收为实验室条目 |
+| 食品科学系 Sensory Analysis Laboratory 页 | 一个提供感官评价服务并参与研究项目的实验室 | 收为条目；是否接收本科生页面没写，状态 unknown |
+| 化学、生物化学、遗传学、神经科学、动物与乳品科学系的本科研究页 | 都是“怎么找实验室”的说明，没有读到可点名的实验室名单（神经科学训练项目只有研究生项目） | 只加官方入口链接，不录入实验室 |
 | 心理学系本科研究页 | 实验室名单是一份表格（哪些在招本科生、怎么申请），页面里读不到内容 | 只记链接，不录入实验室 |
 
 这一轮新增 22 个实验室（Physics 11 个，CS 2 个，ECE 5 个，BME 3 个，Statistics 1 个），都只写了官方页面上有的内容；Physics 和 CS 页面上教授只有姓氏，所以 `professors` 留空，没有用记忆补全；只有 LOCI 的页面写明了全名，就填了这一个。

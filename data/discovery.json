@@ -24,6 +24,36 @@
       "summary": "The department keeps a sheet of Psychology and affiliated labs that says which are taking Psychology undergraduates and how to join, plus application tips. Students find labs through its six research areas.",
       "url": "https://psych.wisc.edu/undergraduate-program/undergraduate-research-opportunities/",
       "last_verified_at": "2026-12-14"
+    },
+    {
+      "title": "Chemistry undergraduate research",
+      "summary": "The department's undergraduate research site explains how to find a research group, which chemistry areas exist, and the authorization form and courses for credit. It advises contacting eight to ten advisors.",
+      "url": "https://undergradresearch.chem.wisc.edu/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "title": "Biochemistry undergraduate research",
+      "summary": "Find a faculty member who leads a lab and wants you to join. The page points to the department's research areas, the faculty list and the Wisconsin Discovery Portal.",
+      "url": "https://biochem.wisc.edu/academics/undergraduate-major-programs/undergraduate-research-opportunities/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "title": "Genetics and Genomics undergraduate program",
+      "summary": "The department's undergraduate page explains how to find a research lab among the hundreds that use genetic methods across campus, and lists affiliated labs.",
+      "url": "https://genetics.wisc.edu/undergraduate-program/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "title": "Neuroscience at UW–Madison (undergraduates)",
+      "summary": "The Neuroscience Training Program is graduate-only; it tells undergraduates to contact the neurobiology major advisors, and describes undergraduate research credit (NTP 699).",
+      "url": "https://ntp.neuroscience.wisc.edu/undergraduates/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "title": "Animal and Dairy Sciences",
+      "summary": "The department's site covers its research, faculty and farm units. Research spans nutrition, genetics, reproduction, microbiology, animal behavior and meat science; contact faculty directly.",
+      "url": "https://andysci.wisc.edu/",
+      "last_verified_at": "2026-12-14"
     }
   ],
   "orgs": [
@@ -130,6 +160,34 @@
       "url": "https://stat.wisc.edu/",
       "source_url": "https://stat.wisc.edu/collaborative-network/",
       "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "math",
+      "type": "department",
+      "name": "Mathematics",
+      "aliases": ["MATH"],
+      "url": "https://math.wisc.edu/",
+      "source_url": "https://math.wisc.edu/research-for-students/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "cals",
+      "type": "college",
+      "name": "College of Agricultural and Life Sciences",
+      "aliases": ["CALS"],
+      "url": "https://cals.wisc.edu/",
+      "source_url": "https://parent.wisc.edu/resources/academics-2/",
+      "last_verified_at": "2026-12-14"
+    },
+    {
+      "id": "foodsci",
+      "type": "department",
+      "name": "Food Science",
+      "aliases": ["Food Sci"],
+      "url": "https://foodsci.wisc.edu/",
+      "source_url": "https://foodsci.wisc.edu/sensory-lab/",
+      "last_verified_at": "2026-12-14",
+      "parent_id": "cals"
     }
   ],
   "labs": [
@@ -1087,6 +1145,78 @@
       "last_verified_at": "2026-12-14",
       "recruiting_status": "unknown",
       "courses": []
+    },
+    {
+      "id": "mxm",
+      "name": "Madison Experimental Mathematics Lab (MXM)",
+      "summary": "Each semester it runs an undergraduate research program in which small teams work on a project in an active area of mathematics, mentored by a graduate student and a faculty member.",
+      "field": "mathematics",
+      "affiliations": [
+        {
+          "org_id": "math",
+          "relation": "home",
+          "source_url": "https://mxm.math.wisc.edu/join-mxm/undergraduates/",
+          "last_verified_at": "2026-12-14"
+        }
+      ],
+      "areas": ["Experimental mathematics"],
+      "topics": ["undergraduate research", "mathematics"],
+      "skills": [],
+      "professors": [],
+      "website_url": "https://mxm.math.wisc.edu/",
+      "source_url": "https://mxm.math.wisc.edu/join-mxm/undergraduates/",
+      "source_name": "MXM: undergraduates",
+      "last_verified_at": "2026-12-14",
+      "recruiting_status": "unknown",
+      "courses": []
+    },
+    {
+      "id": "maml",
+      "name": "Madison Applied Mathematics Laboratory",
+      "summary": "An interdisciplinary research lab focused on fluid-structure interactions and soft matter physics, listed on the Math department's research-for-students page.",
+      "field": "mathematics",
+      "affiliations": [
+        {
+          "org_id": "math",
+          "relation": "home",
+          "source_url": "https://math.wisc.edu/research-for-students/",
+          "last_verified_at": "2026-12-14"
+        }
+      ],
+      "areas": ["Applied mathematics"],
+      "topics": ["fluid-structure interaction", "soft matter"],
+      "skills": [],
+      "professors": [],
+      "website_url": "https://math.wisc.edu/research-for-students/",
+      "source_url": "https://math.wisc.edu/research-for-students/",
+      "source_name": "UW–Madison Mathematics: research for students",
+      "last_verified_at": "2026-12-14",
+      "recruiting_status": "unknown",
+      "courses": []
+    },
+    {
+      "id": "sensory-lab",
+      "name": "Sensory Analysis Laboratory",
+      "summary": "Provides sensory evaluation services to industry and university researchers and takes part in research projects on food products; located in Babcock Hall.",
+      "field": "food-science",
+      "affiliations": [
+        {
+          "org_id": "foodsci",
+          "relation": "home",
+          "source_url": "https://foodsci.wisc.edu/sensory-lab/",
+          "last_verified_at": "2026-12-14"
+        }
+      ],
+      "areas": ["Sensory science"],
+      "topics": ["sensory evaluation", "food products"],
+      "skills": [],
+      "professors": [],
+      "website_url": "https://foodsci.wisc.edu/sensory-lab/",
+      "source_url": "https://foodsci.wisc.edu/sensory-lab/",
+      "source_name": "UW–Madison Food Science: Sensory Analysis Laboratory",
+      "last_verified_at": "2026-12-14",
+      "recruiting_status": "unknown",
+      "courses": []
     }
   ],
   "fields": [
@@ -1113,6 +1243,14 @@
     {
       "id": "statistics",
       "name": "Statistics and data science"
+    },
+    {
+      "id": "mathematics",
+      "name": "Mathematics"
+    },
+    {
+      "id": "food-science",
+      "name": "Food science"
     }
   ]
 }

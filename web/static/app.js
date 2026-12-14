@@ -1295,6 +1295,7 @@ async function init() {
   if (state.plan) { renderBoard(); validateSoon(0); }
   if (!state.settings.majors.length) addMajorRow();
   renderRoute();
+  restoreScroll(history.state?.scrollY);
   renderHome();
   $("#datesIcs").addEventListener("click", downloadDatesIcs);
 }
@@ -1306,11 +1307,29 @@ function bindRouter() {
     e.preventDefault();
     navigate(link.getAttribute("href"));
   });
-  window.addEventListener("popstate", renderRoute);
+  // Back and forward put the page where it was. Lists load after the route renders,
+  // so restoreScroll keeps trying until the page is long enough.
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  window.addEventListener("popstate", () => { renderRoute(); restoreScroll(history.state?.scrollY); });
+  window.addEventListener("pagehide", rememberScroll);
+}
+
+function rememberScroll() {
+  try { history.replaceState({ ...history.state, scrollY: Math.round(window.scrollY) }, ""); } catch { /* unavailable */ }
+}
+
+function restoreScroll(y = 0) {
+  let tries = 0;
+  const step = () => {
+    window.scrollTo(0, y);
+    if (Math.abs(window.scrollY - y) > 2 && ++tries < 30) setTimeout(step, 100);
+  };
+  step();
 }
 
 function navigate(url, replace = false) {
   const target = new URL(url, location.origin);
+  if (!replace) rememberScroll();
   history[replace ? "replaceState" : "pushState"]({}, "", target.pathname + target.search);
   closeDrawer();
   closeSettings();
@@ -1346,8 +1365,9 @@ function renderRoute() {
   syncChrome();
   $("#planNav").classList.toggle("hidden", area !== "plan");
   $("#discoverNav").classList.toggle("hidden", area !== "discover");
-  $$(".primary-nav a").forEach(a => a.classList.toggle("active", a.dataset.nav === area));
-  $$(".context-nav a").forEach(a => a.classList.toggle("active", new URL(a.href).pathname === path));
+  const current = (a, on) => { a.classList.toggle("active", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); };
+  $$(".primary-nav a").forEach(a => current(a, a.dataset.nav === area));
+  $$(".context-nav a").forEach(a => current(a, new URL(a.href).pathname === path));
   document.title = `${routeTitle(view)} · BadgerPlan`;
 }
 
@@ -1390,11 +1410,23 @@ let homeTimer;
 function bindHomeSearch() {
   const input = $("#homeSearch");
   input.addEventListener("input", () => { clearTimeout(homeTimer); homeTimer = setTimeout(runHomeSearch, 160); });
+  const box = $("#homeSearchResults");
+  const options = () => $$(".search-result", box);
   input.addEventListener("keydown", e => {
     if (e.key === "Enter" && input.value.trim()) { e.preventDefault(); navigate(`/discover/courses?q=${enc(input.value.trim())}`); }
     if (e.key === "Escape") closeHomeResults();
+    if (e.key === "ArrowDown" && !box.classList.contains("hidden")) { e.preventDefault(); options()[0]?.focus(); }
   });
-  input.addEventListener("blur", () => setTimeout(closeHomeResults, 180));
+  box.addEventListener("keydown", e => {
+    const list = options(), at = list.indexOf(document.activeElement);
+    if (e.key === "ArrowDown") { e.preventDefault(); list[Math.min(at + 1, list.length - 1)]?.focus(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); (at <= 0 ? input : list[at - 1]).focus(); }
+    else if (e.key === "Escape") { closeHomeResults(); input.focus(); }
+  });
+  // Close only once focus has left both the field and its results, so Tab and the arrow keys can reach them.
+  const closeIfAway = () => setTimeout(() => { if (document.activeElement !== input && !box.contains(document.activeElement)) closeHomeResults(); }, 180);
+  input.addEventListener("blur", closeIfAway);
+  box.addEventListener("focusout", closeIfAway);
 }
 
 async function runHomeSearch() {
@@ -1408,7 +1440,7 @@ async function runHomeSearch() {
     box.innerHTML = html || empty;
     box.classList.remove("hidden"); input.setAttribute("aria-expanded", "true");
     clearTimeout(eventsTimer);
-    if (q.length >= 3) eventsTimer = setTimeout(() => addLiveEvents(q, html), 300);
+    if (q.length >= 3) eventsTimer = setTimeout(() => addLiveEvents(q), 300);
   } catch (error) { box.innerHTML = `<div class="combo-item">${esc(error.message)}</div>`; box.classList.remove("hidden"); }
 }
 function searchGroupHtml(label, results) {
@@ -1416,7 +1448,8 @@ function searchGroupHtml(label, results) {
 }
 // Appended after the catalog results, once the user pauses typing.
 let eventsTimer;
-async function addLiveEvents(q, catalogHtml) {
+// Added to the end of the list, never by redrawing it, so a result the keyboard is on keeps focus.
+async function addLiveEvents(q) {
   const data = await api(`/api/events?q=${enc(q)}`).catch(() => ({ status: "unavailable", results: [] }));
   if ($("#homeSearch").value.trim() !== q) return;
   const results = data.results.map(e => ({
@@ -1425,7 +1458,8 @@ async function addLiveEvents(q, catalogHtml) {
   }));
   let extra = results.length ? searchGroupHtml(data.status === "stale" ? "Events (may be out of date)" : "Events", results) : "";
   if (data.status === "unavailable") extra = searchGroupHtml("Events", [{ href: "https://today.wisc.edu/", title: "Live events are unavailable", meta: "Open the UW events calendar ↗" }]);
-  if (extra) $("#homeSearchResults").innerHTML = catalogHtml + extra;
+  const box = $("#homeSearchResults");
+  if (extra && !box.querySelector("[data-events-group]")) box.insertAdjacentHTML("beforeend", `<div data-events-group role="presentation">${extra}</div>`);
 }
 function closeHomeResults() { $("#homeSearchResults").classList.add("hidden"); $("#homeSearch").setAttribute("aria-expanded", "false"); }
 

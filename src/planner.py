@@ -35,6 +35,8 @@ SEASONS = ["Winter", "Spring", "Summer", "Fall"]
 SEASON_ORDER = {season: index for index, season in enumerate(SEASONS)}
 SHORT_SEASONS = {"Winter", "Summer"}
 CURRENT_YEAR = 2026
+MAX_MAJORS = 4
+MAX_CERTIFICATES = 3
 PLACEHOLDER_PREFIX = "ELECTIVE"
 GENED_PREFIX = "GENED"
 
@@ -115,8 +117,8 @@ class PlanRequest:
         programs = [p for p in payload.get("programs") or [] if p]
         if not programs:
             raise ValueError("Choose at least one major")
-        if len(programs) > 3:
-            raise ValueError("At most three majors are supported")
+        if len(programs) > MAX_MAJORS + MAX_CERTIFICATES:
+            raise ValueError(f"At most {MAX_MAJORS} majors and {MAX_CERTIFICATES} certificates are supported")
         request = cls(
             program_ids=programs,
             start_season=payload.get("startSeason", "Fall"),

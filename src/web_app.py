@@ -14,6 +14,7 @@ import mimetypes
 import os
 from pathlib import Path
 import threading
+import time
 import base64
 import binascii
 from io import BytesIO
@@ -30,10 +31,13 @@ from starlette.staticfiles import StaticFiles
 import catalog_db as db
 import discovery as discovery_data
 from live_events import LiveEvents
+from live_certificates import LiveCertificates
+from ingest.codes import CodeIndex
+from ingest.guide_parser import ProgramParser
 from analysis import compare_programs, rank_second_majors
 from degree_rules import PROFILES, degree_rules, gened_rules
 from ingest.designations import TAG_LABELS
-from planner import PlanRequest, generate_plan, validate_plan
+from planner import MAX_CERTIFICATES, MAX_MAJORS, PlanRequest, generate_plan, validate_plan
 from transcript import parse_transcript, resolve_candidates
 import enroll
 import timeline as tl
@@ -64,15 +68,39 @@ class CatalogState:
         self.enroll = enroll.EnrollStore()
         self.discovery = discovery_data.DiscoveryIndex()
         self.events = LiveEvents()
+        self.certificates = LiveCertificates()
+        self._certificate_programs: dict[str, tuple[float, dict]] = {}
+        self._parser: ProgramParser | None = None
 
     def program(self, program_id: str) -> dict:
         if program_id not in self._programs:
             with self.lock:
                 loaded = db.load_program(self.connection, program_id)
             if not loaded:
-                raise KeyError(f"Unknown program: {program_id}")
+                return self.certificate_program(program_id)
             self._programs[program_id] = loaded
         return self._programs[program_id]
+
+    def certificate_program(self, program_id: str) -> dict:
+        """A certificate read from the Guide; re-read after ten minutes so changes show up."""
+        now = time.time()
+        hit = self._certificate_programs.get(program_id)
+        if hit and now - hit[0] < 600:
+            return hit[1]
+        raw, item, status, fetched_at = self.certificates.raw(program_id)
+        if not item:
+            raise KeyError(f"Unknown program: {program_id}")
+        if not raw:
+            raise KeyError("This certificate could not be read from guide.wisc.edu right now. Try again later.")
+        if self._parser is None:
+            self._parser = ProgramParser(CodeIndex(list(self.courses)), {code: float(info["credits"][0] or 3) for code, info in self.courses.items()})
+        program = self._parser.parse({**raw, "name": item["name"]})
+        program.update({
+            "parent_id": None, "profile": "GENERIC", "has_named_options": False, "named_options": [],
+            "guide_url": program["url"], "certificate": True, "source_status": status, "fetched_at": fetched_at,
+        })
+        self._certificate_programs[program_id] = (now, program)
+        return program
 
     def all_programs(self) -> list[dict]:
         return [self.program(p["id"]) for p in self.program_index]
@@ -133,6 +161,14 @@ async def meta(_: Request) -> JSONResponse:
         "profiles": {key: title for key, (title, _) in PROFILES.items()},
         "public": PUBLIC,
         "discovery": {"built_at": s.discovery.built_at},
+    })
+
+
+async def certificates(_: Request) -> JSONResponse:
+    listing = await run_in_threadpool(state().certificates.listing)
+    return JSONResponse({
+        "status": listing["status"], "fetched_at": listing["fetched_at"], "source": listing["source"],
+        "certificates": [{"id": row["id"], "name": row["name"], "url": row["url"]} for row in listing["items"]],
     })
 
 
@@ -251,7 +287,7 @@ async def transcript_parse(request: Request) -> JSONResponse:
 
 async def program_detail(request: Request) -> JSONResponse:
     try:
-        program = state().program(request.path_params["program_id"])
+        program = await run_in_threadpool(state().program, request.path_params["program_id"])
     except KeyError as exc:
         return error(str(exc), 404)
     rules = degree_rules(program["profile"])
@@ -381,7 +417,18 @@ async def compare_majors(request: Request) -> JSONResponse:
 async def _request_and_programs(payload: dict):
     s = state()
     request = PlanRequest.from_payload(payload)
-    loaded = [s.program(pid) for pid in request.program_ids]
+    loaded = await run_in_threadpool(lambda: [s.program(pid) for pid in request.program_ids])
+    majors = [p for p in loaded if not p.get("certificate")]
+    certificates = [p for p in loaded if p.get("certificate")]
+    if not majors:
+        raise ValueError("Choose at least one major")
+    if len(majors) > MAX_MAJORS:
+        raise ValueError(f"At most {MAX_MAJORS} majors are supported")
+    if len(certificates) > MAX_CERTIFICATES:
+        raise ValueError(f"At most {MAX_CERTIFICATES} certificates are supported")
+    # The first major sets the school or college rules, so majors always come first.
+    loaded = majors + certificates
+    request.program_ids = [p["id"] for p in loaded]
     return s, request, loaded
 
 
@@ -526,6 +573,7 @@ routes = [
     Route("/api/instructors", instructors),
     Route("/api/instructors/{instructor_id:path}", instructor),
     Route("/api/programs", programs),
+    Route("/api/certificates", certificates),
     Route("/api/programs/{program_id}", program_detail),
     Route("/api/programs/{program_id}/second-majors", second_majors),
     Route("/api/programs/{program_id}/compare/{second_id}", compare_majors),

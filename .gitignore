@@ -38,3 +38,4 @@ data/*.db-wal
 *.tar.gz
 *.rar
 data/enroll/cache/
+data/certificates/cache/

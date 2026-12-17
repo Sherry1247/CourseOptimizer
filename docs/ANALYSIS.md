@@ -1,68 +1,68 @@
-# CourseOptimizer 审计与完善记录
+# CourseOptimizer audit and improvement log
 
-更新日期：2026-09-30
+Updated: 2026-09-30
 
-## 1. 完善前的问题（第二轮审计）
+## 1. Problems before the improvements (second audit)
 
-第一轮已把架构改成 `SQLite → Python API → 网页`，但数据层几乎是空的：
+The first round moved the architecture to `SQLite → Python API → web page`, but the data layer was nearly empty:
 
-| 问题 | 完善前 | 影响 |
+| Problem | Before | Impact |
 |---|---|---|
-| 先修关系 | 8,958 门课只有 **5 条** prerequisite | 导入器的 AST 解析失败，先修校验形同虚设 |
-| 开课季节 | 27 门课有 Fall/Spring | 其他课程无法判断何时能修 |
-| 专业 | 3 个（CS / Econ / Math），共 16 门必修 | 双专业只是两个短列表取交集 |
-| 要求模型 | 只读 `all_of`；`choose_n` / `min_credits` 未使用 | 无法表达“任选 N 门”“N 学分”“选一个方向” |
-| 学位 / 通识 | 无 | 算不出 120 学分、breadth、Comm A/B、QR 是否满足 |
-| Madgrades / RMP | 30 条 hackathon 假数据 | GPA 显示不可信 |
-| 前端 | 无 audit 面板、无课程详情、无转学分映射 | 离 “DARS” 差距大 |
-| 交叉列名 | `COMP SCI 240` 与 `MATH 240` 被当成两门课 | 专业要求匹配失败 |
+| Prerequisites | Only **5** prerequisite rows for 8,958 courses | The importer's AST parsing failed, so prerequisite checks did nothing |
+| Offering seasons | 27 courses had Fall/Spring | No way to tell when other courses can be taken |
+| Programs | 3 (CS / Econ / Math), 16 required courses in total | A double major was just the intersection of two short lists |
+| Requirement model | Read only `all_of`; `choose_n` / `min_credits` unused | Could not express "choose N courses", "N credits" or "pick one track" |
+| Degree / general education | None | Could not tell whether 120 credits, breadth, Comm A/B or QR were met |
+| Madgrades / RMP | 30 made-up hackathon rows | GPA figures were not trustworthy |
+| Front end | No audit panel, no course detail, no transfer-credit mapping | Far from "DARS" |
+| Cross-listing | `COMP SCI 240` and `MATH 240` treated as two courses | Program requirements failed to match |
 
-## 2. 本轮完成内容
+## 2. What this round delivered
 
-### 数据
+### Data
 
-- **UW Guide 2026–27 全量抓取**：10,445 个课程块（合并交叉列名后 8,982 门课）、204 个本科专业、58 个 named option。`scripts/scrape_uw_guide.py` 可每年重跑，输出与本次浏览器抽取逐字节一致（有测试）。
-- **先修解析器**（`src/requisites.py`）：从 Guide 原文 + 链接课程代码生成 AND/OR 树；处理简写（`MATH 211, 217, or 221`）、已停开课程、`(215 prior to Fall 2024)` 历史注释、句中 `not open to` 互斥、`concurrent enrollment in X` 同学期 co-req、placement、年级要求、ESL 限制。7,830 门课有结构化先修。
-- **Madgrades + RMP**：来自 uwcourses.com 的开源数据仓库（MIT）。8,536 门课的成绩分布（累计 + 最近 10 学期，含授课教师），2,195 位教师的 RMP 汇总。只保存汇总数字，不保存评论。
-- **开课季节**：以 5 年成绩记录为主，发布的 “typically offered” 字段只做并集（该字段在导出中只反映最近一个学期，单独使用会把 SPANISH 101 误判为只在夏季开）。
+- **Full scrape of the UW Guide 2026–27**: 10,445 course blocks (8,982 courses after merging cross-listings), 204 undergraduate majors and 58 named options. `scripts/scrape_uw_guide.py` can be re-run every year, and its output is byte-for-byte identical to this round's browser extraction (there is a test).
+- **Prerequisite parser** (`src/requisites.py`): builds an AND/OR tree from the Guide text plus linked course codes. It handles shorthand (`MATH 211, 217, or 221`), retired courses, historical notes such as `(215 prior to Fall 2024)`, in-sentence `not open to` exclusions, `concurrent enrollment in X` same-term co-requisites, placement, class standing and ESL limits. 7,830 courses have structured prerequisites.
+- **Madgrades + RMP**: from the open-source data repository behind uwcourses.com (MIT). Grade distributions for 8,536 courses (cumulative plus the last 10 terms, with instructors) and RMP summaries for 2,195 instructors. Only summary numbers are kept, never reviews.
+- **Offering seasons**: based mainly on five years of grade records; the published "typically offered" field is used only as a union (in the export it reflects only the latest term, and on its own it would mark SPANISH 101 as a summer-only course).
 
-### 要求解析（`src/ingest/guide_parser.py`）
+### Requirement parsing (`src/ingest/guide_parser.py`)
 
-识别 `Complete one/two:`、`(three required)`、`N credits from`、`one course from four of the eight categories`、`Option A/B`、`X Emphasis` 同级方向、Named Options、表格合计学分行（用来判断“全部必修”还是“学分池”）、段落里的规则句。每个块带置信度：
+Recognizes `Complete one/two:`, `(three required)`, `N credits from`, `one course from four of the eight categories`, `Option A/B`, sibling `X Emphasis` tracks, named options, table total-credit rows (used to tell "all required" from a "credit pool"), and rule sentences inside paragraphs. Each block carries a confidence:
 
-| 置信度 | 专业数 |
+| Confidence | Programs |
 |---|---|
 | high | 137 |
 | medium | 92 |
 | low | 24 |
-| 无固定要求（Individual Major 等） | 9 |
+| no fixed requirements (Individual Major, etc.) | 9 |
 
-### 规划引擎（`src/planner.py` + `src/audit.py`）
+### Planning engine (`src/planner.py` + `src/audit.py`)
 
-1. 按要求块选课，打分考虑：双专业重合（最高权重）、是否同时满足 gen-ed、先修链长度、是否近年开过课、Guide 四年样例、Madgrades GPA（按偏好加权）、互斥课冲突。
-2. 先修展开：OR 分支选最便宜路径；排除“依赖当前课程的已计划课”造成的环（SPANISH 226 ← 204 or 311，而 311 又需要 226）。
-3. 删除被共享课程取代的冗余课，再重新填充。
-4. 学院 / 通识规则用高选课量、低门槛、一次覆盖多个标签的课程补足（不推荐 ESL / ROTC / honors-only）。
-5. 排学期：关键路径优先、co-req 同学期、按学期数推算年级、每学期最多 3 门 400+ 和 2 门历史 GPA < 3.0 的课、专业课均匀分布、选修补足 120 学分并均匀摊开。
-6. 同一个校验函数用于生成结果和用户拖拽后的方案。
+1. Courses are chosen per requirement block, scored on: double-major overlap (highest weight), whether they also satisfy gen-ed, prerequisite-chain length, whether the course has run recently, the Guide's four-year sample, Madgrades GPA (weighted by preference), and conflicts with mutually exclusive courses.
+2. Prerequisite expansion picks the cheapest path through OR branches, and excludes cycles caused by already planned courses that depend on the current one (SPANISH 226 ← 204 or 311, while 311 in turn needs 226).
+3. Redundant courses displaced by shared courses are removed, and the plan is refilled.
+4. College and general-education rules are filled with high-enrollment, low-barrier courses that cover several tags at once (ESL / ROTC / honors-only courses are not recommended).
+5. Term scheduling: critical path first; co-requisites in the same term; class year derived from the term count; at most three 400+ courses and two courses with historical GPA < 3.0 per term; major courses spread evenly; electives fill up to 120 credits and are spread out.
+6. One validation function serves both generated results and plans the user edits by dragging.
 
-### 回归结果
+### Regression results
 
-对全部 253 个有要求的专业逐一生成四年方案（Fall 2026 → Spring 2030，无暑期，15 学分目标）：
+A four-year plan (Fall 2026 → Spring 2030, no summers, 15-credit target) was generated for all 253 programs that have requirements:
 
-| 专业要求满足率 | 专业数 |
+| Requirement satisfaction | Programs |
 |---|---|
 | 100% | 147 |
 | ≥ 90% | 169 |
 | ≥ 75% | 215 |
 | ≥ 50% | 245 |
 
-CS BS + Data Science BS 双专业：两个专业、学院与 Core GenEd 全部满足，9 门课共享，无先修冲突。
+CS BS + Data Science BS double major: both programs, the college and Core GenEd are all satisfied, 9 courses are shared, and there are no prerequisite conflicts.
 
-## 3. 仍需人工或后续工作
+## 3. Still needs manual or follow-up work
 
-1. **低置信专业**：音乐表演各方向、亚洲语言（按语种选一条路线）、Agroecology、Horticulture 等要求结构特殊，需要逐个人工校对或写专门规则。
-2. **学分上限与重复计算**：各学院对双专业共享学分、major 内 “只能计一次” 的限制目前只在文字中提示。
-3. **Course Search & Enroll 实时 section 数据**（时间冲突、座位）未接入；Madgrades 历史有约一学期延迟。
-4. **AP/IB 学分对照表**：目前由学生手动映射到 UW 课程；可以抓取 UW 官方 AP 表自动映射。
-5. **多人部署**：需要账户、鉴权和 PostgreSQL 后再对外提供服务。
+1. **Low-confidence programs**: music-performance tracks, Asian languages (choose one route per language), Agroecology, Horticulture and others have unusual requirement structures and need a manual review or dedicated rules.
+2. **Credit caps and double counting**: each college's limits on credits shared between double majors, and "counts only once" limits inside a major, are currently only noted in text.
+3. **Live Course Search & Enroll section data** (time conflicts, seats) was not connected at the time of this audit; Madgrades history lags by about one term. *(Update: sections, term dates and add/drop deadlines are now read from Enroll, and enrollment appointment windows from the Registrar; see the README.)*
+4. **AP/IB credit table**: students currently map credits to UW courses by hand; the official UW AP table could be scraped to map them automatically.
+5. **Multi-user deployment**: needs accounts, authentication and PostgreSQL before the service is offered publicly.

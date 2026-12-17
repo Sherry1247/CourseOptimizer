@@ -1,122 +1,171 @@
-# BadgerPlan / CourseOptimizer
+<h1 align="center">BadgerPlan / CourseOptimizer</h1>
 
-面向 UW–Madison 学生的个人定制版 DARS + 四年选课规划器：覆盖全部本科专业，支持双专业重合课程优化、新生 / 转学生、自选毕业学期、拖拽换学期实时校验，并整合 Madgrades 成绩分布和 Rate My Professors 教授评分。
+<p align="center">
+  A personal DARS-style audit and four-year course planner for UW–Madison students,<br>
+  plus a place to find labs, faculty, events and ways to start research.
+</p>
 
-> BadgerPlan 不是 UW–Madison 官方产品，不能替代 DARS 或 academic advisor。正式选课前请以 DARS、Course Search & Enroll 和你的 advisor 为准。
+<p align="center">
+  <a href="https://github.com/Sherry1247/CourseOptimizer/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Sherry1247/CourseOptimizer/actions/workflows/ci.yml/badge.svg"></a>
+  <img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white">
+  <img alt="Starlette" src="https://img.shields.io/badge/API-Starlette-0b7261">
+  <img alt="No build step" src="https://img.shields.io/badge/front%20end-vanilla%20ES%20modules-F7DF1E?logo=javascript&logoColor=black">
+  <img alt="Data" src="https://img.shields.io/badge/data-UW%E2%80%93Madison%20Guide%202026%E2%80%9327-C5050C">
+  <img alt="Live data" src="https://img.shields.io/badge/live-events%20%C2%B7%20key%20dates%20%C2%B7%20certificates-2ea44f">
+  <img alt="Not official" src="https://img.shields.io/badge/UW%E2%80%93Madison-unofficial-lightgrey">
+</p>
 
-## 功能
+> BadgerPlan is not an official UW–Madison product and does not replace DARS or your academic advisor. Before you enroll, check DARS, Course Search & Enroll and your advisor.
 
-| 功能 | 说明 |
+![The degree plan page](docs/screenshots/plan.png)
+
+## What you can do with it
+
+| You want to… | BadgerPlan gives you… |
 |---|---|
-| 全部专业 | 262 个项目（204 个本科专业 + 58 个 named option），要求从 UW Guide 2026–27 解析 |
-| 结构化要求 | 每个专业解析成要求块：全部必修 / 任选 N 门 / N 学分 / 学科编号规则（如“15 credits of A A E 200+”）/ 选一个 emphasis |
-| 学院 & 通识要求 | L&S BA/BS/BM、工程、CALS、商学院 BBA、教育、SoHE、护理、药学；新版 Core GenEd（Summer 2026 起）与旧版 Gen Ed 自动按入学时间切换 |
-| 先修关系 | 7,830 门课的 AND/OR 先修树：placement、年级（junior standing）、同学期 co-requisite、“Not open to students with credit for …” 互斥课 |
-| 双专业 | 优先选择两个专业都能算的课；显示共享课程和节省学分；“Double major” 页按重合度给第一专业排序推荐第二专业 |
-| 新生 / 转学生 | 起始学期、毕业学期、AP/IB/转学分（映射到 UW 课程或仅学分）、入学前第一个大学学期（决定 Gen Ed 版本） |
-| Transcript 导入 | 上传 PDF/TXT/CSV/TSV/JSON 或粘贴课程记录；先匹配本地 UW 目录并人工复核，再转入 prior credit；原文件不持久化、不发送到第三方 |
-| 拖拽规划 | 课程卡片可跨学期拖动或用 ⋯ 菜单移动/固定/删除；每次移动后端重新校验先修、开课季节、学分上限、互斥课，并刷新 audit |
-| DARS 式审计 | 每个要求显示 已完成 / 已计划 / 部分 / 缺失；缺失块直接列出可选课程一键加入；解析置信度低的块标记 “verify” 并链接 Guide |
-| Madgrades | 8,536 门课的历史成绩分布（累计 + 最近 10 学期 GPA 走势），课程卡片显示平均 GPA，可选 “GPA-friendly” 规划偏好 |
-| RMP | 2,195 位授课教师的评分 / 难度 / would-take-again / 评价数（只存汇总，不存评论），附 RMP 链接 |
-| 开课季节 | 由 5 年开课记录推断 Fall / Spring / Summer 和频率 |
-| 保存 | 本地 SQLite 保存方案、浏览器自动保存草稿、导出/导入 JSON、打印 |
+| **Plan four years** | A semester-by-semester plan for any undergraduate major, with prerequisites, offering seasons, credit limits and mutually exclusive courses checked. Drag a course to another term and the plan is re-validated instantly. |
+| **Combine programs** | Up to **4 majors and 3 certificates** in one plan. Courses that count for more than one program are preferred, and the shared courses and saved credits are shown. |
+| **Add a certificate** | Certificates are read **live from the official Guide** when you add one, so requirements are current. |
+| **Check requirements** | A DARS-style audit: every requirement is completed, planned, partial or missing, and missing ones list the courses that would fill them. |
+| **Import what you have taken** | Upload a transcript (PDF, TXT, CSV, JSON) or paste course records. It is read in your browser; only course numbers reach the server. |
+| **Pick a second major** | A ranking of second majors by how much they overlap with your first. |
+| **Know the dates that matter** | Your enrollment window and the add/drop deadlines, **read live** from the Registrar and Course Search & Enroll. |
+| **Build next term's schedule** | Real sections, times, rooms and seats, with `.ics` export. |
+| **Find research** | Labs by field, faculty cards for 13 programs (572 people) with themes, a Start research guide with direct links, and an outreach tracker that works like a spreadsheet. |
+| **Prepare to apply** | Guides for finding a lab, what a student job means, résumés and interviews, each step linked to an official UW page. |
+| **See what is on campus** | Live events from today.wisc.edu, searchable and exportable to your calendar. |
 
-## 快速开始
+### Screenshots
+
+| | |
+|---|---|
+| ![Labs by field](docs/screenshots/labs.png)<br>**Labs by field** | ![Faculty cards](docs/screenshots/faculty.png)<br>**Faculty cards with themes** |
+| ![Start research](docs/screenshots/start-research.png)<br>**Start research** | ![Opportunities](docs/screenshots/opportunities.png)<br>**Opportunities, with its own section bar** |
+| ![Outreach tracker](docs/screenshots/tracker.png)<br>**Outreach tracker** | ![Key dates](docs/screenshots/key-dates.png)<br>**Key dates, read live** |
+
+The images are produced by `python scripts/capture_screenshots.py` (see the file for setup) so they can be refreshed whenever the interface changes.
+
+## Features
+
+| Feature | Details |
+|---|---|
+| All majors | 262 programs (204 undergraduate majors + 58 named options). Requirements are parsed from the UW Guide 2026–27. |
+| Majors and certificates | Up to 4 majors and 3 certificates per plan. The first major sets the school's rules, so certificates always come after the majors. |
+| Live certificates | The certificate list and each certificate's requirements are read from `guide.wisc.edu` on demand and cached for 6 hours. If the Guide cannot be reached, the last copy read is used and marked as such; with no copy, the certificate is unavailable and nothing is guessed. |
+| Structured requirements | Each program becomes requirement blocks: all required / choose N courses / N credits / subject-number rules (for example "15 credits of A A E 200+") / pick one emphasis. |
+| College and general-education rules | L&S BA/BS/BM, Engineering, CALS, Business BBA, Education, SoHE, Nursing, Pharmacy. The new Core GenEd (from Summer 2026) and the old Gen Ed are chosen by entry date. |
+| Prerequisites | AND/OR prerequisite trees for 7,830 courses: placement, class standing, same-term co-requisites, and "not open to students with credit for …" exclusions. |
+| Double majors | Shared courses are preferred; shared courses and saved credits are shown; the Double major page ranks candidate second majors by overlap. |
+| New and transfer students | Start and graduation terms, AP/IB/transfer credit (mapped to UW courses or credit only), and the first college term before entry (which decides the Gen Ed version). |
+| Transcript import | Upload PDF/TXT/CSV/TSV/JSON or paste course records. PDFs are read in the browser from their text layer; matching against the local UW catalog is reviewed by you before it becomes prior credit. Files are never stored or sent to a third party. Scanned PDFs have no text layer and need OCR first. |
+| Drag-and-drop planning | Move, pin or remove course cards between terms. After every move the server re-checks prerequisites, offering seasons, credit limits and exclusions, and refreshes the audit. |
+| DARS-style audit | Completed / planned / partial / missing per requirement. Missing blocks list selectable courses. Low-confidence parses are marked "verify" and link to the Guide. |
+| Madgrades | Grade distributions for 8,536 courses (cumulative plus a 10-term GPA trend). Course cards show average GPA, and a "GPA-friendly" planning preference is available. |
+| Rate My Professors | Rating, difficulty, would-take-again and review count for 2,195 instructors (summaries only, no reviews), with a link. |
+| Offering seasons | Fall / Spring / Summer and frequency, inferred from five years of offering records. |
+| Key dates, live | Enrollment appointment windows come from the Registrar's page; term dates and add/drop deadlines come from Course Search & Enroll. Both are cached, and the page shows when each was last read. |
+| Saving | Plans are saved in local SQLite, drafts are autosaved in the browser, and you can export/import JSON or print. |
+
+## Quick start
 
 ```bash
 python -m venv .venv
 .venv\Scripts\activate            # macOS/Linux: source .venv/bin/activate
 python -m pip install -r requirements.txt
-python scripts/init_db.py         # 从 data/snapshot/*.json.gz 生成 data/badgerplan.db（约 2 秒，无需联网）
+python scripts/init_db.py         # builds data/badgerplan.db from data/snapshot/*.json.gz (about 2 s, no network)
 python -m uvicorn web_app:app --app-dir src --host 127.0.0.1 --port 8501
 ```
 
-打开 <http://127.0.0.1:8501>。
+Open <http://127.0.0.1:8501>.
 
-下学期真实课表（section、时间、教室、余座）：在能访问 public.enroll.wisc.edu 的电脑上运行时，BadgerPlan 会按课程实时获取并缓存到 `data/enroll/cache/`；也可以一次性保存整个学期：
+For next term's real sections (times, rooms, seats): on a computer that can reach public.enroll.wisc.edu, BadgerPlan fetches each course live and caches it in `data/enroll/cache/`. You can also save a whole term once:
 
 ```bash
-python scripts/fetch_enroll.py --term 1274     # Spring 2027 全部课程的 section（约 6 千次请求，十几分钟）
-python scripts/fetch_enroll.py --offered-only   # 只更新每学期开课列表和 add/drop 日期（几秒）
+python scripts/fetch_enroll.py --term 1274     # every Spring 2027 section (about 6,000 requests, ten-plus minutes)
+python scripts/fetch_enroll.py --offered-only  # only the offered-course list and add/drop dates (seconds)
 ```
 
-离线使用时设置 `BADGERPLAN_OFFLINE=1`，只用已保存的快照。
+To work offline, set `BADGERPLAN_OFFLINE=1`; only saved snapshots are used.
 
-测试：
+Tests:
 
 ```bash
 python -m unittest discover -s tests -v
 node --test tests/js/*.mjs
 for f in web/static/*.js; do node --check "$f"; done      # PowerShell: Get-ChildItem web/static/*.js | % { node --check $_ }
-python scripts/validate_discovery.py                      # 检查实验室数据的来源、日期和课程代码
+python scripts/validate_discovery.py                      # checks lab data: sources, dates, course codes
 ```
 
-`requirements.txt` 已包含 `httpx`（API 测试需要它，缺少时测试会直接失败而不是跳过）。GitHub Actions（`.github/workflows/ci.yml`）在每次 push 和 PR 上运行同样的 Python / JS 测试。
+`requirements.txt` includes `httpx` (the API tests need it; without it they fail instead of being skipped). GitHub Actions (`.github/workflows/ci.yml`) runs the same Python and JS tests on every push and pull request.
 
-## 部署成公开网站
+## Deploying as a public website
 
-仓库自带 `Dockerfile` 和 Render 的 `render.yaml`：
+The repository ships a `Dockerfile` and a Render `render.yaml`:
 
-1. 把代码推到 GitHub。
-2. 在 [Render](https://render.com) 用 GitHub 登录 → **New → Blueprint** → 选这个仓库 → **Apply**（免费档，不需要信用卡）。
-3. 几分钟后得到 `https://badgerplan-xxxx.onrender.com`。之后每次 push 到 main 都会自动重新部署。
+1. Push the code to GitHub.
+2. In [Render](https://render.com), sign in with GitHub → **New → Blueprint** → choose this repository → **Apply** (free tier, no credit card).
+3. A few minutes later you get `https://badgerplan-xxxx.onrender.com`. Every push to `main` redeploys it.
 
-公开模式（`BADGERPLAN_PUBLIC=1`）下，保存的方案只存在每个访问者自己的浏览器里，服务器不保存任何人的方案或成绩单；下学期课表由服务器实时向 Course Search & Enroll 查询。免费档闲置 15 分钟后会休眠，下一次打开需要等约半分钟唤醒。其他 Docker 平台（Fly.io、Railway）用同一个 Dockerfile 即可，平台会通过 `PORT` 环境变量指定端口。
+In public mode (`BADGERPLAN_PUBLIC=1`), saved plans live only in each visitor's browser; the server stores nobody's plan or transcript, and next term's sections are queried live from Course Search & Enroll. The free tier sleeps after 15 idle minutes, so the first visit afterwards waits about half a minute. Other Docker hosts (Fly.io, Railway) can use the same Dockerfile; the platform sets the port through the `PORT` environment variable.
 
-## 架构
+## Architecture
 
 ```text
 data/
-  snapshot/badgerplan-2026-27.json.gz   # 已提交的规范化目录快照（4 MB，可 diff）
-  enroll/<term>.json.gz                 # Course Search & Enroll 学期快照：学期日期、各 session 的 add/drop 截止日、开课列表、section
-  academic_dates.json                   # 注册处公布的选课预约时间（按年级）与年级学分线
-  discovery.json                        # 手工核验的实验室、院系、Lab–课程关系与加入途径（每条带来源和核验日期）
-  badgerplan.db                         # 本地生成的 SQLite（git 忽略）
-  raw/                                  # 原始抓取数据（git 忽略，可由脚本重建）
+  snapshot/badgerplan-2026-27.json.gz   # committed, normalized catalog snapshot (4 MB, diffable)
+  enroll/<term>.json.gz                 # Course Search & Enroll snapshot: term dates, per-session add/drop deadlines, offered courses, sections (fallback for the live reads)
+  academic_dates.json                   # names the date sources and holds the class-standing credit lines; the dates themselves are read live
+  discovery.json                        # hand-verified labs, departments, lab-course links and ways to join (each with a source and check date)
+  badgerplan.db                         # generated SQLite (git-ignored)
+  raw/                                  # raw scraped data (git-ignored, rebuildable)
+  certificates/cache/, live_dates/cache/  # last good copy of each live read (git-ignored)
 scripts/
-  scrape_uw_guide.py     # 抓 UW Guide：全部课程 + 全部本科专业要求 + named options
-  fetch_uwcourses.py     # 下载 uw-coursemap-data（Madgrades 历史 + RMP 汇总）
-  build_snapshot.py      # 原始数据 → 规范化快照（解析要求、先修、开课季节、成绩、教师）
-  init_db.py             # 快照 → SQLite
+  scrape_uw_guide.py     # scrape the UW Guide: all courses, all undergraduate requirements, named options
+  fetch_uwcourses.py     # download uw-coursemap-data (Madgrades history + RMP summaries)
+  build_snapshot.py      # raw data → normalized snapshot (requirements, prerequisites, offering seasons, grades, instructors)
+  init_db.py             # snapshot → SQLite
   fetch_enroll.py        # Course Search & Enroll → data/enroll/<term>.json.gz
-  build_campus_map.py    # 首页校园地图数据
-  fill_descriptions.py   # 补全旧快照中被截断的课程描述
-  validate_discovery.py  # 检查 discovery.json：来源、日期、课程代码是否在目录里，并报告超过 90 天未核验的条目
+  build_campus_map.py    # data for the home-page campus map
+  fill_descriptions.py   # restore course descriptions truncated in an old snapshot
+  validate_discovery.py  # check discovery.json: sources, dates, course codes in the catalog; reports entries not verified for 90+ days
+  capture_screenshots.py # regenerate docs/screenshots/ from a running copy of the app
 src/
   ingest/
-    codes.py             # 课程代码规范化；交叉列名（COMP SCI/MATH 240）别名
-    guide_parser.py      # Guide 要求表 → 要求块（all / choose / credits / pattern / variants）
-    designations.py      # Course Designation → 标签（comm_a, ethnic, hum, ge_ha …）
-    uwcm.py              # Madgrades 分布、开课历史、RMP 汇总
-  requisites.py          # 先修文本解析器 + 三值求值 + 最短先修链
-  degree_rules.py        # 大学 / 学院层级学位要求（手工编码，附 Guide 链接）
-  audit.py               # DARS 式审计（专业内一课一块；双专业间允许共享）
-  planner.py             # 选课 + 先修展开 + gen-ed 填充 + 排学期 + 校验
-  analysis.py            # 第二专业重合度排名
-  catalog_db.py          # SQLite schema 与查询
-  transcript.py          # Transcript 文本 → 本地课程目录的保守匹配（导入前复核）
-  web_app.py             # Starlette API + 可扩展的分组 discovery search
-  discovery.py           # 实验室索引：组织层级、课程关系、搜索；启动时校验来源与日期
-  live_events.py         # today.wisc.edu 活动的按需查询 + 5 分钟缓存（失败时返回 stale / unavailable）
-  enroll.py              # Enroll 学期数据：快照读取、开课确认（三值）、section 解析、实时查询 + 缓存
-  timeline.py            # 选课预约窗口 + add/drop 截止日 → 个人化时间线
-web/static/              # 无构建步骤的前端（index.html / styles.css / app.js / campus-map.json）
-  transcript.js          # 浏览器内读取成绩单（PDF 用 vendor/pdfjs），只把课号发给服务器
-  schedule.js            # 下学期课表求解 + .ics 导出
-  labs.js                # 实验室列表 / 详情 / 课程页“相关实验室”的纯函数模板（Node 可测试）
-  saved.js               # 收藏的 Lab / 活动：读写 localStorage、toggle、Undo、合并、过期清理，以及实验室联系状态（纯函数）
-  opportunities.js       # Opportunities 页：加入实验室、其他途径、与你的计划相关的实验室、活动
-  guides.js              # 四篇准备指南（找实验室 / 学生岗位含义 / 简历 / 面试）：左图右文，每步带 UW 官方来源，插图是内联 SVG
-tests/                   # 90 个 Python 单元 / 集成测试 + 68 个 JS 测试（CI 每次 push 运行）
-legacy/                  # hackathon 原型（Java optimizer、Streamlit、旧静态页）
+    codes.py             # course-code normalization; cross-listed aliases (COMP SCI/MATH 240)
+    guide_parser.py      # Guide requirement tables → requirement blocks (all / choose / credits / pattern / variants)
+    guide_page.py        # one Guide program page → raw dict; shared by the scraper and the live certificate reader
+    designations.py      # course designation → tags (comm_a, ethnic, hum, ge_ha …)
+    uwcm.py              # Madgrades distributions, offering history, RMP summaries
+  requisites.py          # prerequisite text parser + three-valued evaluation + shortest prerequisite chain
+  degree_rules.py        # university- and college-level degree rules (hand-coded, with Guide links)
+  audit.py               # DARS-style audit (one course per block within a program; sharing allowed across programs)
+  planner.py             # course selection + prerequisite expansion + gen-ed fill + term scheduling + validation (up to 4 majors and 3 certificates)
+  analysis.py            # second-major overlap ranking
+  catalog_db.py          # SQLite schema and queries
+  transcript.py          # conservative transcript-text → local catalog matching (reviewed before import)
+  web_app.py             # Starlette API + extensible grouped discovery search
+  discovery.py           # lab index: organization tree, course links, search; validates sources and dates at startup
+  live_events.py         # on-demand today.wisc.edu events with a 5-minute cache (stale / unavailable on failure)
+  live_certificates.py   # certificate list and requirements read live from guide.wisc.edu; 6-hour cache, stale / unavailable states
+  live_dates.py          # appointment windows from the Registrar page and term dates from Enroll; same cache rules
+  enroll.py              # Enroll term data: snapshot reads, three-valued offering check, section parsing, live lookups + cache
+  timeline.py            # appointment windows + add/drop deadlines → a personal timeline
+web/static/              # no-build front end (index.html / styles.css / app.js / campus-map.json)
+  transcript.js          # reads a transcript in the browser (PDFs through vendor/pdfjs); only course numbers go to the server
+  schedule.js            # next-term schedule solver + .ics export
+  labs.js                # pure template functions for lab lists / detail / "related labs" on course pages (testable in Node)
+  saved.js               # saved labs / events in localStorage: toggle, undo, merge, expiry, and lab contact status (pure functions)
+  opportunities.js       # Opportunities page: ways to join a lab, other routes, labs related to your plan, events
+  guides.js              # four preparation guides (find a lab / what student jobs mean / résumé / interview): image left, text right, each step with an official UW source; the art is inline SVG
+tests/                   # 110+ Python unit and integration tests and 80+ JS tests (CI runs both on every push)
+legacy/                  # hackathon prototypes (Java optimizer, Streamlit, old static pages)
 ```
 
-### 数据库表
+### Database tables
 
 `courses` · `course_aliases` · `course_tags` · `course_prereqs` · `grade_distributions` · `instructors` · `course_instructors` · `programs` · `requirement_blocks` · `requirement_slots` · `requirement_options` · `saved_plans` · `sources` · `meta`
 
-例：哪些专业要求 COMP SCI 400？
+Example: which programs require COMP SCI 400?
 
 ```sql
 SELECT DISTINCT p.name FROM requirement_options o
@@ -128,100 +177,138 @@ WHERE o.course_code = 'COMP SCI 400' AND b.section = 'major';
 
 ### API
 
-| Method | Path | 用途 |
+| Method | Path | Purpose |
 |---|---|---|
-| GET | `/api/meta` | 目录年份、统计、数据来源、标签名称 |
-| GET | `/api/search?q=` | 首页统一搜索；返回带 `type/label/results` 的实体分组，未来可追加 labs/events 而不改首页结构 |
-| GET | `/api/labs` · `/api/labs/{id}` | 实验室列表（可按 q / topic / professor / org / area 过滤）与详情（含相关课程及理由） |
-| GET | `/api/faculty` | 教师卡片（可按 q / program / tag 过滤）；返回 `programs`（各名单的来源与核验日期）和 `people` |
-| GET | `/api/opportunities` | 全校范围的研究入口（如 URS，带核验日期）；各实验室的加入链接随 `/api/labs` 返回 |
-| GET | `/api/events?q=` | 按关键词实时查询 today.wisc.edu 活动；`status` 为 live / stale / unavailable；`ends_at` 只在日历公布了结束时间时才有值 |
-| GET | `/api/programs` · `/api/programs/{id}` | 专业列表 / 要求树 |
-| GET | `/api/programs/{id}/second-majors` | 双专业重合排名 |
-| GET | `/api/courses?q=&tag=` · `/api/courses/{code}` | 搜索 / 课程详情（成绩、教师、先修树、解锁课程、计入哪些专业） |
-| POST | `/api/plan/generate` | 生成方案 |
-| POST | `/api/plan/validate` | 校验用户编辑后的方案并返回完整 audit；`offerings` 标出已确认在已发布课表上的课 |
-| POST | `/api/catalog/resolve` | 浏览器读成绩单后只发送课号猜测（如 `["COMP SCI 400","SCI 400"]`），返回目录课程；成绩不离开浏览器 |
-| POST | `/api/transcript/parse` | 旧版服务器端解析（保留兼容） |
-| GET | `/api/terms` | Enroll 学期：上课起止、常规 session 的 add / 无 DR 退课 / 退课 / 修改截止日 |
-| GET | `/api/terms/{term}/sections?codes=` | 每门课的 section、时间、教室、余座（快照 → 缓存 → 实时） |
-| GET | `/api/timeline?standing=` | 个人化关键日期：本年级的选课预约窗口 + add/drop 截止日（带来源） |
-| GET/POST/DELETE | `/api/plans` · `/api/plans/{id}` | 保存的方案 |
+| GET | `/api/meta` | Catalog year, statistics, data sources, tag names |
+| GET | `/api/search?q=` | Unified home-page search; returns entity groups with `type/label/results`, so labs and events were added without changing the page |
+| GET | `/api/labs` · `/api/labs/{id}` | Lab list (filter by q / topic / professor / org / area) and detail (with related courses and the reason for each) |
+| GET | `/api/faculty` | Faculty cards (filter by q / program / tag / theme); returns `programs` (source and check date for each roster) and `people` |
+| GET | `/api/opportunities` | Campus-wide research entry points (for example URS, with a check date); each lab's join links come with `/api/labs` |
+| GET | `/api/events?q=` | Live search of today.wisc.edu events; `status` is live / stale / unavailable; `ends_at` is set only when the calendar publishes an end time |
+| GET | `/api/programs` · `/api/programs/{id}` | Program list / requirement tree (a certificate id is read live from the Guide) |
+| GET | `/api/certificates` | The certificate list read live from the Guide, with `status` and `fetched_at` |
+| GET | `/api/programs/{id}/second-majors` | Second-major overlap ranking |
+| GET | `/api/courses?q=&tag=` · `/api/courses/{code}` | Search / course detail (grades, instructors, prerequisite tree, courses it unlocks, programs it counts toward) |
+| POST | `/api/plan/generate` | Build a plan (at most 4 majors and 3 certificates, majors first) |
+| POST | `/api/plan/validate` | Validate an edited plan and return the full audit; `offerings` marks courses confirmed on the published schedule |
+| POST | `/api/catalog/resolve` | After the browser reads a transcript, send only course-number guesses (for example `["COMP SCI 400","SCI 400"]`); returns catalog courses. Grades never leave the browser |
+| POST | `/api/transcript/parse` | Older server-side parser (kept for compatibility) |
+| GET | `/api/terms` | Enroll terms: class start and end, and the regular session's add / drop-without-DR / drop / edit deadlines |
+| GET | `/api/terms/{term}/sections?codes=` | Sections, times, rooms and seats per course (snapshot → cache → live) |
+| GET | `/api/timeline?standing=` | Personal key dates: your class's enrollment window and the add/drop deadlines, with sources, plus a `live` block saying when each source was last read |
+| GET/POST/DELETE | `/api/plans` · `/api/plans/{id}` | Saved plans |
 
-## 更新数据（每学年一次）
+## Refreshing data (once a year)
 
 ```bash
 python scripts/scrape_uw_guide.py      # → data/raw/guide/
-python scripts/fetch_uwcourses.py      # → data/raw/uwcm/（约 215 MB，可断点续传）
+python scripts/fetch_uwcourses.py      # → data/raw/uwcm/ (about 215 MB, resumable)
 python scripts/build_snapshot.py       # → data/snapshot/badgerplan-2026-27.json.gz
 python scripts/init_db.py --force
-python scripts/build_campus_map.py     # → web/static/campus-map.json（首页校园地图，Spring 2026 一周课表）
+python scripts/build_campus_map.py     # → web/static/campus-map.json (home-page campus map, one Spring 2026 week)
 ```
 
-旧快照的课程描述曾被截断在 600 字符；`python scripts/fill_descriptions.py` 会从 uw-coursemap-data 补全（只在开头一致时替换），之后再运行 `init_db.py --force`。
+Descriptions in an older snapshot were cut at 600 characters; `python scripts/fill_descriptions.py` restores them from uw-coursemap-data (only when the beginning matches). Run `init_db.py --force` afterwards.
 
-## 数据来源与可信度
+## Sources and trust
 
-| 数据 | 来源 | 用法 |
+| Data | Source | Use |
 |---|---|---|
-| 专业要求、课程、学分、designation、先修文本 | [UW–Madison Guide](https://guide.wisc.edu/) 2026–27（官方） | 硬约束 |
-| 成绩分布、学期历史、授课教师 | [Madgrades](https://madgrades.com/)，经 [uw-coursemap-data](https://github.com/twangodev/uw-coursemap-data)（MIT，uwcourses.com 的数据） | 软参考 / 排序偏好 |
-| 教师评分 | Rate My Professors 汇总（同上来源） | 只显示汇总 + 链接，不存评论 |
-| 开课季节 | 由最近 5 年成绩记录推断 | 排课约束（无记录时允许 Fall/Spring 并提示） |
+| Program requirements, courses, credits, designations, prerequisite text | [UW–Madison Guide](https://guide.wisc.edu/) 2026–27 (official) | Hard constraints |
+| Certificates | The same Guide, read live while the app runs | Hard constraints |
+| Enrollment appointment windows | [Office of the Registrar](https://registrar.wisc.edu/enrollment-appointment-times/), read live | Key dates |
+| Term dates, add/drop deadlines, sections | [Course Search & Enroll](https://public.enroll.wisc.edu/), read live with snapshots as the fallback | Key dates, schedule |
+| Events | [today.wisc.edu](https://today.wisc.edu/api-docs/), read live | Events list |
+| Grade distributions, term history, instructors | [Madgrades](https://madgrades.com/) via [uw-coursemap-data](https://github.com/twangodev/uw-coursemap-data) (MIT; the data behind uwcourses.com) | Soft reference / ranking preference |
+| Instructor ratings | Rate My Professors summaries (same source) | Summary and link only, no reviews |
+| Offering seasons | Inferred from the last five years of grade records | Scheduling constraint (when there is no record, Fall and Spring are allowed with a notice) |
 
-**Madgrades API**：不需要单独申请 token —— 上述开源仓库已包含全部 Madgrades 历史分布。`src/integrations/madgrades.py` 保留为可选的官方 API 客户端。
+**Madgrades API:** no separate token is needed, because the open-source repository above already contains all Madgrades history. `src/integrations/madgrades.py` remains as an optional client for the official API.
 
-### 已知限制
+### What is live and what is not
 
-- 要求解析是启发式的：137 个专业高置信、92 个中等、24 个低（结构复杂，如音乐表演、亚洲语言各语种路线），9 个没有固定要求（Individual Major 等）或内容在 named option 页面。低置信的块在界面上标 “verify”。
-- 回归测试：对 253 个可解析专业逐一自动生成四年方案，169 个专业要求满足 ≥ 90%，147 个 100%。
-- 语言单元（高中外语）、GPA / residence、honors、“最多 N 学分可重复计算”这类规则需要在 audit 里手动勾选或以 DARS 为准。
-- 双专业共享学分上限因学院而异，目前只显示共享量，不自动封顶。
-- Transcript PDF 必须包含可选择的文字；扫描件需要先 OCR。课程匹配与学分值只是规划辅助，最终转入结果仍以 DARS / 官方 credit evaluation 为准。
+- **Live (read while the app runs, cached briefly):** events (5 minutes), enrollment appointment windows and term dates and deadlines (6 hours), certificates (6 hours), and individual course sections when public.enroll.wisc.edu is reachable.
+- **Fallbacks:** when a source cannot be reached, the last good copy is shown with its read time and a "stale" mark; with no copy at all the item is shown as unavailable. Dates are never filled in by guessing.
+- **Not live:** the yearly catalog snapshot (programs, courses, prerequisites, grades), the campus map (built from one representative week of Spring 2026 class meetings), and the lab and faculty rosters (hand-verified, each with a check date).
 
-### Labs / Events
+### Known limitations
 
-首页搜索消费统一的 `groups[]` 结果：课程、教授、专业、实验室（`src/discovery.py`）和实时活动（`src/live_events.py`）。课程页会显示相关实验室，实验室页会列出相关课程及理由；这些关系只是“相关主题”，不是先修要求。
+- Requirement parsing is heuristic: 137 programs parse with high confidence, 92 medium, 24 low (complex structures such as music performance or the per-language Asian-language tracks), and 9 have no fixed requirements (Individual Major and similar) or keep them on a named-option page. Low-confidence blocks are marked "verify" in the interface.
+- Regression test: a four-year plan is generated automatically for each of the 253 parseable programs. 169 reach at least 90% of requirements and 147 reach 100%.
+- Rules such as language units (high-school language), GPA / residence, honors, and "at most N credits may be double-counted" must be ticked manually in the audit or checked against DARS.
+- The cap on credits shared between two majors varies by college. Only the amount shared is shown; it is not capped automatically.
+- Certificates are read from the Guide with the same parser as majors, so unusual layouts (variants, complex tables) may show lower confidence; check the linked Guide page.
+- A transcript PDF must contain selectable text; scanned copies need OCR first. Course matching and credit values are planning aids only; the final transfer result is whatever DARS and the official credit evaluation say.
 
-实验室数据放在 `data/discovery.json`，每个 lab 必须有简介、官方来源链接、核验日期和一个领域（`field`，取自文件顶部的 `fields` 列表，Labs 页按领域分组并可筛选），每条课程关系必须有理由。新增实验室的来源是院系官方的 research groups 页面（目前读过 CS 和 Physics），招募状态一律是 unknown，除非官方页面写明。修改后运行：
+### Labs and events
+
+The home-page search returns unified `groups[]`: courses, professors, programs, labs (`src/discovery.py`) and live events (`src/live_events.py`). A course page shows its related labs, and a lab page lists related courses with the reason for each. These links mean "related topic", never "prerequisite".
+
+Lab data lives in `data/discovery.json`. Every lab must have a description, an official source link, a check date and one field (`field`, from the `fields` list at the top of the file; the Labs page groups and filters by field), and every course link must have a reason. New labs come from departments' official research-group pages (so far CS and Physics); recruiting status is always unknown unless an official page says otherwise. After editing, run:
 
 ```bash
-python scripts/validate_discovery.py                 # 结构、来源、日期、课程代码
-python scripts/validate_discovery.py --strict --max-age-days 60   # 把过期条目也当作错误
+python scripts/validate_discovery.py                              # structure, sources, dates, course codes
+python scripts/validate_discovery.py --strict --max-age-days 60   # treat stale entries as errors too
 ```
 
-可以在 Lab 页和活动列表里收藏 Lab / 活动（Opportunities 页的 Saved 区集中查看，支持 Undo），并把活动导出成 `.ics` 加入日历。收藏只保存在本浏览器的 localStorage，导出计划 JSON 时会一起带上；活动保存的是快照，结束后第二天自动移除。
+You can save labs and events from the Lab page and the events list (the Saved area of the Opportunities page shows them, with undo) and export events to `.ics`. Saved items live only in this browser's localStorage and travel with the exported plan JSON. Saved events are snapshots and are removed the day after they end.
 
-### 实验室联系记录
+### Lab contact log
 
-已收藏的实验室在 Opportunities 页的 Saved 区有状态（Interested → Emailed → Followed up → Meeting set → Joined / Declined）和备注。改状态会记下当天（Madison 时区）的日期；状态是 Emailed 并且满 7 天没有变化时，会提示 “Follow up”，并排在最前面。备注只在输入完成时保存，不会打断输入。状态和备注存在本浏览器的 localStorage，随计划 JSON 导出导入（导入时已有的状态优先，只给还没有状态的实验室补上）。数据是简单的 `{id, status, updated, note}`，以后接 AI 助手（查教授论文、人脉）时可以直接读取。
+A saved lab has a status in the Saved area of the Opportunities page (Interested → Emailed → Followed up → Meeting set → Joined / Declined) and a note. Changing the status records today's date in Madison time. A lab that stays at Emailed for seven days gets a "Follow up" prompt and moves to the top. Notes are saved when you finish typing, so typing is never interrupted. Status and notes live in this browser's localStorage and travel with the plan JSON (on import, an existing status wins and only labs without one are filled in). The data is a plain `{id, status, updated, note}`, so a future AI assistant (looking up professors' papers, networking) can read it directly.
 
-### 申请追踪表格
+### Outreach tracker
 
-`/opportunities/tracker` 把所有已收藏的实验室做成一张表（实验室、领域、状态、最近变化日期、距今天数、备注、官网），状态和备注直接在表里改，改完立即保存；同一浏览器的其他标签页会自动同步。收藏的实验室会自动出现在表里，不用另外导入；教授自己网站上的实验室可以在表下方手动添加（只接受 https 链接）。“Download CSV” 导出的文件可以用 Excel 或 Google Sheets 打开，以 `=`、`+`、`-`、`@` 开头的单元格会加前导撇号，避免被当成公式执行。数据只存在本浏览器里；表格不会自动同步到 Google Sheets，需要时重新导出 CSV。
+`/opportunities/tracker` turns all saved labs into one table (lab, field, status, date of last change, days since, note, website). Status and notes are edited in place and saved immediately, and other tabs of the same browser stay in sync. Saved labs appear automatically, so nothing needs importing; labs on a professor's own website can be added by hand below the table (https links only). "Download CSV" produces a file for Excel or Google Sheets; cells starting with `=`, `+`, `-` or `@` get a leading apostrophe so they are never run as formulas. Data lives only in this browser, and the table does not sync to Google Sheets; export again when you need a fresh CSV.
 
-### 实验室领域
+### Lab fields
 
-每个实验室有一个主领域（`field`）。领域重叠时可以加 `also_fields`（其他领域的 id 列表），按任一领域筛选都能找到它，列表仍然只显示在主领域下。CS 不拆成多个大类，CS 内部的方向用 area 标签表示。目前领域：计算机、物理与天文、健康与医学影像、电子与计算机工程、生物医学工程、统计与数据科学、数学、食品科学、生物化学。化学、遗传学、神经科学、动物与乳品科学、心理学的官方页面只有“怎么找实验室”的说明，没有可读取的实验室名单，所以只在 Opportunities 页放了入口链接。心理学系只有一份“哪些实验室在招本科生”的表格，没有可读取的实验室名单，所以只放了官方入口链接（Opportunities 页），没有逐个录入。
+Each lab has one main field. When fields overlap, add `also_fields` (a list of other field ids): filtering by any of them finds the lab, but the list shows it only under its main field. CS is not split into several large groups; directions inside CS are shown as area tags. Current fields: computer science, physics and astronomy, health and medical imaging, electrical and computer engineering, biomedical engineering, statistics and data science, mathematics, food science and biochemistry. Chemistry, genetics, neuroscience, animal and dairy sciences and psychology publish only "how to find a lab" guidance, not a readable lab list, so the Opportunities page links to their official entry points instead. Psychology publishes only a table of which labs are recruiting undergraduates, so only the official entry link is provided and labs are not entered one by one.
 
-### 教师卡片
+### Faculty cards
 
-`/discover/faculty` 列出 CS、ECE、遗传学、化学、神经科学、动物与乳品科学、心理学、统计、物理、生物医学工程、食品与营养科学、生物化学十三个名单里的教师（共 572 位，含数学），每张卡片有首字母头像、所在系、研究方向、标签，以及指向系里个人主页的链接；顶部是两行常驻的筛选条（没有 hover 菜单，手机和键盘都能用）：第一行是系，选中一个系后第二行展开它的研究领域（超过 8 个时有 More），再点一次取消；点卡片上的标签也一样。搜索框和筛选可以叠加，下面显示结果数和可以单独移除的筛选标签。没有筛选时每个系先显示 12 张，可以 Show all。卡片里名字就是系里主页的链接，标签最多显示 3 个。配色用学校品牌色（Badger Red #C5050C、Dark Red #9B0000、Light Gray #E1E5E7、Black #121212，来自 brand.wisc.edu），红色只用在选中的筛选和链接上。CS、ECE、化学、神经科学、动物与乳品科学、统计、物理、生物医学工程的卡片只显示领域标签，食品与营养科学和生物化学再多一行系里写的研究摘要，遗传学再多一行系里写的研究关键词，心理学多一行系里写的实验室名称并带实验室网站链接。数据来自各系官方页面，用内置浏览器读取：CS 来自 research groups 页（人名和所属研究组），ECE 来自 8 个研究方向页的 faculty advisors，遗传学来自 PhD mentors 页（人名、所在系、一行研究方向）；化学来自 8 个 division 页（分组即标签，一个人可以在几个组里）；神经科学来自 Neuroscience Training Program 的 5 个研究方向页（这是研究生培养项目的导师名单，不在任何方向页里的导师没收）；动物与乳品科学来自系的 people 页，标签是职称里写的方向，职称里没有方向的人没收；心理学来自系的 faculty 页，带各人自己列出的实验室名和网站，标签是 5 个研究领域，没有领域的人没收；统计来自系的 Research Interests 页（只收页面上有研究方向一行的现任教师，标签是那一行里的短语）；物理来自研究页的 17 个领域（也在教师页上的才收）；生物医学工程来自 7 个研究方向页的 core faculty；食品与营养科学来自系的 research faculty 页和各人主页上的一行研究方向（主页上的招生状态每学期变，不抄）；生物化学来自系 faculty 页和它的 13 个研究领域筛选，一个人可以属于很多领域，所以标签数上限放宽到 14。数学来自系的教师名单页，每人个人页顶部有系里标注的一个 specialization，就是标签（没有标注的新教师和 affiliated 教授没收，一人只有一个标签）；统计另外补了个人页里有 Research interests 文字的 9 位；食品与营养科学的第一个标签区分 Food Science 和 Nutritional Sciences，招生状态不抄，请看个人主页。标签只来自这些页面本身：CS 和 ECE 用研究组或方向名；遗传学用关键词规则从那一行研究方向里匹配（例如含 “plant” 记为 Plants），匹配不到时用所在系名。研究方向文字不是自己写的，页面上没有的就不写。
+`/discover/faculty` lists faculty from thirteen rosters: CS, ECE, genetics, chemistry, neuroscience, animal and dairy sciences, psychology, statistics, physics, biomedical engineering, food and nutritional sciences, biochemistry and mathematics (572 people). Each card has an initials avatar, the department, research directions, tags, and a link to the department's own profile page. At the top is a two-row filter bar that is always visible (no hover menus, so it works on phones and with a keyboard): the first row is the department, and choosing one opens its research areas in the second row (with More beyond eight); click again to clear, and clicking a tag on a card does the same. Search and filters combine, and below them you see the result count and removable filter chips. With no filter each department shows 12 cards first, with Show all. The name on a card links to the department profile, and a card shows at most three tags. Colors follow the university brand (Badger Red #C5050C, Dark Red #9B0000, Light Gray #E1E5E7, Black #121212, from brand.wisc.edu); red is used only for selected filters and links.
 
-**不存放教授的照片**，也不链接照片地址：卡片用首字母头像，照片、论文和联系方式在系里的个人页，点链接就能看到。数据校验会拒绝 `photo`、`image` 一类的字段。个人或实验室网站只在 https 且来自官方页面时才加（现在还没有加）。同一个人在两个系都有名单时（如 Kassem Fawaz）会出现两张卡片。
+All rosters come from official department pages, read in the built-in browser. How each roster is read:
 
-### 主题标签和“Start research”入门页
+- **CS**: the research-groups page (names and group). **ECE**: the faculty advisors on eight research-area pages. **Genetics**: the PhD mentors page (name, department, one line of research).
+- **Chemistry**: eight division pages (the group is the tag; a person can be in several). **Neuroscience**: the five research-area pages of the Neuroscience Training Program, which is a graduate-training roster; mentors not on any area page are left out.
+- **Animal and dairy sciences**: the department's people page; the tag is the area written in the title, and people whose title names no area are left out. **Psychology**: the department's faculty page, with each person's own lab name and website; the tag is one of five research areas, and people with no area are left out.
+- **Statistics**: the Research Interests page (only current faculty with a research-interest line; tags are the phrases in that line), plus nine people whose profile pages have research-interest text. **Physics**: the research page's 17 areas (a person is included only if also on the faculty page).
+- **Biomedical engineering**: core faculty on seven research-area pages. **Food and nutritional sciences**: the research-faculty page and the one-line research direction on each profile (recruiting status on those profiles changes every term, so it is not copied; see the profile). The first tag distinguishes Food Science from Nutritional Sciences.
+- **Biochemistry**: the faculty page and its 13 research-area filters. A person can belong to many areas, so the tag cap is raised to 14.
+- **Mathematics**: the department's faculty list. Each profile shows one department-assigned specialization, which is the tag (new faculty and affiliated professors without one are left out; each person has one tag).
 
-教师卡片有两层分类：第一层是系里自己的研究方向，第二层是跨系的 8 个主题（ML and AI、Neuroscience、Imaging and Optics、Computational Biology、Quantum、Microbes、Health and Medicine、Sustainability and Energy）。主题不存进 `discovery.json`，也不是人工判断：`src/discovery.py` 里的 `FACULTY_THEMES` 是一组关键词，只有当这个人自己的标签或研究方向文字里出现关键词时才算（和遗传学的关键词规则同一思路），所以每个主题都能追溯到系里页面上的原话。`/api/faculty` 多了 `theme` 参数，返回的每个人带 `themes`，响应里还有各主题人数。教师页在系和研究领域下面多了一行主题筛选，可以和系、领域、搜索叠加。
+Tags come only from these pages. CS and ECE use the group or area name; genetics uses keyword rules over the one-line research direction (for example "plant" gives Plants) and falls back to the department name when nothing matches. Research descriptions are not written by us: if a page does not say it, we do not write it.
 
-`/discover/research`（导航里的 Start research）是给第一次接触科研的本科生看的入门页：为什么做科研（6 点）、怎么开始（6 步，左图右文）、按系浏览的方向（每个系一个图标卡，显示人数和最常见的 3 个研究领域）、按主题浏览。为什么做科研和开始的步骤是用自己的话改写的 [WISCIENCE Guide to Undergraduate Research](https://wiscience.wisc.edu/resources/undergrad-resources/guide-to-undergraduate-research/)（CC BY-NC 4.0）和已有的 “Find a research lab” 指南，页面里没有任何截止日期、薪资或职位，也不放人物照片；图标和插图都是原创的线条图。
+**Professors' photos are not stored or linked.** Cards use initials; photos, papers and contact details are on the department profile, one click away. Data validation rejects `photo`, `image` and similar fields. A personal or lab website is added only if it is https and listed on an official page (none yet). A person who is on two rosters (for example Kassem Fawaz) appears as two cards.
 
-页面后来加了两部分带直达链接的内容：**Meet people**（教授、做科研的同学、LinkedIn、Badger Bridge、邮件、讲座和活动、顾问，另附一份可改写的邮件骨架）和 **Programs and funding**（本科科研项目、Hilldale、Holstrom、本科生研讨会）。每张卡的链接都来自读过的学校官方页面（UW Academic and Career Advising、SuccessWorks、WISCIENCE、research.wisc.edu、Wisconsin Alumni Association、UW 活动日历）；每个系的方向卡还链到该系官网名单。页面只给链接，不写日期、金额或空缺，资格和时间以官方页面为准。
+### Theme tags and the Start research page
 
-### 准备指南（学生岗位与研究机会）
+Faculty cards have two levels of classification: the department's own research areas, and eight cross-department themes (ML and AI, Neuroscience, Imaging and Optics, Computational Biology, Quantum, Microbes, Health and Medicine, Sustainability and Energy). Themes are not stored in `discovery.json` and are not a human judgment. `FACULTY_THEMES` in `src/discovery.py` is a set of keywords, and a theme applies only when a keyword appears in that person's own tags or research text (the same idea as the genetics keyword rule), so every theme traces back to wording on a department page. `/api/faculty` accepts a `theme` parameter, every person carries `themes`, and the response includes the head-count per theme. The faculty page has a theme row under the department and research-area rows, and it combines with them and with search.
 
-BadgerPlan 不收录实验室招聘或学生岗位。Opportunities 页顶部的“Get ready to apply”链到官方 UW Student Jobs 列表，并提供四篇指南（`/opportunities/guides/<slug>`：`find-a-lab`、`student-jobs`、`resume`、`interview`）。内容在 `web/static/guides.js`，是对 UW 官方页面的转述（不是引文），每一步都带来源链接，页面底部写明最后核对日期；改内容时要同步更新 `GUIDES_CHECKED`，`tests/js/guides.test.mjs` 会检查每步有 https 来源、插图存在、站内链接可达。数据来源的核查结论见 `docs/P1_SOURCE_AUDIT.md`。
+`/discover/research` (Start research in the navigation) is an introduction for undergraduates new to research: why do research (6 points), how to start (6 steps, image left and text right), directions by department (one icon card per department with the head-count and its three most common research areas), and directions by theme. The reasons and steps are paraphrased from the [WISCIENCE Guide to Undergraduate Research](https://wiscience.wisc.edu/resources/undergrad-resources/guide-to-undergraduate-research/) (CC BY-NC 4.0) and the existing "Find a research lab" guide. The page has no deadlines, pay or positions, and no photos of people; all icons and illustrations are original line art.
 
-还没有做的部分（Student Jobs、研究机会的申请截止日期）见 [docs/UNIVERSAL_DISCOVERY_PLAN.md](docs/UNIVERSAL_DISCOVERY_PLAN.md) 的实施进度。当前版本不会展示没有真实数据的空入口。
+The page also has two sections with direct links. **Meet people** covers professors, students doing research, LinkedIn, Badger Bridge, email, talks and events, and advisors, plus an email skeleton you can reword. **Programs and funding** covers undergraduate research programs, Hilldale, Holstrom and the undergraduate symposium. Every link comes from an official university page that was read (UW Academic and Career Advising, SuccessWorks, WISCIENCE, research.wisc.edu, the Wisconsin Alumni Association, the UW events calendar), and each department card links to that department's own roster. The page gives links only: no dates, amounts or openings, so eligibility and timing are whatever the official pages say.
 
-更详细的审计与路线见 [docs/ANALYSIS.md](docs/ANALYSIS.md)。
+### Preparation guides (student jobs and research)
+
+BadgerPlan does not list lab openings or student jobs. "Get ready to apply" at the top of the Opportunities page links to the official UW Student Jobs list and to four guides (`/opportunities/guides/<slug>`: `find-a-lab`, `student-jobs`, `resume`, `interview`). The content is in `web/static/guides.js` and is a paraphrase of official UW pages (not quotation); every step links its source and the page footer states when it was last checked. When you change content, update `GUIDES_CHECKED`; `tests/js/guides.test.mjs` checks that every step has an https source, that its illustration exists, and that internal links resolve. The findings of the source review are in `docs/P1_SOURCE_AUDIT.md`.
+
+### Navigation
+
+The top bar has the main areas (Plan, Discover, Opportunities). Each area shows its own section bar under it: Plan has Degree plan, Requirements, Next term, Key dates and Double major; Discover has Start research, Courses, Professors, Majors, Labs and Faculty; Opportunities has Overview, Tracker, Find a lab, Student jobs, Resume and Interviews. The current page is highlighted in the bar.
+
+What is still missing (Student Jobs, and application deadlines for research opportunities) is listed in the implementation progress of [docs/UNIVERSAL_DISCOVERY_PLAN.md](docs/UNIVERSAL_DISCOVERY_PLAN.md). The current version does not show empty entry points that have no real data behind them.
+
+For the longer audit and roadmap see [docs/ANALYSIS.md](docs/ANALYSIS.md).
+
+## Suggested GitHub topics
+
+`uw-madison` · `university-of-wisconsin` · `course-planner` · `degree-audit` · `dars` · `academic-planning` · `starlette` · `python` · `vanilla-js` · `education` · `student-tools` · `undergraduate-research`
+
+To set them from a terminal that is signed in to your GitHub account:
+
+```bash
+gh repo edit Sherry1247/CourseOptimizer --add-topic uw-madison --add-topic course-planner --add-topic degree-audit --add-topic dars --add-topic academic-planning --add-topic starlette --add-topic python --add-topic vanilla-js --add-topic student-tools --add-topic undergraduate-research
+```

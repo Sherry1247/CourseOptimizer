@@ -1,91 +1,91 @@
-# P1 数据来源审计（Student Jobs 与研究机会）
+# P1 source audit (Student Jobs and research opportunities)
 
-日期：2026-12-13  
-对应计划：[UNIVERSAL_DISCOVERY_PLAN.md](UNIVERSAL_DISCOVERY_PLAN.md) 第 9 节“实施前应完成 source audit”
+Date: 2026-12-13  
+Related plan: section 9 of [UNIVERSAL_DISCOVERY_PLAN.md](UNIVERSAL_DISCOVERY_PLAN.md), "A source audit must be done before implementation"
 
-## 方法与局限
+## Method and limits
 
-- 通过网页搜索和网页摘要读取各站点，**不是原始 HTML**。开发环境的网络白名单访问不到这些站点，所以没有写任何解析器，也没有验证过选择器。
-- 没有打开具体岗位的详情页：一次尝试打开岗位详情链接时，返回的仍是列表页，所以**详情页有哪些字段尚未验证**。
-- 下面“未发现”的意思是“在读到的页面里没有看到”，不是“站点一定没有”。
+- The sites were read through web search and page summaries, **not raw HTML**. The development environment's network allowlist cannot reach these sites, so no parser was written and no selector was verified.
+- No individual job detail page was opened: one attempt to open a job link returned the list page again, so **which fields a detail page has is still unverified**.
+- "Not found" below means "not seen on the pages that were read", not "the site definitely lacks it".
 
-## 1. Student Jobs（studentjobs.hr.wisc.edu，入口 studentjobs.wisc.edu）
+## 1. Student Jobs (studentjobs.hr.wisc.edu, entry point studentjobs.wisc.edu)
 
-| 项目 | 结果 |
+| Item | Result |
 |---|---|
-| robots.txt | 只有一个 `User-agent: *` 块，32 条 `Disallow`，全部是 admin、uat、staging、ci 等内部目录；没有 `Allow`、`Crawl-delay`、`Sitemap`。列表页本身没有被禁止 |
-| 列表页结构 | 两个表（Search results / Current opportunities），每行 6 个字段：Position（链到岗位页）、Division/Organization、Department、Salary/Wage Range、Job Type、Closes。第二个表多一行 summary |
-| 规模与分页 | 每页 20 条，“More Jobs 194”链到 `?page=2&page-items=20`；194 可能是总数，页面没有明说 |
-| 过滤器 | 远程性（All Remote / Not Remote / Partially Remote）、Job Type（5 种）、约 27 个类别、8 个 outcomes |
-| 数据接口 | 没有 RSS、JSON 或 API。只有邮件 Job Alerts（带 reCAPTCHA） |
-| 使用条款 | 页面没有针对列表数据的 terms-of-use；页脚只链接 UW 隐私声明 |
+| robots.txt | One `User-agent: *` block with 32 `Disallow` lines, all internal directories (admin, uat, staging, ci, …); no `Allow`, `Crawl-delay` or `Sitemap`. The list page itself is not disallowed |
+| List page structure | Two tables (Search results / Current opportunities), six fields per row: Position (links to the job page), Division/Organization, Department, Salary/Wage Range, Job Type, Closes. The second table has an extra summary row |
+| Size and paging | 20 per page; "More Jobs 194" links to `?page=2&page-items=20`; 194 may be the total, but the page does not say so |
+| Filters | Remote status (All Remote / Not Remote / Partially Remote), Job Type (5), about 27 categories, 8 outcomes |
+| Data interface | No RSS, JSON or API. Only email Job Alerts (behind reCAPTCHA) |
+| Terms of use | No terms of use for the listing data on the page; the footer links only to the UW privacy notice |
 
-字段可用性（按计划“缺失值不能推断”的规则）：
+Field availability (under the plan's rule that missing values must not be inferred):
 
-| 字段 | 状态 |
+| Field | Status |
 |---|---|
-| 标题、雇主、部门、薪资、岗位类型、截止日期 | 列表里有明确标签 |
-| 每周工时 | 只在部分岗位的自由文本里（如“10-20 hours”）。**多数岗位没有** → 显示 unknown |
-| Work-study | 岗位类型能区分（Local Work Study 等）；UW 官方 FAQ 另说明校内按小时计酬的 student help 岗位都符合 work-study。不要把别的类型推断成 work-study |
-| 地点 | 只在部分自由文本里 → unknown |
-| 资格 / 技能要求 | 列表页没有 → unknown，不能根据标题推断 |
+| Title, employer, department, pay, job type, closing date | Clearly labelled in the list |
+| Hours per week | Only in some jobs' free text (for example "10-20 hours"). **Most jobs have none** → show unknown |
+| Work-study | Distinguishable by job type (Local Work Study and so on); the official UW FAQ also says that on-campus hourly student-help jobs all qualify for work-study. Do not infer work-study for other types |
+| Location | Only in some free text → unknown |
+| Eligibility / skill requirements | Not on the list page → unknown; do not infer from the title |
 
-岗位类型含义（来自 UW 官方导航指南）：UW Student Jobs（校内学生小时工）、Local Student Jobs（校外）、UW Student Assistant（研究生岗位，如 TA/RA）、Local Work Study。**UW Student Assistant 是研究生岗位，不应出现在本科生的 Student Jobs 结果里，或至少要默认过滤**。
+Job-type meanings (from the official UW navigation guide): UW Student Jobs (on-campus student hourly), Local Student Jobs (off campus), UW Student Assistant (graduate positions such as TA/RA), Local Work Study. **UW Student Assistant is a graduate position and should not appear in undergraduate Student Jobs results, or should at least be filtered out by default.**
 
-未决问题：
+Open questions:
 
-1. **授权**：站点没有声明数据可否被第三方抓取和再展示。计划要求“官方或获得授权的数据源”，官方来源是满足的，“获得授权”目前没有。
-2. **稳定性**：没有 API，页面结构变化会让解析器失效。
-3. 解析器必须用真实 HTML 开发和测试，目前做不到。
+1. **Permission**: the site does not say whether third parties may scrape and redisplay the data. The plan requires "an official or authorized data source"; the source is official, but "authorized" is not established.
+2. **Stability**: there is no API, so a layout change would break a parser.
+3. A parser must be developed and tested against real HTML, which is not possible at the moment.
 
-## 2. 研究机会
+## 2. Research opportunities
 
-| 项目 | 官方页面读到的内容 | 当前周期截止日期 |
+| Program | What the official pages say | Current-cycle deadline |
 |---|---|---|
-| Undergraduate Research Scholars（URS） | 2026–27 申请 2026-05-01 开放，优先截止 07-19，最终截止 08-21；面向一二年级；需要每周三 5:30–6:30pm 研讨课，每学期约 4–6 小时/周。报酬或学分页面未说明，页面也没有直接的申请链接 | 已过期；下一轮日期未公布 |
-| Hilldale / Holstrom / Sophomore Research Fellowships | 在 awards.advising.wisc.edu 和 research.wisc.edu 有项目页。研究总览页没有写截止日期和金额。搜到的日期都是往年的（如 2018、2020、2024、2025） | **未公布**（只有往年日期） |
-| Wisconsin Idea Fellowships | 年度奖项；总览页没有金额和截止日期 | 未公布 |
-| Summer Research Opportunity Program（SROP） | 研究生院页面写明 2026 年申请已关闭 | 已关闭 |
-| Undergraduate Research Opportunities in Science | WISCIENCE 的资源汇编，不是项目 | 不适用 |
+| Undergraduate Research Scholars (URS) | Applications for 2026–27 opened 2026-05-01, priority deadline 07-19, final deadline 08-21; for first- and second-year students; a Wednesday 5:30–6:30 pm seminar is required, about 4–6 hours per week each term. Pay or credit is not stated, and the page has no direct application link | Passed; next dates not published |
+| Hilldale / Holstrom / Sophomore Research Fellowships | Program pages exist on awards.advising.wisc.edu and research.wisc.edu. The research overview page gives no deadline or amount. All dates found by search were from earlier years (for example 2018, 2020, 2024, 2025) | **Not published** (earlier years only) |
+| Wisconsin Idea Fellowships | Annual award; the overview page gives no amount or deadline | Not published |
+| Summer Research Opportunity Program (SROP) | The Graduate School page says applications for 2026 are closed | Closed |
+| Undergraduate Research Opportunities in Science | A WISCIENCE resource list, not a program | Not applicable |
 
-要点：这些项目按学年循环，**官方页面通常不给当前周期的机器可读截止日期**，常见的是往年日期或没有日期。
+Takeaway: these programs repeat each school year, and **official pages usually do not give a machine-readable deadline for the current cycle**; what you commonly find is a previous year's date, or none.
 
-## 3. 对 P1 的影响
+## 3. Consequences for P1
 
-1. **截止日期筛选和 `.ics` 导出对研究机会几乎没有数据可用**。按计划规则，deadline 必须允许 `unknown`，不能猜；往年日期不能当作当前日期。
-2. 研究机会适合做成**少量人工维护的“项目”条目**：名称、资格、报酬（有就写）、申请入口、来源、核验日期、周期年份；deadline 默认 unknown，并写明“上一轮日期”。
-3. Student Jobs 才有真正的截止日期、薪资和类型，但前提是解决上面的授权和解析问题。
-4. 与数据无关、可先做的部分：Opportunity 的状态（Saved / Planning to apply / Applied）及其随计划 JSON 导出导入、带稳定 UID 和来源链接的截止日期 `.ics`、deadline 为 unknown 或已过期的显示规则。
+1. **Deadline filtering and `.ics` export have almost no data to work with for research opportunities.** Under the plan's rules a deadline must be allowed to be `unknown` and must not be guessed; a previous year's date cannot stand in for the current one.
+2. Research opportunities fit best as a **small set of hand-maintained "program" entries**: name, eligibility, pay (if stated), application entry point, source, check date, cycle year; the deadline defaults to unknown, with the "previous cycle's date" stated.
+3. Student Jobs has real deadlines, pay and types, but only if the permission and parsing problems above are solved.
+4. Parts that do not depend on data and can be built first: opportunity status (Saved / Planning to apply / Applied) exported and imported with the plan JSON, a deadline `.ics` with stable UIDs and source links, and display rules for unknown or past deadlines.
 
-## 4. 决定（2026-12-13）
+## 4. Decision (2026-12-13)
 
-按用户的方向：**学生岗位不抓取，直接跳转学校官方页面，下方给准备建议；实验室需要自己搜，只给搜索方法。** 因此：
+Following the user's direction: **do not scrape student jobs; send students to the official university page and give preparation advice below it. Labs must be searched by the student; give only search methods.** Therefore:
 
-- 没有写任何岗位或研究项目的解析器，上面的授权和稳定性问题不再阻塞。
-- 在 Opportunities 页加入四篇指南（找实验室、学生岗位含义、简历、面试），左图右文，每一步附 UW 官方来源，见 `web/static/guides.js`。
-- 指南来自对官方页面的转述。这些页面是通过搜索摘要读到的，没有逐页完整打开，所以每篇指南的底部都提示“以来源为准”，核对日期记在 `GUIDES_CHECKED`。
-- 数据依赖项（岗位筛选、已截止隐藏、截止日期 `.ics`）暂缓；取得授权或确认某个来源有稳定数据后再做。
+- No parser was written for jobs or research programs, so the permission and stability questions above no longer block anything.
+- Four guides (find a lab, what student jobs mean, résumé, interview) were added to the Opportunities page, image on the left and text on the right, with an official UW source on every step; see `web/static/guides.js`.
+- The guides paraphrase official pages. Those pages were read through search summaries and not opened one by one, so every guide ends with a note to rely on the sources, and the check date is recorded in `GUIDES_CHECKED`.
+- Data-dependent items (job filters, hiding closed postings, deadline `.ics`) are postponed until permission is obtained or a source is confirmed to have stable data.
 
-## 5. 实验室数据来源（2026-12-14）
+## 5. Lab data sources (2026-12-14)
 
-| 来源 | 结果 | 用法 |
+| Source | Result | Use |
 |---|---|---|
-| Research at UW–Madison（原 Wisconsin Discovery Portal，`wisc.discovery.academicanalytics.com`） | 页面是动态渲染的，读到的文字里没有研究者或实验室数据，也没看到使用条款、API 或下载说明。校方 2021 年的公告说它的数据来自 Academic Analytics 和 CrossRef | **不抓取**；作为搜索入口链接给学生（已在“找实验室”指南里）。将来 AI 助手如果要用，需要先确认授权 |
-| 学校和学院的本科研究页（research.wisc.edu、工程学院、WISCIENCE、统计系） | 列的是项目、方法和目录，**没有实验室名单**；统计系页面有一份“正在找本科生的教师”表格，但在 Google 表格里，没有读取 | 只作为指南的来源 |
-| 院系的 research groups 页面 | CS（15 个方向，大部分有官网链接）和 Physics（按领域列出各组及主页）有名单，两页都没有说明哪些组在招本科生 | **实验室数据的主来源**：逐个核对后加入，来源写在每条记录里，招募状态记为 unknown |
-| 教授个人网站 / 实验室官网 | 每个实验室自己的页面，格式各不相同 | 只记录链接，招募信息以实验室页面为准；以后可以按需逐个核对 |
-| ECE 研究页（engineering.wisc.edu 的 ECE research 页） | 列出 8 个研究方向和 10 个研究中心及链接 | 取其中 5 个中心作为实验室条目（WEMPEC、PSERC、MOCVD 实验室、MRSEC、WCNT），WQI 加为 ECE 的第二领域 |
-| BME 的 Biomedical Imaging and Optics 页 | 列出 LOCI、MERI、Forward BIO 等机构及链接；教授只链到院系目录，没有各自的实验室网站 | 取 LOCI、MERI、Forward BIO；教授名字只在页面写明的地方使用（LOCI：Kevin Eliceiri） |
-| 统计系的 collaborative network 页 | 列出合作项目，没有本科实验室名单 | 只取 Data Science Institute 一条 |
-| 数学系 research-for-students 页和 MXM 本科生页 | 点名了 MXM（每学期的本科生研究项目）和 Madison Applied Mathematics Laboratory | 两个都收为实验室条目 |
-| 食品科学系 Sensory Analysis Laboratory 页 | 一个提供感官评价服务并参与研究项目的实验室 | 收为条目；是否接收本科生页面没写，状态 unknown |
-| 生物化学系教师页（biochem.wisc.edu/faculty/） | 名单是动态加载的，抓取工具只读到“Loading…”；用内置浏览器打开后读到 26 位教授及各自的研究方向，再读每人的个人页，其中 13 位带 “Lab Website” 链接 | 这 13 个实验室收为条目（教授名、研究方向的转述、实验室网址来自系里个人页）；Senes 实验室的链接是 http，不符合数据规则，网址暂用系里个人页；Grant 的链接指向 Morgridge 的个人页而不是实验室网站，没收。实验室自己的网站没有逐个打开核对 |
-| 化学、遗传学、神经科学、动物与乳品科学系的本科研究页 | 都是“怎么找实验室”的说明，没有读到可点名的实验室名单（神经科学训练项目只有研究生项目） | 只加官方入口链接，不录入实验室；其中名单是动态页面的，可以像生物化学一样用浏览器读 |
-| 心理学系本科研究页 | 实验室名单是一份表格（哪些在招本科生、怎么申请），页面里读不到内容 | 只记链接，不录入实验室 |
+| Research at UW–Madison (formerly the Wisconsin Discovery Portal, `wisc.discovery.academicanalytics.com`) | The page is rendered dynamically; the text that was read contained no researcher or lab data, and no terms of use, API or download notes were seen. The university's 2021 announcement says its data comes from Academic Analytics and CrossRef | **Not scraped**; linked as a search entry point for students (already in the "Find a lab" guide). If a future AI assistant needs it, permission must be confirmed first |
+| University and college undergraduate research pages (research.wisc.edu, College of Engineering, WISCIENCE, Statistics) | They list programs, methods and directories but **no lab lists**; the Statistics page has a table of "faculty looking for undergraduates", but it sits in a Google Sheet that was not read | Used only as sources for the guides |
+| Departments' research-group pages | CS (15 areas, most with a website link) and Physics (groups by field, with home pages) have lists; neither page says which groups recruit undergraduates | **Main source for lab data**: entries were checked one by one and added with the source on each record, and recruiting status recorded as unknown |
+| Professors' personal sites / lab websites | Each lab's own page, in varying formats | Links only; recruiting information is whatever the lab page says; they can be checked one by one later |
+| ECE research page (the ECE research page on engineering.wisc.edu) | Lists 8 research areas and 10 research centers with links | Five centers became lab entries (WEMPEC, PSERC, the MOCVD lab, MRSEC, WCNT); WQI was added as a second field for ECE |
+| BME's Biomedical Imaging and Optics page | Lists LOCI, MERI, Forward BIO and other institutes with links; professors link only to the department directory, not to lab sites | LOCI, MERI and Forward BIO were taken; professor names are used only where the page states them (LOCI: Kevin Eliceiri) |
+| Statistics' collaborative network page | Lists collaborations, no undergraduate lab list | Only the Data Science Institute was taken |
+| Mathematics research-for-students page and the MXM undergraduate page | Names MXM (an undergraduate research program each term) and the Madison Applied Mathematics Laboratory | Both became lab entries |
+| Food Science's Sensory Analysis Laboratory page | A lab that provides sensory-evaluation services and takes part in research projects | Added as an entry; the page does not say whether undergraduates are accepted, so status is unknown |
+| Biochemistry faculty page (biochem.wisc.edu/faculty/) | The list loads dynamically; the fetch tool only read "Loading…". Opened in the built-in browser it showed 26 professors with their research directions, and each personal page was read; 13 of them have a "Lab Website" link | Those 13 labs became entries (professor name, a paraphrase of the research direction, and the lab URL from the department's personal page). The Senes lab's link is http, which breaks the data rules, so the department personal-page URL is used for now; Grant's link points to a Morgridge personal page rather than a lab site, so it was left out. The labs' own sites were not opened one by one |
+| Undergraduate research pages of Chemistry, Genetics, Neuroscience, Animal and Dairy Sciences | All are "how to find a lab" instructions; no nameable lab list was read (the Neuroscience Training Program is graduate-only) | Official entry links only, no lab entries; where the list is a dynamic page it can be read in a browser as was done for Biochemistry |
+| Psychology's undergraduate research page | The lab list is a table (which labs recruit undergraduates and how to apply) whose content could not be read from the page | Link only, no lab entries |
 
-| CS research groups 页、ECE 的 8 个研究方向页、遗传学 PhD mentors 页（教师卡片） | CS 页的名单是动态加载的，用内置浏览器读到 58 位教师及各自所属研究组；ECE 8 个方向页各列出 faculty advisors；遗传学页列出 84 位导师（所在系和一行研究方向），其中 Gluck-Thaler 没有研究方向文字，没收 | 收为教师卡片（`faculty`）：方向和标签只来自这些页面；每人链接系里的个人页，不存放也不链接照片；ECE 目录页（directory.engr.wisc.edu）上有照片地址和只属于非常规教师的研究兴趣文字，没有用。个人和实验室网站没有逐个核对，所以暂时不放 |
+| CS research-groups page, the 8 ECE research-area pages, the Genetics PhD mentors page (faculty cards) | The CS list loads dynamically; the built-in browser read 58 faculty with their research groups. Each of the 8 ECE area pages lists faculty advisors. The Genetics page lists 84 mentors (department and one line of research); Gluck-Thaler has no research text and was left out | Added as faculty cards (`faculty`): directions and tags come only from these pages; each person links to the department profile, and photos are neither stored nor linked. The ECE directory (directory.engr.wisc.edu) has photo URLs and research-interest text that belongs only to non-regular faculty, and was not used. Personal and lab websites were not checked one by one, so none are included yet |
 
-| 化学、神经科学、动物与乳品科学、心理学的教师页（教师卡片） | 化学：faculty 页有 8 个 division 子页，各自列出教师，共 58 位；神经科学：NTP 的 Faculty Trainers 页 102 人，5 个研究方向页里有 71 人；动物与乳品科学：people 页（需点 Next Page）faculty 31 人，职称里写了方向的 23 人；心理学：faculty 页 36 人带实验室名和网站，5 个研究领域页给出领域，34 人有领域 | 收为教师卡片。没有方向信息的人（化学的 Remucal、Weeks、Yesilköy 和名单里的 affiliate / emeriti，动物与乳品科学里职称没写方向的 8 人，心理学的 Bennett、Jolink，神经科学没有方向页的 31 人）没收。化学 Boydston 的个人页链接是系里的 faculty-template 占位页，改用系的 faculty 页；Otten 的名字页面上多了一个 t，按正确拼写写。神经科学名单是研究生培养项目的导师，不是本科生找实验室的名单，卡片页的说明里已写明 |
-| 统计、物理、生物医学工程、食品与营养科学、生物化学的教师页（教师卡片） | 统计：Research Interests 页给 19 位现任教师一行研究方向，另 9 位在个人页的 Research interests 里有文字（共 28 位，其余 8 位两处都没有）；物理：研究页按 17 个领域列教师，和教师页对照后 50 人；BME：系网站 7 个研究方向页的 core faculty，23 人；食品与营养科学：research faculty 页 20 人，每人主页有一行研究方向；生物化学：faculty 页 27 人，13 个研究领域筛选，每人有一行研究摘要 | 收为教师卡片。没收：统计里没有研究方向一行的现任教师和 teaching faculty；物理研究页里出现但教师页上没有的人（可能是荣休）；BME 的附属教师和 teaching faculty；食品与营养科学主页上的招生状态（每学期变，不抄）。数学：名单页 62 人，名单页没有方向，逐个读了个人页（每页一次，间隔不到一秒），46 人有系里标注的 specialization 收为标签，其余 16 位（新教师、affiliated）没有，没收；研究领域 wiki 在另一个域名，条款没读，没用 |
+| Faculty pages of Chemistry, Neuroscience, Animal and Dairy Sciences, Psychology (faculty cards) | Chemistry: the faculty page has 8 division sub-pages listing 58 faculty. Neuroscience: the NTP Faculty Trainers page has 102 people, and 71 appear on the 5 research-area pages. Animal and Dairy Sciences: the people page (click Next Page) has 31 faculty, 23 with a direction in the title. Psychology: the faculty page has 36 people with lab names and websites, and the 5 research-area pages give the area for 34 | Added as faculty cards. People with no direction information were left out (Chemistry's Remucal, Weeks, Yesilköy and the affiliates / emeriti in the list; 8 people in Animal and Dairy Sciences whose title names no direction; Psychology's Bennett and Jolink; 31 Neuroscience people on no area page). Chemistry's Boydston has a personal-page link that is a placeholder faculty-template page, so the department faculty page is used instead; the page spells Otten with an extra t, and the correct spelling is used. The Neuroscience list is the mentors of a graduate training program, not a list for undergraduates looking for labs, and the cards page says so |
+| Faculty pages of Statistics, Physics, Biomedical Engineering, Food and Nutritional Sciences, Biochemistry (faculty cards) | Statistics: the Research Interests page gives 19 current faculty a research line, and 9 more have text under Research interests on their own pages (28 in all; the other 8 have neither). Physics: the research page lists faculty under 17 fields, 50 after cross-checking with the faculty page. BME: core faculty on the department's 7 research-area pages, 23 people. Food and Nutritional Sciences: the research-faculty page has 20 people, each profile with one line of research direction. Biochemistry: the faculty page has 27 people, 13 research-area filters and a one-line research summary for each | Added as faculty cards. Left out: current Statistics faculty without a research line and teaching faculty; people on the Physics research page but not on the faculty page (possibly emeriti); BME affiliated and teaching faculty; the recruiting status on Food and Nutritional Sciences profiles (it changes every term, so it is not copied). Mathematics: the roster page has 62 people and no directions, so each personal page was read once, with under a second between requests; 46 have a department-assigned specialization, which became the tag, and the other 16 (new faculty, affiliated) have none and were left out. The research-area wiki is on another domain, its terms were not read, and it was not used |
 
-这一轮新增 22 个实验室（Physics 11 个，CS 2 个，ECE 5 个，BME 3 个，Statistics 1 个），都只写了官方页面上有的内容；Physics 和 CS 页面上教授只有姓氏，所以 `professors` 留空，没有用记忆补全；只有 LOCI 的页面写明了全名，就填了这一个。
+This round added 22 labs (11 Physics, 2 CS, 5 ECE, 3 BME, 1 Statistics), each with only what the official page says. The Physics and CS pages give professors' last names only, so `professors` is left empty rather than filled from memory; only the LOCI page states a full name, so only that one is filled in.

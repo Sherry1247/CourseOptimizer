@@ -2,8 +2,8 @@
 import * as TX from "/static/transcript.js?v=20261206-p0-2";
 import * as SCH from "/static/schedule.js?v=20261213-saved";
 import * as LAB from "/static/labs.js?v=20261214-fields";
-import * as FAC from "/static/faculty.js?v=20261214-links";
-import * as RES from "/static/research.js?v=20261214-links";
+import * as FAC from "/static/faculty.js?v=20261216-nav";
+import * as RES from "/static/research.js?v=20261216-nav";
 import * as OPP from "/static/opportunities.js?v=20261214-sheet";
 import * as GUIDE from "/static/guides.js?v=20261213-guides";
 import * as SAVED from "/static/saved.js?v=20261214-sheet";
@@ -19,10 +19,13 @@ const NEXT_FALL = new Date().getMonth() >= 8 ? THIS_YEAR + 1 : THIS_YEAR;
 const STANDINGS = ["Freshman", "Sophomore", "Junior", "Senior"];
 const STANDING_CREDITS = { Freshman: 0, Sophomore: 24, Junior: 54, Senior: 86 };
 const STORE_KEY = "badgerplan:v2";
+const MAX_MAJORS = 4, MAX_CERTIFICATES = 3;
 
 const state = {
   meta: null,
   programs: [],
+  certificates: [],        // read live from the Guide by the server: {id, name, url}
+  certificateStatus: "unavailable",
   programCache: new Map(),
   courseCache: new Map(),
   settings: defaultSettings(),
@@ -115,6 +118,7 @@ function bindSetup() {
   }));
   $("#yearInSchool").addEventListener("change", e => setYearInSchool(e.target.value));
   $("#addMajor").addEventListener("click", () => addMajorRow());
+  $("#addCertificate").addEventListener("click", () => addMajorRow("", true));
   $("#setupForm").addEventListener("submit", e => { e.preventDefault(); generate(); });
   bindPriorSearch();
 }
@@ -228,9 +232,20 @@ function setYearInSchool(value, options = {}) {
 }
 
 // majors -----------------------------------------------------------------
-function addMajorRow(id = "") {
-  if (state.settings.majors.length >= 3) return toast("Up to three majors are supported.");
-  state.settings.majors.push({ id, variants: {} });
+const programInfo = id => state.programs.find(p => p.id === id) || state.certificates.find(c => c.id === id);
+const isCertificate = m => !!m.certificate;
+const majorCount = () => state.settings.majors.filter(m => !isCertificate(m)).length;
+const certificateCount = () => state.settings.majors.filter(isCertificate).length;
+const ORDINALS = ["First", "Second", "Third", "Fourth"];
+// The first major sets the school's rules, so certificates always sit after the majors.
+const majorsFirst = list => list.slice().sort((a, b) => Number(isCertificate(a)) - Number(isCertificate(b)));
+
+function addMajorRow(id = "", certificate = false) {
+  if (certificate ? certificateCount() >= MAX_CERTIFICATES : majorCount() >= MAX_MAJORS) {
+    return toast(certificate ? `Up to ${MAX_CERTIFICATES} certificates are supported.` : `Up to ${MAX_MAJORS} majors are supported.`);
+  }
+  state.settings.majors.push(certificate ? { id, variants: {}, certificate: true } : { id, variants: {} });
+  state.settings.majors = majorsFirst(state.settings.majors);
   renderMajors();
   const inputs = $$(".major-item input");
   inputs[inputs.length - 1]?.focus();
@@ -239,14 +254,18 @@ function addMajorRow(id = "") {
 function renderMajors() {
   const list = $("#majorList");
   list.innerHTML = "";
+  state.settings.majors = majorsFirst(state.settings.majors);
   state.settings.majors.forEach((major, index) => {
     const item = document.createElement("div");
     item.className = "major-item";
-    const info = state.programs.find(p => p.id === major.id);
+    const info = programInfo(major.id);
+    const cert = isCertificate(major);
+    const ordinal = cert ? state.settings.majors.slice(0, index).filter(isCertificate).length : state.settings.majors.slice(0, index).filter(m => !isCertificate(m)).length;
+    const label = cert ? (certificateCount() > 1 ? `Certificate ${ordinal + 1}` : "Certificate") : `${ORDINALS[ordinal]} major`;
     item.innerHTML = `
-      <div class="row"><span class="tag">${index === 0 ? "First major" : index === 1 ? "Second major" : "Third major"}</span>
-        ${state.settings.majors.length > 1 || major.id ? `<button type="button" class="remove" aria-label="Remove major">×</button>` : ""}</div>
-      <div class="combo"><input type="search" placeholder="Search 262 majors & named options" value="${esc(info?.name || "")}" aria-label="Major">
+      <div class="row"><span class="tag">${label}</span>
+        ${state.settings.majors.length > 1 || major.id ? `<button type="button" class="remove" aria-label="Remove ${cert ? "certificate" : "major"}">×</button>` : ""}</div>
+      <div class="combo"><input type="search" placeholder="${cert ? `Search ${state.certificates.length} certificates` : "Search 262 majors & named options"}" value="${esc(info?.name || "")}" aria-label="${cert ? "Certificate" : "Major"}">
         <div class="combo-list hidden" role="listbox"></div></div>
       <div class="variants"></div>
       <div class="meta"></div>`;
@@ -264,11 +283,24 @@ function renderMajors() {
     });
     if (info) renderMajorMeta(item, major, info);
   });
-  $("#addMajor").classList.toggle("hidden", state.settings.majors.length >= 3 || !state.settings.majors[0]?.id);
-  $("#addMajor").textContent = state.settings.majors.length >= 2 ? "+ Add a third major" : "+ Add a second major";
+  const hasFirst = !!state.settings.majors[0]?.id;
+  $("#addMajor").classList.toggle("hidden", majorCount() >= MAX_MAJORS || !hasFirst);
+  $("#addMajor").textContent = `+ Add a ${["second", "third", "fourth"][Math.max(majorCount() - 1, 0)] || "another"} major`;
+  const certButton = $("#addCertificate");
+  certButton.classList.toggle("hidden", certificateCount() >= MAX_CERTIFICATES || !hasFirst || !state.certificates.length);
+  const hint = $("#certificateHint");
+  hint.classList.toggle("hidden", !hasFirst || !!state.certificates.length);
+  hint.textContent = state.certificateStatus === "unavailable" ? "Certificates are read live from guide.wisc.edu, which could not be reached just now. Reload to try again." : "";
 }
 
 async function renderMajorMeta(item, major, info) {
+  if (isCertificate(major)) {
+    const detail = await program(major.id).catch(() => null);
+    const when = detail?.fetched_at ? new Date(detail.fetched_at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) : "";
+    const how = !detail ? "Requirements could not be read right now" : detail.source_status === "stale" ? `Last read ${when}; the Guide could not be reached, so verify there` : `Requirements read from the Guide ${when}`;
+    $(".meta", item).innerHTML = `${esc(detail?.college || "Certificate")} · <a href="${esc(info.url || detail?.guide_url || "#")}" target="_blank" rel="noopener">Guide</a> · ${esc(how)}`;
+    return;
+  }
   const conf = { high: "Requirements read from the Guide", medium: "Some requirements inferred — verify in Guide", low: "Complex requirements — verify in Guide", none: "Choose a named option" }[info.confidence] || "";
   $(".meta", item).innerHTML = `${esc(info.college)} · <a href="${esc(info.guide_url)}" target="_blank" rel="noopener">Guide</a> · ${esc(conf)}`;
   const detail = await program(major.id).catch(() => null);
@@ -297,7 +329,9 @@ async function renderMajorMeta(item, major, info) {
 function showProgramOptions(input, results, index) {
   const q = input.value.trim().toLowerCase();
   const taken = new Set(state.settings.majors.map(m => m.id));
-  const matches = state.programs.filter(p => (!q || `${p.name} ${p.department || ""} ${p.college}`.toLowerCase().includes(q)) && !taken.has(p.id)).slice(0, 80);
+  const certificate = isCertificate(state.settings.majors[index] || {});
+  const pool = certificate ? state.certificates.map(c => ({ ...c, college: "Undergraduate certificates (read live from the Guide)", department: "" })) : state.programs;
+  const matches = pool.filter(p => (!q || `${p.name} ${p.department || ""} ${p.college}`.toLowerCase().includes(q)) && !taken.has(p.id)).slice(0, 80);
   const groups = {};
   matches.forEach(p => (groups[p.college] ||= []).push(p));
   results.innerHTML = Object.entries(groups).map(([college, items]) =>
@@ -306,7 +340,7 @@ function showProgramOptions(input, results, index) {
   results.classList.remove("hidden");
   $$(".combo-item[data-id]", results).forEach(btn => btn.addEventListener("mousedown", e => {
     e.preventDefault();
-    state.settings.majors[index] = { id: btn.dataset.id, variants: {} };
+    state.settings.majors[index] = certificate ? { id: btn.dataset.id, variants: {}, certificate: true } : { id: btn.dataset.id, variants: {} };
     results.classList.add("hidden");
     renderMajors();
     markDirty();
@@ -553,7 +587,7 @@ function syncPriorIntoPlan() {
 // ------------------------------------------------------------------ payload
 function payload(extra = {}) {
   const s = state.settings, w = planWindow();
-  const majors = s.majors.filter(m => m.id);
+  const majors = majorsFirst(s.majors.filter(m => m.id));
   const variants = {};
   majors.forEach(m => { if (Object.keys(m.variants).length) variants[m.id] = m.variants; });
   const placements = {};
@@ -686,7 +720,7 @@ function renderBoard() {
   renderStats();
   renderAlerts();
   syncChrome();
-  const names = state.settings.majors.filter(m => m.id).map(m => state.programs.find(p => p.id === m.id)?.name).filter(Boolean);
+  const names = state.settings.majors.filter(m => m.id).map(m => programInfo(m.id)?.name).filter(Boolean);
   $("#planTitle").textContent = names.join(" + ") || "Your plan";
   $("#compactPlanName").textContent = names.join(" + ") || "Degree plan";
   $("#legend").classList.remove("hidden");
@@ -1148,7 +1182,7 @@ function bindTopActions() {
 }
 
 function snapshot() {
-  const names = state.settings.majors.filter(m => m.id).map(m => state.programs.find(p => p.id === m.id)?.name).filter(Boolean);
+  const names = state.settings.majors.filter(m => m.id).map(m => programInfo(m.id)?.name).filter(Boolean);
   return { id: state.planId, name: names.join(" + ") || "My UW plan", settings: state.settings, terms: state.plan?.terms || [], unscheduled: state.plan?.unscheduled || [], savedAt: new Date().toISOString() };
 }
 
@@ -1245,7 +1279,7 @@ function restoreLocal() {
     if (!raw) return;
     const data = JSON.parse(raw);
     state.settings = { ...defaultSettings(), ...(data.settings || {}) };
-    state.settings.majors = (state.settings.majors || []).filter(m => !m.id || state.programs.some(p => p.id === m.id));
+    state.settings.majors = (state.settings.majors || []).filter(m => !m.id || programInfo(m.id) || (isCertificate(m) && state.certificateStatus === "unavailable"));
     if (!data.settings?.yearInSchool) {
       // Plans saved before "Where are you now?" existed: infer it from the first term.
       const now = TX.currentTerm(), s = state.settings;
@@ -1282,8 +1316,11 @@ async function init() {
   });
 
   try {
-    const [meta, programs, departments] = await Promise.all([api("/api/meta"), api("/api/programs"), api("/api/departments")]);
+    const [meta, programs, departments, certificates] = await Promise.all([api("/api/meta"), api("/api/programs"), api("/api/departments"),
+      api("/api/certificates").catch(() => ({ status: "unavailable", certificates: [] }))]);
     state.meta = meta;
+    state.certificates = certificates.certificates || [];
+    state.certificateStatus = certificates.status || "unavailable";
     state.programs = programs;
     state.departments = departments;
     $("#catalogBadge").textContent = `${meta.catalog_year} catalog · ${meta.stats.courses.toLocaleString()} courses · ${meta.stats.programs} majors`;
@@ -1374,6 +1411,7 @@ function renderRoute() {
   syncChrome();
   $("#planNav").classList.toggle("hidden", area !== "plan");
   $("#discoverNav").classList.toggle("hidden", area !== "discover");
+  $("#opportunitiesNav").classList.toggle("hidden", area !== "opportunities");
   const current = (a, on) => { a.classList.toggle("active", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); };
   $$(".primary-nav a").forEach(a => current(a, a.dataset.nav === area));
   $$(".context-nav a").forEach(a => current(a, new URL(a.href).pathname === path));
@@ -1485,7 +1523,7 @@ function renderHome() {
   initCampusMap();
   loadTimeline().then(renderHomeDates);
   if (!state.plan) return;
-  const names = state.settings.majors.filter(m => m.id).map(m => state.programs.find(p => p.id === m.id)?.name).filter(Boolean);
+  const names = state.settings.majors.filter(m => m.id).map(m => programInfo(m.id)?.name).filter(Boolean);
   const creditsPlanned = state.validation?.audit?.credits?.planned ?? state.plan.terms.reduce((sum, term) => sum + termCredits(term), 0);
   const conflicts = Object.values(state.validation?.issues || {}).flat().filter(i => i.level === "error").length;
   $("#continueName").textContent = names.join(" + ") || "My degree plan";
@@ -2221,7 +2259,7 @@ async function compareMajor(secondId) {
   try {
     const d = await api(`/api/programs/${enc(primary)}/compare/${enc(secondId)}`);
     box.innerHTML = `<section class="comparison"><div class="section-head"><div><h2>${esc(d.primary.name)} + ${esc(d.secondary.name)}</h2><p class="subtle">Estimate only; school and college double-counting policies may change the result.</p></div><button class="btn primary small" data-add-second="${esc(secondId)}">Add as second major</button></div><div class="comparison-grid"><div class="comparison-stat"><b>${d.percent}%</b><span>estimated requirement overlap</span></div><div class="comparison-stat"><b>${d.shared_credits}</b><span>credits that can count for both</span></div><div class="comparison-stat"><b>${d.additional_credits}</b><span>estimated extra major credits</span></div><div class="comparison-stat"><b>${d.unique_requirements.length}</b><span>requirement blocks with additional work</span></div></div><p>${esc(d.estimate_note)}</p><div class="d-row">${d.shared_courses.slice(0, 24).map(c => `<a class="badge" href="/courses/${enc(c)}" data-route>${esc(c)}</a>`).join("")}</div>${d.manual_requirements.length ? `<p class="source-note">${d.manual_requirements.length} complex requirement group${d.manual_requirements.length === 1 ? "" : "s"} need a manual check in the UW Guide.</p>` : ""}</section>`;
-    $('[data-add-second]', box).addEventListener("click", () => { const majors = state.settings.majors.filter(m => m.id); majors[1] = { id: secondId, variants: {} }; state.settings.majors = majors; renderMajors(); markDirty(); toast("Second major added to settings. Your current schedule has not been regenerated."); });
+    $('[data-add-second]', box).addEventListener("click", () => { const all = state.settings.majors.filter(m => m.id), majors = all.filter(m => !isCertificate(m)); majors[1] = { id: secondId, variants: {} }; state.settings.majors = [...majors, ...all.filter(isCertificate)]; renderMajors(); markDirty(); toast("Second major added to settings. Your current schedule has not been regenerated."); });
   } catch (error) { box.innerHTML = `<p>${esc(error.message)}</p>`; }
 }
 

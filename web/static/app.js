@@ -2378,6 +2378,12 @@ function toast(message, options = {}) {
 // ------------------------------------------------------------------ key dates
 // Enrollment appointment windows (Registrar) and add/drop deadlines (Enroll),
 // personalised by the standing the student will have when they enroll.
+const liveWhen = iso => iso ? new Date(iso).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) : "";
+function liveNote(live) {
+  if (!live) return "";
+  const part = (label, r) => !r ? "" : r.status === "live" ? `${label}: read ${liveWhen(r.fetched_at)}` : r.status === "stale" ? `${label}: source unreachable, showing the copy read ${liveWhen(r.fetched_at)}` : `${label}: unavailable right now`;
+  return ["Enrollment appointments", "Term dates and deadlines"].map((label, i) => part(label, [live.appointments, live.terms][i])).filter(Boolean).join(" · ");
+}
 let timelineCache = null, timelineKey = "";
 function enrollingStanding() {
   const s = state.settings;
@@ -2435,17 +2441,18 @@ async function renderDates() {
     ? `Personalised for ${standing.toLowerCase()} standing. Your exact enrollment time is in Student Center.`
     : "New students enroll at SOAR; once you have a UW transcript, choose your year in Plan settings to see your enrollment window.";
   const events = data.events || [];
-  if (!events.length) { body.innerHTML = `<div class="empty-state inline"><h2>No upcoming dates saved</h2><p>Run <code>python scripts/fetch_enroll.py</code> to load the latest terms from Course Search &amp; Enroll.</p></div>`; return; }
+  if (!events.length) { body.innerHTML = `<div class="empty-state inline"><h2>No upcoming dates available</h2><p>Dates are read live from the Registrar and Course Search &amp; Enroll, and neither could be reached just now. Try again in a few minutes.</p></div>`; return; }
   const months = new Map();
   events.forEach(e => { const key = e.date.slice(0, 7); if (!months.has(key)) months.set(key, []); months.get(key).push(e); });
   body.innerHTML = `<ol class="date-list">${[...months.entries()].map(([key, list]) => `<li class="date-month"><h2>${fmtDate(`${key}-01`, { month: "long", year: "numeric" })}</h2><ol>${list.map(e => `
     <li class="date-item k-${e.kind} ${e.mine ? "mine" : "other"} ${e.estimate ? "estimate" : ""}">
       <time datetime="${e.date}"><b>${fmtDate(e.date, { day: "numeric" })}${e.end ? `–${fmtDate(e.end, { day: "numeric" })}` : ""}</b><span>${fmtDate(e.date, { weekday: "short" })}</span></time>
-      <div><strong>${esc(e.title)}</strong>${e.mine && e.kind === "enroll" && standing ? ` <span class="badge confirmed">Your group</span>` : ""}${e.estimate ? ` <span class="badge">Estimate</span>` : ""}
+      <div><strong>${esc(e.title)}</strong>${e.mine && e.kind === "enroll" && standing ? ` <span class="badge confirmed">Your group</span>` : ""}${e.estimate ? ` <span class="badge">Expected</span>` : ""}
         ${e.detail ? `<p>${esc(e.detail)}</p>` : ""}
         ${e.source ? `<a class="source-link" href="${esc(e.source.url)}" target="_blank" rel="noopener">${esc(e.source.name)}</a>` : ""}</div>
       <span class="countdown">${whenText(e)}</span>
     </li>`).join("")}</ol></li>`).join("")}</ol>
+    <p class="source-note">${liveNote(data.live)}</p>
     <p class="source-note">Add and drop dates shown are for regular 15-week courses. Courses in shorter sessions have their own deadlines, which the Next term schedule shows for each section.</p>`;
 }
 function downloadDatesIcs() {

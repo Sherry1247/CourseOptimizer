@@ -39,3 +39,4 @@ data/*.db-wal
 *.rar
 data/enroll/cache/
 data/certificates/cache/
+data/live_dates/cache/

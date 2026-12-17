@@ -1,8 +1,8 @@
 """Enrollment timeline: appointment windows, add/drop deadlines and term dates.
 
-Inputs are the Registrar's published appointment windows
-(``data/academic_dates.json``) and the session dates saved from Course Search &
-Enroll (``enroll.EnrollStore``). Every event names its source; dates that are
+Inputs are the Registrar's appointment windows and Enroll's term dates, both read live
+(``live_dates.LiveDates``; ``enroll.EnrollStore`` snapshots are only the fallback), plus the
+source names and class-standing credit lines in ``data/academic_dates.json``. Every event names its source; dates that are
 estimates say so.
 """
 
@@ -43,15 +43,22 @@ def next_standing(standing: str) -> str:
 
 
 def build_timeline(store: EnrollStore, dates: dict, standing: str | None = None,
-                   today: date | None = None, include_past: bool = False) -> dict:
+                   today: date | None = None, include_past: bool = False,
+                   live_terms: dict | None = None) -> dict:
+    """``live_terms`` (term code -> {term, sessions}) read from Enroll replaces the saved snapshot dates."""
     today = today or date.today()
     sources = dates.get("sources", {})
     events: list[dict] = []
     terms = []
-    known_codes = set(store.terms) | set(dates.get("appointments", {}))
+    live_terms = live_terms or {}
+    known_codes = set(store.terms) | set(dates.get("appointments", {})) | set(live_terms)
+    if live_terms:
+        # Terms Enroll still lists but that ended long ago add nothing to a planner.
+        known_codes = {c for c in known_codes if c in dates.get("appointments", {}) or
+                       (live_terms.get(c, {}).get("term", {}).get("end") or "9999") >= today.isoformat()}
     for code in sorted(known_codes):
         name = term_name(code)
-        snapshot = store.terms.get(code) or {}
+        snapshot = live_terms.get(code) or store.terms.get(code) or {}
         term = snapshot.get("term") or {"code": code, "name": name}
         terms.append({"code": code, "name": name, "classes_begin": term.get("classes_begin"),
                       "classes_end": term.get("classes_end")})
@@ -66,6 +73,14 @@ def build_timeline(store: EnrollStore, dates: dict, standing: str | None = None,
                         "detail": appointment.get("note", ""), "mine": mine, "estimate": False,
                         "source": sources.get("appointments"),
                     })
+            elif appointment.get("expected"):
+                day = appointment["expected"]["date"]
+                events.append({
+                    "date": day, "end": day, "term": code, "kind": "enroll",
+                    "title": f"{name} schedule of classes expected in Course Search & Enroll",
+                    "detail": appointment.get("note", ""), "mine": True, "estimate": True,
+                    "source": sources.get("appointments"),
+                })
             elif appointment.get("estimate"):
                 window = appointment["estimate"]
                 events.append({

@@ -32,6 +32,7 @@ import catalog_db as db
 import discovery as discovery_data
 from live_events import LiveEvents
 from live_certificates import LiveCertificates
+from live_dates import LiveDates
 from ingest.codes import CodeIndex
 from ingest.guide_parser import ProgramParser
 from analysis import compare_programs, rank_second_majors
@@ -69,6 +70,7 @@ class CatalogState:
         self.discovery = discovery_data.DiscoveryIndex()
         self.events = LiveEvents()
         self.certificates = LiveCertificates()
+        self.live_dates = LiveDates()
         self._certificate_programs: dict[str, tuple[float, dict]] = {}
         self._parser: ProgramParser | None = None
 
@@ -494,8 +496,14 @@ async def term_sections(request: Request) -> JSONResponse:
 async def timeline_view(request: Request) -> JSONResponse:
     s = state()
     standing = request.query_params.get("standing") or None
-    return JSONResponse(tl.build_timeline(s.enroll, tl.load_dates(), standing=standing,
-                                          include_past=request.query_params.get("past") == "1"))
+    base = tl.load_dates()
+    appointments, terms = await run_in_threadpool(lambda: (s.live_dates.appointments(), s.live_dates.terms()))
+    base["appointments"] = appointments["terms"]
+    result = tl.build_timeline(s.enroll, base, standing=standing, include_past=request.query_params.get("past") == "1",
+                               live_terms=terms["terms"])
+    result["live"] = {"appointments": {k: appointments[k] for k in ("status", "fetched_at", "source")},
+                      "terms": {k: terms[k] for k in ("status", "fetched_at", "source")}}
+    return JSONResponse(result)
 
 
 async def catalog_resolve(request: Request) -> JSONResponse:
